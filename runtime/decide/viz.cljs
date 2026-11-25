@@ -39,11 +39,14 @@
     (notice! pre text)
     (report! "viz" text (str lib "#" i))))
 
-(defn ^:async start!
-  "Pre: the DOM is parsed. `report!` is (fn [kind message source])."
-  [report!]
+(defn ^:async render-within!
+  "Renders the blocks under `root` (an element or the document); content the kit
+  inserts later, such as an answer to an ask, is rendered this way.
+  Pre: the DOM under `root` is parsed and its blocks aren't rendered yet.
+  `report!` is (fn [kind message source])."
+  [report! root]
   (let [declared (or (declared-libs) [])
-        blocks (js/Array.from (js/document.querySelectorAll "pre[data-viz], span[data-viz]"))
+        blocks (js/Array.from (.querySelectorAll root "pre[data-viz], span[data-viz]"))
         by-lib (group-by #(.. % -dataset -viz) blocks)]
     (doseq [[lib bs] by-lib
             :when (not (.includes declared lib))]
@@ -61,3 +64,8 @@
           (let [why (str lib " didn't load, so its blocks show as source: " (.-message e))]
             (doseq [pre bs] (notice! pre why))
             (report! "viz" (str (count bs) " " why) lib)))))))
+
+(defn start!
+  "Pre: the DOM is parsed. `report!` is (fn [kind message source])."
+  [report!]
+  (render-within! report! js/document))

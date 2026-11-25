@@ -512,22 +512,37 @@
   []
   (when (seq (js/Object.keys @hunk-map)) @hunk-map))
 
-(defn ^:async start!
-  "Renders the page's diffs. `report!` is (fn [kind message source]).
-  Pre: decide.core has started, so restored answers and htmlChannel.record work."
-  [report!]
-  (let [srcs (js/Array.from (js/document.querySelectorAll "pre[data-diff], figure[data-diff]"))]
+(def reporting-hunks (atom false))
+
+(defn ^:async render-within!
+  "Renders the diffs under `root` (an element or the document). An ID counts as
+  taken when any diff on the page has it. `report!` is (fn [kind message source]).
+  Pre: decide.core has started, so restored answers and htmlChannel.record work;
+  no diff under `root` is rendered yet."
+  [report! root]
+  (let [sel "pre[data-diff], figure[data-diff]"
+        all (js/Array.from (js/document.querySelectorAll sel))
+        srcs (js/Array.from (.querySelectorAll root sel))]
     (when (seq srcs)
-      (core/report-on-done! "hunks" hunks-report)
+      (when-not @reporting-hunks
+        (reset! reporting-hunks true)
+        (core/report-on-done! "hunks" hunks-report))
       (let [id-counts (reduce (fn [m s] (let [v (.trim (or (.getAttribute s "data-diff") ""))]
                                           (if (seq v) (assoc m v (inc (get m v 0))) m)))
-                              {} srcs)]
+                              {} all)]
         (try
           (let [jsdiff (js-await (jsdiff!))]
-            (doseq [[i src] (map-indexed vector srcs)]
+            (doseq [src srcs
+                    :let [i (.indexOf all src)]]
               (try (js-await (render-diff! jsdiff src i id-counts report!))
                    (catch :default e (fail! report! src (diff-label src i) (str "didn't render: " (.-message e)))))))
           (catch :default e
             (doseq [src srcs] (.after src (el! "div" {"class" "hc-viz-error"} "jsdiff didn't load, so this diff shows as source")))
             (report! "diff" (str "jsdiff didn't load, so " (count srcs) " diff(s) show as source: " (.-message e))
                      "jsdiff")))))))
+
+(defn start!
+  "Renders the page's diffs. `report!` is (fn [kind message source]).
+  Pre: decide.core has started, so restored answers and htmlChannel.record work."
+  [report!]
+  (render-within! report! js/document))

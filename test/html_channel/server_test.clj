@@ -113,9 +113,11 @@
         (is (= 200 (:status r)))
         (is (= "<p>v1</p>" (:body r)))
         (is (fs/exists? (fs/path root "s1" "p@1.html")))))
-    (is (= {:rev 1} (body-json (req :get (str base "_rev") "page=p" nil))))
+    (is (= {:rev 1 :asks 0} (body-json (req :get (str base "_rev") "page=p" nil))))
     (is (= 200 (:status (req :post (str base "_decisions") nil "{\"page\":\"p\",\"id\":\"a\",\"value\":\"x\"}"))))
-    (is (= {:rev 1 :done false :deeper [] :decisions {:a {:value "x" :rev 1}}}
+    (testing "an ask that isn't one is refused"
+      (is (= 400 (:status (req :post (str base "_decisions") nil "{\"page\":\"p\",\"id\":\"ask\",\"value\":\"x\"}")))))
+    (is (= {:rev 1 :done false :deeper [] :asks [] :decisions {:a {:value "x" :rev 1}}}
            (update-in (body-json (req :get (str base "_decisions") "page=p" nil)) [:decisions :a] dissoc :at)))
     (is (= 404 (:status (req :get "/nope-000000/s1/p.html"))))
     (is (= 404 (:status (req :get (str base "missing.html")))))

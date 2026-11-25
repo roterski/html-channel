@@ -12,6 +12,7 @@ The agent reads your answers back. Clicking Done wakes it, while the chat stays 
   Other websites open in your browser can't read it or write to it.
 - Answers are appended to `ai/html-channel/<session>/decisions.jsonl`, which you can commit.
 - Rewriting a page creates a new revision. Open tabs reload, and earlier answers carry over.
+- You can ask about any question or option in place: each has a "more…" fold to type a question in or ask for more detail. The agent's answer lands in that question without a reload, so you keep your place and anything you were typing.
 
 ## Install
 
@@ -34,7 +35,8 @@ Add to `.mcp.json`, or run `claude mcp add html-channel -- html-channel mcp`:
 The agent calls `channel_setup`, writes the page, checks it with `check_page`,
 runs `html-channel wait <session>/<page>` as a background command, then ends its turn with the URL.
 You can keep chatting, for example to ask about the page or have it reshaped.
-When you click Done or a Deeper button, `wait` exits, and Claude Code wakes the agent with its output.
+When you click Done or a Deeper button, or ask something in a "more…" fold, `wait` exits, and Claude Code wakes the agent with its output.
+It answers an ask with `answer_asks`, in place, and waits again.
 A rewrite of the page ends the old wait with `superseded`, and the agent starts a new one.
 
 `ask_human` waits for the same clicks inside a tool call, which blocks the chat until you click.
@@ -67,11 +69,12 @@ While one chat is waiting in `ask_human`, other chats' calls to html-channel que
 
 ```sh
 html-channel serve &                     # serve; stands by if another process owns the port
-html-channel session new                 # {session, dir, url_base}
+html-channel session new                 # {session, dir, url_base, version}
 # write <dir>/<page>.html
 html-channel check <session>/<page>      # {errors, screenshots} from headless Chrome
 # open <url_base><page>.html
-html-channel wait <session>/<page>       # blocks until Done, Deeper or a new revision; prints decisions + status
+html-channel wait <session>/<page>       # blocks until Done, Deeper, a new revision or an ask; prints decisions + status
+html-channel answer <session>/<page> <patch.json>  # answer the reader's asks in place
 html-channel decisions <session>/<page>  # the current answers, without waiting
 ```
 
@@ -151,6 +154,7 @@ html-channel session new [--root]
 html-channel decisions <session>/<page> [--root]
 html-channel decisions --file <answers.edn> [--root]
 html-channel wait <session>/<page> [--root] [--max-wait S]
+html-channel answer <session>/<page> <patch.json> [--root]
 html-channel check <session>/<page> [--root]
 html-channel export <session>/<page> [--out PATH] [--root]
 html-channel health [--port]
@@ -158,8 +162,11 @@ html-channel version
 ```
 
 `wait` blocks until the reader acts on the page's revision at start, then prints the `decisions` JSON plus `status`:
-`done`, `deeper` (with only the targets requested during the wait), `superseded` (the page got a new revision) or `waiting` (`--max-wait` seconds passed; no timeout without it).
+`done`, `deeper` (with only the targets requested during the wait), `superseded` (the page got a new revision), `asks` (the reader asked in place; `asks` lists the open asks) or `waiting` (`--max-wait` seconds passed; no timeout without it).
 It exits 0 for each status and 1 for a missing page.
+
+`answer` applies a patch, a JSON list of operations (`answer`, `addOption`, `revise`, `resolve`; see CONVENTION.md, Asking in place), to `<page>.asks.json`, all or none.
+It prints `{version, applied, resolved, asks}`, or exits 1 naming each problem by operation position.
 
 `check` finds Chrome through `HTML_CHANNEL_CHROME`, then the standard macOS app, then `google-chrome` or `chromium` on PATH.
 Screenshots go to `<session>/.check/`, which it keeps out of git.

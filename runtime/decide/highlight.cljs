@@ -145,16 +145,16 @@
 
 (defn hosts
   "[{:host el :scope [els to read the language from] :block? bool :unescaped [tags]}]
-  for the page's code, in document order. A host with :unescaped tags isn't highlighted."
-  []
-  (let [blocks (for [pre (js/Array.from (js/document.querySelectorAll "pre"))
+  for the code under `root`, in document order. A host with :unescaped tags isn't highlighted."
+  [root]
+  (let [blocks (for [pre (js/Array.from (.querySelectorAll root "pre"))
                      :when (not (.closest pre skipped))
                      :let [code (sole-code-child pre)
                            host (or code pre)
                            tags (unescaped-tags pre)]
                      :when (and (not (.hasAttribute host "data-hl")) (or (text-only? host) (seq tags)))]
                  {:host host :scope (if code [code pre] [pre]) :block? true :unescaped tags})
-        inline (for [code (js/Array.from (js/document.querySelectorAll
+        inline (for [code (js/Array.from (.querySelectorAll root
                                           "code[data-lang], code[data-src], code[class*=lang]"))
                      :when (and (not (.closest code "pre")) (not (.closest code skipped))
                                 (not (.hasAttribute code "data-hl"))
@@ -214,11 +214,12 @@
                   (if (> (count hs) 3) ", …" ""))
              cause)))
 
-(defn ^:async start!
-  "Highlights the page's code. `report!` is (fn [kind message source]).
+(defn ^:async highlight-within!
+  "Highlights the code under `root` (an element or the document) that isn't yet.
+  `report!` is (fn [kind message source]).
   Loads Shiki only when some host names a language or a file."
-  [report!]
-  (let [all (hosts)
+  [report! root]
+  (let [all (hosts root)
         unescaped (filterv #(seq (:unescaped %)) all)
         hs (mapv #(assoc % :req (request %)) (filterv #(empty? (:unescaped %)) all))
         wanted (filterv #(and (:req %) (not (:plain (:req %)))) hs)
@@ -243,3 +244,8 @@
           (report! "highlight" (str "Shiki didn't load, so " (count wanted)
                                     " code element(s) stay plain: " (.-message e))
                    "shiki"))))))
+
+(defn start!
+  "Highlights the page's code. `report!` is (fn [kind message source])."
+  [report!]
+  (highlight-within! report! js/document))

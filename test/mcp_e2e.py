@@ -1,4 +1,4 @@
-"""MCP over stdio: channel_setup, ask_human, get_decisions against a real browser.
+"""MCP over stdio: channel_setup, ask_human, answer_asks, get_decisions against a real browser.
 
   .venv/bin/python test/mcp_e2e.py
 """
@@ -27,7 +27,7 @@ def main():
         if init["result"]["serverInfo"]["name"] != "html-channel":
             fail(init)
         names = sorted(t["name"] for t in mcp.request("tools/list")["result"]["tools"])
-        if names != ["ask_human", "channel_setup", "check_page", "export_page", "get_decisions"]:
+        if names != ["answer_asks", "ask_human", "channel_setup", "check_page", "export_page", "get_decisions"]:
             fail(names)
 
         setup = mcp.call("channel_setup")
@@ -51,6 +51,23 @@ def main():
             expect(page.locator("#decide-offline")).to_be_hidden(timeout=4500)
             page.click("button[data-choice=lru]")
             expect(page.locator("button[data-choice=lru]")).to_have_attribute("data-state", "saved")
+            # an ask ends ask_human with status asks; answer_asks answers it in place
+            page.click("button[data-choice=lru] + .hc-ask-toggle")
+            page.fill('[data-ask-panel="eviction=lru"] .hc-ask-text', "Why LRU?")
+            page.click('[data-ask-panel="eviction=lru"] .hc-ask-send')
+            r = mcp.wait(ask, 5, notes)["result"]["structuredContent"]
+            if r["status"] != "asks" or [a["anchor"] for a in r["asks"]] != ["eviction=lru"]:
+                fail("ask_human on an ask: %s" % r)
+            done = mcp.call("answer_asks", page="review", patch=[
+                {"op": "answer", "ask": r["asks"][0]["ask"], "anchor": "eviction=lru", "body": "<p>Hot keys stay.</p>"},
+                {"op": "resolve", "ask": r["asks"][0]["ask"], "by": ["eviction=lru"]}])
+            if (done["version"], done["asks"]) != (1, []):
+                fail("answer_asks: %s" % done)
+            expect(page.locator('[data-ask-panel="eviction=lru"] .hc-ask-answer')).to_have_text("Hot keys stay.", timeout=3000)
+            print("asks ok: ask_human returned status asks; answer_asks answered it in place")
+            ask = mcp.send("tools/call", {"name": "ask_human", "arguments": {"page": "review"},
+                                          "_meta": {"progressToken": "tok"}})
+            time.sleep(0.5)
             t0 = time.time()
             page.click("button[data-choice=done]")
             r = mcp.wait(ask, 5, notes)

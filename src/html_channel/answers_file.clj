@@ -8,7 +8,7 @@
 
 (def report-ids
   "Top-level fields of the file that `decisions` shows as answers, as Done records them."
-  ["sources" "hunks" "moot"])
+  ["sources" "hunks" "moot" "asks"])
 
 (defn read-file
   "The file's map. Throws when it isn't an answers file."
@@ -53,6 +53,7 @@
             :rev rev
             :done true
             :deeper []
+            :asks []
             :decisions (merge decisions reported)
             :errors []
             :respondent (if (keyword? respondent) (str respondent) respondent)

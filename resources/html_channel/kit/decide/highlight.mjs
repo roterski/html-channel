@@ -59,14 +59,14 @@ return squint_core.last(src.replace(/^[^:]*:/, "").replace(/#.*$/, "").split("/"
 
 };
 var class_language = function (el) {
-const G__50_1 = el.classList;
-const G__50_2 = (((G__50_1 == null)) ? (null) : (Array.from(G__50_1)));
-if ((G__50_2 == null)) {
+const G__70_1 = el.classList;
+const G__70_2 = (((G__70_1 == null)) ? (null) : (Array.from(G__70_1)));
+if ((G__70_2 == null)) {
 return null} else {
 return squint_core.some((function (_PERCENT_1) {
 return squint_core.second(squint_core.re_find(/^(?:language|lang)-(.+)$/, _PERCENT_1));
 
-}), G__50_2)};
+}), G__70_2)};
 
 };
 var declared = function (els) {
@@ -155,9 +155,9 @@ return ret__23643__auto___3;
 
 };
 var unescaped_cause = "an unescaped < that the browser read as a tag, which cut the text; write < as &lt; and & as &amp;";
-var hosts = function () {
+var hosts = function (root) {
 const blocks_1 = squint_core.lazy((function* () {
-for (let G__2 of squint_core.iterable(Array.from(document.querySelectorAll("pre")))) {
+for (let G__2 of squint_core.iterable(Array.from(root.querySelectorAll("pre")))) {
 const pre_3 = G__2;
 if (squint_core.not(pre_3.closest(skipped))) {
 const code_4 = sole_code_child(pre_3);
@@ -176,7 +176,7 @@ return null;
 
 }));
 const inline_9 = squint_core.lazy((function* () {
-for (let G__10 of squint_core.iterable(Array.from(document.querySelectorAll("code[data-lang], code[data-src], code[class*=lang]")))) {
+for (let G__10 of squint_core.iterable(Array.from(root.querySelectorAll("code[data-lang], code[data-src], code[class*=lang]")))) {
 const code_11 = G__10;
 if (squint_core.truth_(((squint_core.not(code_11.closest("pre"))) && (((squint_core.not(code_11.closest(skipped))) && (((squint_core.not(code_11.hasAttribute("data-hl"))) && ((yield* (function* () {
 const or_12_13 = declared([code_11]);
@@ -201,8 +201,8 @@ return null;
 return squint_core.vec(squint_core.concat(blocks_1, inline_9));
 
 };
-var request = function (p__51) {
-const map___1_3 = p__51;
+var request = function (p__71) {
+const map___1_3 = p__71;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const scope_5 = squint_core.get(map___1_4, "scope");
 const or_6_7 = declared(scope_5);
@@ -221,12 +221,12 @@ return `${"<"}${el.localName??''}${((squint_core.truth_(src_1)) ? (`${" data-src
 
 };
 var token_span = /* @__PURE__ */ (() => {
-let f52_1 = null;
-const impl55_2 = (function (t) {
+let f72_1 = null;
+const impl75_2 = (function (t) {
 return token_span(t, t.content);
 
 });
-const impl56_3 = (function (t, text) {
+const impl76_3 = (function (t, text) {
 const s_4 = document.createElement("span");
 const fs_5 = (() => {
 const or_6_7 = t.fontStyle;
@@ -245,22 +245,22 @@ s_4.style.fontWeight = "bold"};
 return s_4;
 
 });
-f52_1 = (function (...args53) {
-const self57_8 = this;
-const G__58_9 = args53.length;
-switch (G__58_9) {case 1:
-return impl55_2.call(self57_8, args53[0]);
+f72_1 = (function (...args73) {
+const self77_8 = this;
+const G__78_9 = args73.length;
+switch (G__78_9) {case 1:
+return impl75_2.call(self77_8, args73[0]);
 
 break;
 case 2:
-return impl56_3.call(self57_8, args53[0], args53[1]);
+return impl76_3.call(self77_8, args73[0], args73[1]);
 
 break;
 default:
-throw (new Error(`${"Invalid arity: "}${args53.length??''}`))};
+throw (new Error(`${"Invalid arity: "}${args73.length??''}`))};
 
 });
-return f52_1;
+return f72_1;
 
 })();
 var highlight_BANG_ = async function (host, lang) {
@@ -297,8 +297,8 @@ return `${"<"}${t??''}${">"}`;
 return null;
 
 };
-var start_BANG_ = async function (report_BANG_) {
-const all_1 = hosts();
+var highlight_within_BANG_ = async function (report_BANG_, root) {
+const all_1 = hosts(root);
 const unescaped_2 = squint_core.filterv((function (_PERCENT_1) {
 return squint_core.seq(squint_core.get(_PERCENT_1, "unescaped"));
 
@@ -367,5 +367,9 @@ return report_BANG_("highlight", `${"Shiki didn't load, so "}${squint_core.count
 };
 
 };
+var start_BANG_ = function (report_BANG_) {
+return highlight_within_BANG_(report_BANG_, document);
 
-export { unescaped_tags, request_for_file, sole_code_child, hosts, unescaped_cause, language_names, shiki_BANG_, class_language, report_groups_BANG_, language_of, plain_names, shiki_promise, extension_languages, token_span, request, declared, start_BANG_, describe, tokenize_BANG_, text_only_QMARK_, highlight_BANG_, load_shiki, skipped, file_name }
+};
+
+export { unescaped_tags, request_for_file, sole_code_child, hosts, unescaped_cause, language_names, shiki_BANG_, class_language, report_groups_BANG_, language_of, plain_names, shiki_promise, extension_languages, token_span, request, declared, start_BANG_, describe, tokenize_BANG_, highlight_within_BANG_, text_only_QMARK_, highlight_BANG_, load_shiki, skipped, file_name }

@@ -1,19 +1,19 @@
 import * as squint_core from '../squint-core.js';
 var declared_libs = function () {
-const G__120_1 = document.querySelector("meta[name=hc-libs]");
-const G__120_2 = (((G__120_1 == null)) ? (null) : (G__120_1.getAttribute("content")));
-const G__120_3 = (((G__120_2 == null)) ? (null) : (G__120_2.split(/[\s,]+/)));
-if ((G__120_3 == null)) {
+const G__140_1 = document.querySelector("meta[name=hc-libs]");
+const G__140_2 = (((G__140_1 == null)) ? (null) : (G__140_1.getAttribute("content")));
+const G__140_3 = (((G__140_2 == null)) ? (null) : (G__140_2.split(/[\s,]+/)));
+if ((G__140_3 == null)) {
 return null} else {
-return G__120_3.filter((function (_PERCENT_1) {
+return G__140_3.filter((function (_PERCENT_1) {
 return (_PERCENT_1.length > 0);
 
 }))};
 
 };
 var import_adapter = function (lib) {
-const G__121_1 = lib;
-switch (G__121_1) {case "mermaid":
+const G__141_1 = lib;
+switch (G__141_1) {case "mermaid":
 return import("../viz/mermaid.mjs");
 
 break;
@@ -42,7 +42,7 @@ notice_BANG_(pre, text_1);
 return report_BANG_("viz", text_1, `${lib??''}${"#"}${i??''}`);
 
 };
-var start_BANG_ = async function (report_BANG_) {
+var render_within_BANG_ = async function (report_BANG_, root) {
 const declared_1 = (await (async () => {
 const or_2_3 = declared_libs();
 if (squint_core.truth_(or_2_3)) {
@@ -50,7 +50,7 @@ return or_2_3} else {
 return []};
 
 })());
-const blocks_4 = Array.from(document.querySelectorAll("pre[data-viz], span[data-viz]"));
+const blocks_4 = Array.from(root.querySelectorAll("pre[data-viz], span[data-viz]"));
 const by_lib_5 = squint_core.group_by((function (_PERCENT_1) {
 return _PERCENT_1.dataset.viz;
 
@@ -84,5 +84,9 @@ report_BANG_("viz", `${squint_core.count(bs_15)??''}${" "}${why_18}`, lib_14)}
 return null;
 
 };
+var start_BANG_ = function (report_BANG_) {
+return render_within_BANG_(report_BANG_, document);
 
-export { declared_libs, import_adapter, notice_BANG_, block_failed_BANG_, start_BANG_ }
+};
+
+export { declared_libs, import_adapter, notice_BANG_, block_failed_BANG_, render_within_BANG_, start_BANG_ }

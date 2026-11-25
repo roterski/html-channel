@@ -15,7 +15,11 @@
     \"done\"        Done at R, given before or during the call
     \"deeper\"      Deeper requested at R during the call; :deeper holds only those targets
     \"superseded\"  the page has a revision after R, so answers to R no longer count
+    \"asks\"        the reader has asks the answers file hasn't resolved, given before
+                  or during the call, at any revision; :asks holds them. Answer them
+                  with `html-channel answer`, which resolves them, then wait again
     \"waiting\"     `max-wait-s` passed; only when it is given
+  Precedence: superseded, done, deeper, asks, waiting.
   With no `max-wait-s` it waits until one of the others happens."
   [root session page {:keys [max-wait-s poll-ms] :or {poll-ms default-poll-ms}}]
   (let [f (store/page-file root session page)]
@@ -32,5 +36,6 @@
             (> (:rev st) rev) (assoc st :status "superseded")
             (:done st) (assoc st :status "done")
             (seq targets) (assoc st :status "deeper" :deeper targets)
+            (seq (:asks st)) (assoc st :status "asks")
             (and deadline (>= (System/currentTimeMillis) deadline)) (assoc st :status "waiting")
             :else (do (Thread/sleep poll-ms) (recur))))))))

@@ -8,7 +8,8 @@
     GET  /<mount>/<session>/<file>       static file (pages get their rev checked first)
     GET  /<mount>/<session>/<page>       302 to <page>.html when that page exists and no
                                          file is named <page>; agents sometimes drop the .html
-    GET  /<mount>/<session>/_rev?page=   {rev}; the runtime's health poll
+    GET  /<mount>/<session>/_rev?page=   {rev asks}: the page's revision and its answers
+                                         file's version; the runtime's health poll
     GET  /<mount>/<session>/_decisions?page=   effective answers
     POST /<mount>/<session>/_decisions   append one entry
     POST /<mount>/<session>/_errors      append one page error (runtime/boot.js)
@@ -149,7 +150,8 @@
   (let [page (query-param query-string "page")]
     (cond
       (and (= rest "_rev") (= request-method :get))
-      (json-resp {:rev (store/current-rev! root session page)})
+      (json-resp {:rev (store/current-rev! root session page)
+                  :asks (:version (store/answers-or-empty root session page))})
 
       (and (= rest "_decisions") (= request-method :get))
       (json-resp (store/effective root session page))

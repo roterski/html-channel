@@ -95,10 +95,12 @@ Mermaid and Vega-Lite blocks are drawn by the kit's own adapters. Everything els
 </ul>
 
 <!-- 1. table + choice buttons -->
-<section id="table">
-  <h2>1. Eviction strategy <span class="tag">&lt;table&gt;</span></h2>
-  <p class="use">A table compares options on several criteria: one row per option, one column per criterion. On a narrow screen, a wide table scrolls inside itself.</p>
-  <div class="demo">
+<section id="table" data-question="eviction">
+  <h2>1. Eviction strategy <span class="tag">&lt;table&gt;</span> <span class="tag">data-question + more…</span></h2>
+  <p class="use">A table compares options on several criteria: one row per option, one column per criterion. On a narrow screen, a wide table scrolls inside itself.
+  Each question sits in a <code>data-question</code> container, so the kit gives it, and each of its options, a "more…" fold to ask about it in place.
+  The agent's answer lands in the fold without a reload; <code>data-part="criteria"</code> marks the table as a region an answer may revise.</p>
+  <div class="demo" data-part="criteria">
     <table>
       <thead><tr><th>Option</th><th>Latency</th><th>Memory</th><th>Complexity</th></tr></thead>
       <tbody>
@@ -198,7 +200,7 @@ sequenceDiagram
   <div class="ask">
     <p>Tuning</p>
     <div class="stack">
-      <label>TTL for entries
+      <div data-question="ttl-minutes"><label>TTL for entries
         <select data-decision="ttl-minutes">
           <option value="">choose…</option>
           <option value="5">5 min</option>
@@ -207,11 +209,11 @@ sequenceDiagram
           <option value="30">30 min</option>
         </select>
         <span class="tag">select</span>
-      </label>
-      <label>Memory budget per node
+      </label></div>
+      <div data-question="memory-budget"><label>Memory budget per node
         <input data-decision="memory-budget" placeholder="e.g. 4 GB" size="10">
         <span class="tag">input</span>
-      </label>
+      </label></div>
     </div>
   </div>
 </section>
@@ -279,7 +281,7 @@ sequenceDiagram
 </section>
 
 <!-- 7. diff + hunk choices + checkbox -->
-<section id="cols">
+<section id="cols" data-question="keep-metrics">
   <h2>7. The change <span class="tag">figure data-diff</span></h2>
   <p class="use">A proposed edit goes in as its old and new text; changes already made go in as <code>git diff</code> output in <code>&lt;pre data-diff&gt;</code>.
   The kit colors both sides by the file's language, marks the changed words, and shows a split view when there is room.
@@ -320,7 +322,7 @@ sequenceDiagram
 </section>
 
 <!-- 9. mind map: your own library + htmlChannel.record -->
-<section id="mind" class="mind-wrap">
+<section id="mind" class="mind-wrap" data-question="flagged">
   <h2>9. The whole review as a map <span class="tag">d3@7.9.0 + page JS</span></h2>
   <p class="use">For anything the kit doesn't cover, load a library from a CDN at an exact version and draw it with your own script.
   Click a node to open or close it and read its note. Drag to pan, scroll to zoom. Tab and Enter work too.</p>

@@ -61,7 +61,8 @@
            ["decisions" decisions]
            ["sources" (get reports "sources")]
            ["hunks" (get reports "hunks")]
-           ["moot" (get reports "moot")]])
+           ["moot" (get reports "moot")]
+           ["asks" (get reports "asks")]])
          "\n")))
 
 (defn slug [s]

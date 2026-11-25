@@ -6,6 +6,8 @@
     <root>/<session>/decisions.jsonl    append-only {page session rev id value at}
     <root>/<session>/errors.jsonl       append-only {page session rev kind message source? at},
                                         one line per distinct error and revision
+    <root>/<session>/<page>.asks.json   the agent's answers to the reader's asks
+                                        {version ops resolved}, written only by html-channel.asks
     <root>/<session>/.check/            git-ignored: screenshots <page>@<rev>-<scheme>.png, and
                                         <check>.ran / <check>.errors.jsonl while a check runs
 
@@ -60,6 +62,10 @@
 
 (defn errors-file [root session]
   (fs/path (session-dir root session) "errors.jsonl"))
+
+(defn asks-file [root session page]
+  (check-name! "page" page)
+  (fs/path (session-dir root session) (str page ".asks.json")))
 
 (defn check-dir [root session]
   (fs/path (session-dir root session) ".check"))
@@ -118,9 +124,9 @@
 (def per-revision-ids
   "Decision ids that count only at the revision they were given in, so they
   never carry over: the Done button, requests to go deeper, and what the runtime
-  records on Done: the code-link settings, the map of the page's diff hunks, and
-  the map of what the page's links made moot."
-  #{"status" "deeper" "sources" "hunks" "moot"})
+  records on Done: the code-link settings, the map of the page's diff hunks, the
+  map of what the page's links made moot, and the asks still open."
+  #{"status" "deeper" "sources" "hunks" "moot" "asks"})
 
 (defn- deeper-in
   "Targets requested on `page` at revision `rev` among entries `es`, once each, in order."
@@ -138,11 +144,96 @@
     {:targets (deeper-in (subvec es (min from (count es))) page rev)
      :upto (count es)}))
 
+;; ---- asks ------------------------------------------------------------------------
+;; An ask is the reader asking about a question or an option without leaving the
+;; page: one decisions entry with id "ask" whose value is
+;;   {ask "ask-…" anchor "ID"|"ID=VALUE" kind "ask"|"more" text context?}
+;; It stays open, across revisions, until the page's answers file resolves it.
+
+(def ask-id-re #"ask-[a-z0-9-]{1,64}")
+
+(def ask-kinds #{"ask" "more"})
+
+(defn anchor-parts
+  "[id value] of anchor `a`: [\"evict\" nil] for \"evict\", [\"evict\" \"lru\"] for
+  \"evict=lru\". nil when `a` isn't an anchor."
+  [a]
+  (when (string? a)
+    (let [[id value :as parts] (str/split a #"=" 2)]
+      (when (and (seq id) (or (= 1 (count parts)) (seq value)))
+        [id value]))))
+
+(defn ask-problem
+  "Why `value` can't be an ask's value, or nil when it can."
+  [value]
+  (let [{:keys [ask anchor kind text context]} value]
+    (cond
+      (not (map? value)) "an ask's value must be an object"
+      (not (and (string? ask) (re-matches ask-id-re ask))) (str "an ask needs an id matching " ask-id-re)
+      (not (anchor-parts anchor)) "an ask needs an anchor, ID or ID=VALUE"
+      (not (ask-kinds kind)) (str "an ask's kind must be one of " (sort ask-kinds))
+      (not (string? text)) "an ask needs a string text"
+      (and (= "ask" kind) (str/blank? text)) "an ask of kind ask needs a question in its text"
+      (not (or (nil? context) (map? context))) "an ask's context must be an object")))
+
+(def empty-answers {:version 0 :ops [] :resolved {}})
+
+(declare append-error!)
+
+(defn read-answers
+  "The page's answers file, {:version :ops :resolved}; `empty-answers` when there
+  is none. Keys are keywords, so :resolved is keyed by (keyword ask-id).
+  Throws when the file isn't one: only html-channel.asks writes it, atomically."
+  [root session page]
+  (let [f (asks-file root session page)]
+    (if-not (fs/exists? f)
+      empty-answers
+      (let [m (try (json/parse-string (slurp (fs/file f)) true)
+                   (catch Exception e
+                     (throw (ex-info (str f " isn't JSON: " (ex-message e)) {}))))]
+        (when-not (and (map? m) (integer? (:version m)) (vector? (:ops m)) (map? (:resolved m)))
+          (throw (ex-info (str f " isn't an answers file: it needs version, ops and resolved") {})))
+        m))))
+
+(defn answers-or-empty
+  "`read-answers` for readers (the poll, wait, decisions, export): a file that
+  isn't an answers file reads as `empty-answers`, and is recorded as an `ask`
+  error of the page, once per revision, so one bad file never takes the page,
+  its poll or a wait down. `html-channel answer` reads strictly and refuses it."
+  [root session page]
+  (try (read-answers root session page)
+       (catch clojure.lang.ExceptionInfo e
+         (append-error! root session {:page page :kind "ask" :source "answers-file"
+                                      :message (str (ex-message e) "; it reads as empty until fixed")})
+         empty-answers)))
+
+(defn asks-in
+  "The asks recorded on `page` among entries `es`, oldest first, once each: an
+  ask id recorded twice keeps its first entry. Each is its value plus :rev and :at."
+  [es page]
+  (->> es
+       (filter #(and (= page (:page %)) (= "ask" (:id %)) (nil? (ask-problem (:value %)))))
+       (reduce (fn [[seen out] e]
+                 (let [id (get-in e [:value :ask])]
+                   (if (seen id)
+                     [seen out]
+                     [(conj seen id) (conj out (merge (select-keys (:value e) [:ask :anchor :kind :text :context])
+                                                      (select-keys e [:rev :at])))])))
+               [#{} []])
+       second))
+
+(defn open-asks
+  "The asks on `page` that `answers` hasn't resolved, oldest first."
+  [es page answers]
+  (filterv #(not (contains? (:resolved answers) (keyword (:ask %)))) (asks-in es page)))
+
 (defn effective
-  "{:rev :done :deeper :decisions {id {:value :rev :at}}} for one page.
+  "{:rev :done :deeper :asks :decisions {id {:value :rev :at}}} for one page.
   Each id takes its latest entry across all revisions (answers carry over),
   except `per-revision-ids`, which count only when given at the current revision.
-  :deeper lists every target requested at the current revision, in order."
+  :deeper lists every target requested at the current revision, in order.
+  :asks lists the open asks, whatever revision they were given at; asks are
+  requests, not answers, so `ask` is never among :decisions."
   [root session page]
   (let [rev (current-rev! root session page)
         es (filter #(and (= page (:page %)) (string? (:id %))) (entries root session))
@@ -154,7 +245,8 @@
     {:rev rev
      :done (= "done" (get-in latest ["status" :value]))
      :deeper (deeper-in es page rev)
-     :decisions (dissoc latest "deeper")}))
+     :asks (open-asks es page (answers-or-empty root session page))
+     :decisions (dissoc latest "deeper" "ask")}))
 
 (def ^:private write-lock (Object.))
 
@@ -171,6 +263,8 @@
     (when-not (and (integer? rev) (<= rev current))
       (throw (ex-info (str "rev " (pr-str rev) " is not a known revision (current " current ")")
                       {:status 400})))
+    (when-let [problem (and (= "ask" id) (ask-problem (:value entry)))]
+      (throw (ex-info problem {:status 400})))
     (let [stored (-> (select-keys entry [:page :id :value :at])
                      (assoc :session session :rev rev)
                      (update :at #(or % (str (java.time.Instant/now)))))]
@@ -179,7 +273,7 @@
         (spit (fs/file (decisions-file root session)) (str (json/generate-string stored) "\n") :append true))
       stored)))
 
-(def error-kinds #{"load" "js" "viz" "undeclared" "dialog" "explorable" "inert" "unprobed" "code-link" "statechart" "highlight" "diff" "moot"})
+(def error-kinds #{"load" "js" "viz" "undeclared" "dialog" "explorable" "inert" "unprobed" "code-link" "statechart" "highlight" "diff" "moot" "ask" "reserved-id"})
 
 (defn- check-error-file
   "The errors one headless check's page load reported."

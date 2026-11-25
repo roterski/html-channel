@@ -1,6 +1,7 @@
 (ns html-channel.test-runner
   (:require [clojure.test :as t]
             [html-channel.answers-file-test]
+            [html-channel.asks-test]
             [html-channel.check-test]
             [html-channel.export-test]
             [html-channel.mcp-test]
@@ -12,6 +13,7 @@
 
 (defn -main [& _]
   (let [{:keys [fail error]} (t/run-tests 'html-channel.answers-file-test
+                                          'html-channel.asks-test
                                           'html-channel.check-test
                                           'html-channel.export-test
                                           'html-channel.mcp-test

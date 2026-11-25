@@ -29,6 +29,21 @@
         :else {:outcome "unreachable"}))
     (catch :default _ {:outcome "unreachable"})))
 
+(defn ^:async get-answers
+  "The page's answers file (decide.asks): {:answers file}; {:missing true} while the
+  agent hasn't answered anything; {:error text} when it isn't JSON; nil when the
+  server is unreachable."
+  [url]
+  (try
+    (let [r (js-await (js/fetch url {:cache "no-store"}))]
+      (cond
+        (= 404 (.-status r)) {:missing true}
+        (not (.-ok r)) nil
+        :else (let [text (js-await (.text r))]
+                (try {:answers (js/JSON.parse text)}
+                     (catch :default e {:error (str "it isn't JSON: " (.-message e))})))))
+    (catch :default _ nil)))
+
 (defn transport []
   (let [{:keys [base session page]} (page-context)
         q (str "?page=" (js/encodeURIComponent page))]
@@ -37,4 +52,5 @@
      :mode "served"
      :send! (fn [entry] (post-entry (str base "/_decisions") entry))
      :load (fn [] (get-json (str base "/_decisions" q)))
-     :rev (fn [] (.then (get-json (str base "/_rev" q)) #(some-> % :rev)))}))
+     :poll (fn [] (get-json (str base "/_rev" q)))
+     :answers (fn [] (get-answers (str base "/" (js/encodeURIComponent page) ".asks.json")))}))

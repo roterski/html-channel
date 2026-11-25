@@ -1,11 +1,12 @@
 (ns html-channel.cli
-  "html-channel serve|mcp|session new|decisions|wait|check|export|health|version"
+  "html-channel serve|mcp|session new|decisions|wait|answer|check|export|health|version"
   (:require [babashka.cli :as cli]
             [babashka.fs :as fs]
             [babashka.http-client :as hc]
             [cheshire.core :as json]
             [clojure.string :as str]
             [html-channel.answers-file :as answers-file]
+            [html-channel.asks :as asks]
             [html-channel.check :as check]
             [html-channel.export :as export]
             [html-channel.mcp :as mcp]
@@ -19,14 +20,19 @@
   "html-channel — interactive HTML pages as an output channel for agents
 
   serve [--root ai/html-channel] [--port 8787]   serve registered roots; stand by if the port is taken
-  mcp [--root] [--max-wait 1500] [--port]        MCP server on stdio (channel_setup, ask_human, get_decisions, check_page, export_page)
-  session new [--root]                           print {session, dir, url_base} for a new page session
-  decisions <session>/<page> [--root]            print {done, rev, deeper, decisions, errors} as JSON
+  mcp [--root] [--max-wait 1500] [--port]        MCP server on stdio (channel_setup, ask_human, get_decisions, check_page,
+                                                 export_page, answer_asks)
+  session new [--root]                           print {session, dir, url_base, version} for a new page session
+  decisions <session>/<page> [--root]            print {done, rev, deeper, asks, decisions, errors} as JSON
   decisions --file <answers.edn> [--root]        the same for a file a page's Download gave, plus respondent,
                                                  state, exported_at and checked (its page snapshot exists)
-  wait <session>/<page> [--root] [--max-wait S]  block until Done, Deeper or a new revision, then print
-                                                 decisions' JSON plus status: done|deeper|superseded|waiting.
+  wait <session>/<page> [--root] [--max-wait S]  block until Done, Deeper, a new revision or an open ask, then print
+                                                 decisions' JSON plus status: done|deeper|superseded|asks|waiting.
                                                  Run it in the background: its exit wakes the agent
+  answer <session>/<page> <patch.json> [--root]  answer the reader's asks in place: apply the patch, a JSON list of
+                                                 operations (answer, addOption, revise, resolve), all or none, to
+                                                 <page>.asks.json; print {version, applied, resolved, asks}.
+                                                 A refusal changes nothing, exits 1 and names each problem
   check <session>/<page> [--root]                render in headless Chrome, light and dark; print {errors, screenshots}
   export <session>/<page> [--out PATH] [--root]  write an offline copy: one .html that runs from disk, no server;
                                                  answers come back as a file from its Download (see decisions --file).
@@ -62,7 +68,8 @@
         dir (store/session-dir root s)]
     (fs/create-dirs dir)
     (print-json (cond-> {:session s :dir (str (fs/canonicalize dir))
-                         :url_base (url-base (server/port-from port) mount s)}
+                         :url_base (url-base (server/port-from port) mount s)
+                         :version mcp/version}
                   (remote-url-base mount s) (assoc :remote_url_base (remote-url-base mount s))))))
 
 (defn- session-page
@@ -109,6 +116,12 @@
 (defn- wait-for-reader [target {:keys [max-wait] :as opts}]
   (print-page "wait" target opts #(wait/await-reader %1 %2 %3 {:max-wait-s max-wait})))
 
+(defn- answer-asks [target patch-path {:keys [root]}]
+  (when-not patch-path
+    (throw (ex-info "usage: html-channel answer <session>/<page> <patch.json>" {})))
+  (let [[s page] (session-page "answer" target)]
+    (print-json (asks/answer! (store/root-from root) s page (asks/read-patch patch-path)))))
+
 (defn- health [{:keys [port]}]
   (let [r (try (hc/get (str "http://127.0.0.1:" (server/port-from port) "/_health")
                        {:timeout 1000 :throw false})
@@ -132,6 +145,7 @@
         "session" (if (= "new" (first args)) (session-new opts) (throw (ex-info usage {})))
         "decisions" (decisions (first args) opts)
         "wait" (wait-for-reader (first args) opts)
+        "answer" (answer-asks (first args) (second args) opts)
         "check" (do (check-page (first args) opts) (System/exit 0))
         "export" (export-page (first args) opts)
         "health" (health opts)

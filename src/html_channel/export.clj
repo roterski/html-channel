@@ -5,7 +5,9 @@
 
   The copy is the page with its three /_kit tags replaced:
     decide.css  -> an inline <style>
-    boot.js     -> the hc-offline meta, then boot.js inline
+    boot.js     -> the hc-offline meta, the page's answers file when the agent has
+                   answered asks (<script type=\"application/json\" id=\"hc-asks\">,
+                   shown read-only), then boot.js inline
     decide.mjs  -> an import map of every kit module as a data: URL, under a bare
                    name (hc/<path>), then a module importing hc/decide.mjs
   Browsers block relative module imports from file:// and can't resolve them
@@ -104,11 +106,20 @@
                       {})))
     (str/replace-first html re (str/re-quote-replacement replacement))))
 
+(defn- script-json
+  "`data` as JSON that can sit inside a <script> element: every < is the JSON
+  escape \\u003c, so nothing in it can end the script or open a comment."
+  [data]
+  (str/replace (json/generate-string data) "<" "\\u003c"))
+
 (defn offline-copy
-  "The offline copy of `html`, the page `session`/`page` at revision `rev`."
-  [html {:keys [session page rev]}]
+  "The offline copy of `html`, the page `session`/`page` at revision `rev`;
+  `answers`, the page's answers file, travels in it when it holds any version."
+  [html {:keys [session page rev answers]}]
   (let [root (kit-root)
-        meta-tag (str "<meta name=\"hc-offline\" content=\"session=" session "; page=" page "; rev=" rev "; mode=share\">")]
+        meta-tag (str "<meta name=\"hc-offline\" content=\"session=" session "; page=" page "; rev=" rev "; mode=share\">"
+                      (when (pos? (:version answers 0))
+                        (str "\n<script type=\"application/json\" id=\"hc-asks\">" (script-json answers) "</script>")))]
     (-> html
         (replace-once (:css kit-tags) "/_kit/decide.css"
                       (str "<style>\n" (slurp (fs/file root "decide.css")) "</style>"))
@@ -131,7 +142,8 @@
     (when-not (fs/regular-file? f)
       (throw (ex-info (str "no page " session "/" page " under " root) {})))
     (let [rev (store/current-rev! root session page)
-          copy (offline-copy (slurp (fs/file f)) {:session session :page page :rev rev})
+          copy (offline-copy (slurp (fs/file f)) {:session session :page page :rev rev
+                                                  :answers (store/answers-or-empty root session page)})
           path (or out (default-out root session page rev))
           bytes (.getBytes ^String copy "UTF-8")]
       (some-> (fs/parent path) fs/create-dirs)

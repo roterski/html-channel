@@ -2,12 +2,14 @@
   "Entry point loaded by pages: the core runtime over the http transport (over
   browser storage on an offline copy), then Download, the links between questions
   (moot), the depth switch, the visualization adapters, the statecharts, the explorable
-  controls, code links, diffs and syntax highlighting.
+  controls, code links, diffs and syntax highlighting, then asking in place, which
+  renders what an answer inserts with those same renderers, and the reserved-id check.
   On an explorable page, also the structure lint. During a headless check, the
   interaction probe, on explorable pages and on pages with a statechart.
   The statecharts start before the explorable controls, so a scrub's start
   value reaches the chart it targets."
-  (:require [decide.code-links :as code-links]
+  (:require [decide.asks :as asks]
+            [decide.code-links :as code-links]
             [decide.core :as core]
             [decide.diff :as diff]
             [decide.download :as download]
@@ -18,6 +20,7 @@
             [decide.moot :as moot]
             [decide.offline :as offline]
             [decide.probe :as probe]
+            [decide.reserved :as reserved]
             [decide.statechart :as statechart]
             [decide.tiers :as tiers]
             [decide.viz :as viz]))
@@ -32,6 +35,17 @@
 (code-links/start! core/report-error!)
 (diff/start! core/report-error!)
 (highlight/start! core/report-error!)
+
+(defn ^:async rescan!
+  "Renders the kit's blocks under `root`, content inserted after load: diagrams,
+  then diffs, then highlighting. Code links follow insertions on their own."
+  [root]
+  (js-await (viz/render-within! core/report-error! root))
+  (js-await (diff/render-within! core/report-error! root))
+  (js-await (highlight/highlight-within! core/report-error! root)))
+
+(asks/start! {:report! core/report-error! :rescan! rescan!})
+(reserved/start! core/report-error!)
 (when (explore/explorable?)
   (lint/start! core/report-error!))
 (when (and (or (explore/explorable?) (statechart/present?))

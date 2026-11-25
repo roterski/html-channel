@@ -36,6 +36,31 @@ return ({"outcome": "unreachable"});
 ;
 
 };
+var get_answers = async function (url) {
+try{
+const r_1 = (await fetch(url, ({"cache": "no-store"})));
+if ((404 === r_1.status)) {
+return ({"missing": true})} else {
+if (squint_core.not(r_1.ok)) {
+return null} else {
+if ("else") {
+const text_2 = (await r_1.text());
+try{
+return ({"answers": JSON.parse(text_2)});
+}
+catch(e_3){
+return ({"error": `${"it isn't JSON: "}${e_3.message??''}`});
+}
+;
+} else {
+return null}}};
+}
+catch(__4){
+return null;
+}
+;
+
+};
 var transport = function () {
 const map___1_3 = page_context();
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
@@ -49,17 +74,14 @@ return post_entry(`${base_5??''}${"/_decisions"}`, entry);
 }), "load": (function () {
 return get_json(`${base_5??''}${"/_decisions"}${q_8}`);
 
-}), "rev": (function () {
-return get_json(`${base_5??''}${"/_rev"}${q_8}`).then((function (_PERCENT_1) {
-const G__59_9 = _PERCENT_1;
-if ((G__59_9 == null)) {
-return null} else {
-return squint_core.get(G__59_9, "rev")};
+}), "poll": (function () {
+return get_json(`${base_5??''}${"/_rev"}${q_8}`);
 
-}));
+}), "answers": (function () {
+return get_answers(`${base_5??''}${"/"}${encodeURIComponent(page_7)??''}${".asks.json"}`);
 
 })});
 
 };
 
-export { page_context, get_json, post_entry, transport }
+export { page_context, get_json, post_entry, get_answers, transport }

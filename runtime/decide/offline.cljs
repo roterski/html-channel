@@ -10,7 +10,10 @@
   Storage that throws (blocked, full) answers \"rejected\": retrying can't help,
   and \"unreachable\" would flip the page offline until the next poll, then online,
   every few seconds. The answer stays shown, marked rejected, and Download still
-  has it (decide.core/answers); only a reload loses it.")
+  has it (decide.core/answers); only a reload loses it.
+
+  The agent's answers to asks made before the export travel in the copy, as
+  <script type=\"application/json\" id=\"hc-asks\">; decide.asks shows them read-only.")
 
 (defn share-meta
   "{:session :page :rev} from the page's hc-offline meta when its mode is share; else nil."
@@ -35,6 +38,15 @@
   [k]
   (or (try (some-> (.getItem js/localStorage k) js/JSON.parse) (catch :default _ nil)) {}))
 
+(defn embedded-answers
+  "The answers file export embedded in the copy: {:answers file}, {:missing true}
+  when there is none, {:error text} when it doesn't parse."
+  []
+  (if-let [s (js/document.getElementById "hc-asks")]
+    (try {:answers (js/JSON.parse (.-textContent s))}
+         (catch :default e {:error (str "the copy's hc-asks isn't JSON: " (.-message e))}))
+    {:missing true}))
+
 (defn transport
   "Pre: `copy` is share-meta's result."
   [{:keys [session page rev] :as copy}]
@@ -52,5 +64,6 @@
                  (catch :default e
                    {:outcome "rejected"
                     :reason (str "localStorage refused it (" (.-message e) "); Download answers still has it")}))))
-     :load (fn [] (js/Promise.resolve {:rev rev :done false :deeper [] :decisions (stored k)}))
-     :rev (fn [] (js/Promise.resolve rev))}))
+     :load (fn [] (js/Promise.resolve {:rev rev :done false :deeper [] :asks [] :decisions (stored k)}))
+     :poll (fn [] (js/Promise.resolve {:rev rev :asks (or (some-> (:answers (embedded-answers)) .-version) 0)}))
+     :answers (fn [] (js/Promise.resolve (embedded-answers)))}))

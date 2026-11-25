@@ -6,6 +6,7 @@
     <input|textarea|select data-decision=\"y\">       free-form value, saved on change
     <input type=checkbox data-decision=\"z\">         saved as true/false
     <button data-deeper=\"target\">                  a request to go deeper, saved as id \"deeper\"
+  The kit's asks (decide.asks) are requests too, saved as id \"ask\".
     <div id=\"decide-offline\">…</div>                visible until the server answers
 
   Page JS records an answer with window.htmlChannel.record(id, value), or by
@@ -16,8 +17,13 @@
                   :session id
                   :mode  \"served\" | \"share\"   ; share: an offline copy, answers kept in the browser
                   :send! (fn [entry]) -> Promise<{outcome \"saved\"|\"rejected\"|\"unreachable\", reason}>
-                  :load  (fn [])      -> Promise<{rev done deeper decisions} | nil>
-                  :rev   (fn [])      -> Promise<int | nil>}  ; nil = unreachable
+                  :load  (fn [])      -> Promise<{rev done deeper asks decisions} | nil>
+                  :poll  (fn [])      -> Promise<{rev asks} | nil>   ; nil = unreachable;
+                                                                     ; asks: the answers file's version
+                  :answers (fn [])    -> Promise<{:answers file} | {:missing true} | {:error text} | nil>}
+
+  Kit modules that follow the server (decide.asks) register with on-poll!: they
+  run after every poll that reached it, once the page has loaded its answers.
 
   Kit modules that follow answers (decide.moot) register with on-answers-shown!:
   they run after every recorded answer and every restore, once the controls show it.
@@ -41,6 +47,11 @@
 ;; Invariant: no "deeper" key. A Deeper click is a request to the agent, not an
 ;; answer; the server reports it apart from the answers, under `deeper`.
 (def answers (atom {}))
+
+(def request-ids
+  "Ids that carry requests to the agent, not answers: Deeper clicks and asks.
+  They are sent like answers, but never shown on controls or kept in `answers`."
+  #{"deeper" "ask"})
 
 (defn els-for [id]
   (js/document.querySelectorAll (str "[data-decision=\"" (js/CSS.escape id) "\"]")))
@@ -186,7 +197,7 @@
   (let [entry {:page (:page @transport) :id id :value value :rev (:rev @state)
                :at (.toISOString (js/Date.))}]
     (swap! state update :queue conj entry)
-    (when-not (= "deeper" id)
+    (when-not (.has request-ids id)
       (swap! answers assoc id {:value value :rev (:rev entry) :at (:at entry)})))
   (mirror-queue!)
   (mark! id "pending")
@@ -255,9 +266,10 @@
 (def report-only-ids
   "Ids the runtime records for the agent but never shows back on the page:
   the code-link settings live in the reader's browser (decide.code-links), the
-  hunk map describes the page's diffs (decide.diff), and the moot map what the
-  page's links made moot at Done (decide.moot)."
-  #{"sources" "hunks" "moot"})
+  hunk map describes the page's diffs (decide.diff), the moot map what the
+  page's links made moot at Done (decide.moot), and the asks those still open
+  at Done (decide.asks)."
+  #{"sources" "hunks" "moot" "asks"})
 
 (defn show-entry!
   "Shows saved `entry` on `els`. True when it is carried from an earlier revision.
@@ -352,7 +364,7 @@
               :let [id (:id entry)]]
         (doseq [el (els-for id)] (show-value! el (:value entry)))
         (swap! state update :queue conj entry)
-        (when-not (= "deeper" id)
+        (when-not (.has request-ids id)
           (swap! answers assoc id (select-keys entry [:value :rev :at])))
         (mark! id "pending"))
       (mirror-queue!)
@@ -379,9 +391,23 @@
 
 ;; ---- polling -----------------------------------------------------------------
 
+(def poll-ms
+  "How often the page asks the server for its revision and its answers file's
+  version: an answer to an ask shows within about this long."
+  1000)
+
+;; fns of [poll], called after each poll that reached the server, once loaded
+(def poll-listeners (atom []))
+
+(defn on-poll!
+  "Calls `(f {:rev :asks})` after every poll that reached the server, once the
+  page has loaded its answers; first right after that load."
+  [f]
+  (swap! poll-listeners conj f))
+
 (defn ^:async load! []
   (when-let [eff (js-await ((:load @transport)))]
-    (swap! state assoc :rev (:rev eff))
+    (swap! state assoc :rev (:rev eff) :done (true? (:done eff)) :open-asks (or (:asks eff) []))
     (restore! (:decisions eff) (:rev eff))
     (show-deeper! (:deeper eff))))
 
@@ -393,14 +419,17 @@
   []
   (when (some? (:rev @state)) (js-await (claim-orphaned-queues-once!)))
   (when (seq (:queue @state)) (mirror-queue!))
-  (let [rev (js-await ((:rev @transport)))]
+  (let [poll (js-await ((:poll @transport)))
+        rev (:rev poll)]
     (set-online! (some? rev))
     (when (some? rev)
       (let [drained (if (seq (:queue @state)) (js-await (flush!)) true)
             loaded (:rev @state)]
         (cond
           (nil? loaded) (js-await (load!))
-          (and drained (> rev loaded)) (js/location.reload))))))
+          (and drained (> rev loaded)) (js/location.reload))
+        (when (and (some? (:rev @state)) (<= rev (:rev @state)))
+          (doseq [f @poll-listeners] (call-listener! f poll)))))))
 
 ;; ---- page API ------------------------------------------------------------------
 
@@ -431,4 +460,4 @@
   (.addEventListener js/document "click" on-click)
   (.addEventListener js/document "change" on-change)
   (check!)
-  (js/setInterval check! 3000))
+  (js/setInterval check! poll-ms))

@@ -1,4 +1,6 @@
 import * as squint_core from './squint-core.js';
+import * as asks from './decide/asks.mjs';
+import * as decide_DOT_asks from './decide/asks.mjs';
 import * as code_links from './decide/code_links.mjs';
 import * as decide_DOT_code_links from './decide/code_links.mjs';
 import * as core from './decide/core.mjs';
@@ -21,6 +23,8 @@ import * as offline from './decide/offline.mjs';
 import * as decide_DOT_offline from './decide/offline.mjs';
 import * as probe from './decide/probe.mjs';
 import * as decide_DOT_probe from './decide/probe.mjs';
+import * as reserved from './decide/reserved.mjs';
+import * as decide_DOT_reserved from './decide/reserved.mjs';
 import * as statechart from './decide/statechart.mjs';
 import * as decide_DOT_statechart from './decide/statechart.mjs';
 import * as tiers from './decide/tiers.mjs';
@@ -45,6 +49,14 @@ explore.start_BANG_(core.report_error_BANG_);
 code_links.start_BANG_(core.report_error_BANG_);
 diff.start_BANG_(core.report_error_BANG_);
 highlight.start_BANG_(core.report_error_BANG_);
+var rescan_BANG_ = async function (root) {
+(await viz.render_within_BANG_(core.report_error_BANG_, root));
+(await diff.render_within_BANG_(core.report_error_BANG_, root));
+return (await highlight.highlight_within_BANG_(core.report_error_BANG_, root));
+
+};
+asks.start_BANG_(({"report!": core.report_error_BANG_, "rescan!": rescan_BANG_}));
+reserved.start_BANG_(core.report_error_BANG_);
 if (squint_core.truth_(explore.explorable_QMARK_())) {
 lint.start_BANG_(core.report_error_BANG_)};
 if (squint_core.truth_((() => {
@@ -61,3 +73,5 @@ return and_31};
 
 })())) {
 probe.start_BANG_(core.report_error_BANG_)};
+
+export { rescan_BANG_ }

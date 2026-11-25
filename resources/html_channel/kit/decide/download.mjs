@@ -20,12 +20,12 @@ return null}}};
 
 };
 var typed_name = function () {
-const G__44_1 = document.querySelector(".hc-download-name");
-const G__44_2 = (((G__44_1 == null)) ? (null) : (G__44_1.value));
-const G__44_3 = (((G__44_2 == null)) ? (null) : (G__44_2.trim()));
-if ((G__44_3 == null)) {
+const G__64_1 = document.querySelector(".hc-download-name");
+const G__64_2 = (((G__64_1 == null)) ? (null) : (G__64_1.value));
+const G__64_3 = (((G__64_2 == null)) ? (null) : (G__64_2.trim()));
+if ((G__64_3 == null)) {
 return null} else {
-return squint_core.not_empty(G__44_3)};
+return squint_core.not_empty(G__64_3)};
 
 };
 var respondent = function () {
@@ -37,8 +37,8 @@ return typed_name()};
 var file_text = function () {
 const t_1 = squint_core.deref(core.transport);
 const reports_2 = core.done_reports();
-const decisions_3 = squint_core.reduce((function (m, p__45) {
-const vec___4_7 = p__45;
+const decisions_3 = squint_core.reduce((function (m, p__65) {
+const vec___4_7 = p__65;
 const id_8 = squint_core.nth(vec___4_7, 0, null);
 const entry_9 = squint_core.nth(vec___4_7, 1, null);
 if (squint_core.truth_(core.report_only_ids.has(id_8))) {
@@ -46,7 +46,7 @@ return m} else {
 return squint_core.assoc(m, id_8, entry_9)};
 
 }), ({}), Object.entries(squint_core.deref(core.answers)));
-return `${";; html-channel answers. Read with: html-channel decisions --file <this file>\n"}${edn.write_fields([["html-channel/answers", 1], ["session", squint_core.get(t_1, "session")], ["page", squint_core.get(t_1, "page")], ["rev", squint_core.get(squint_core.deref(core.state), "rev")], ["respondent", respondent()], ["state", page_state()], ["exported-at", (new Date()).toISOString()], ["done", true], ["decisions", decisions_3], ["sources", squint_core.get(reports_2, "sources")], ["hunks", squint_core.get(reports_2, "hunks")], ["moot", squint_core.get(reports_2, "moot")]])??''}${"\n"}`;
+return `${";; html-channel answers. Read with: html-channel decisions --file <this file>\n"}${edn.write_fields([["html-channel/answers", 1], ["session", squint_core.get(t_1, "session")], ["page", squint_core.get(t_1, "page")], ["rev", squint_core.get(squint_core.deref(core.state), "rev")], ["respondent", respondent()], ["state", page_state()], ["exported-at", (new Date()).toISOString()], ["done", true], ["decisions", decisions_3], ["sources", squint_core.get(reports_2, "sources")], ["hunks", squint_core.get(reports_2, "hunks")], ["moot", squint_core.get(reports_2, "moot")], ["asks", squint_core.get(reports_2, "asks")]])??''}${"\n"}`;
 
 };
 var slug = function (s) {
@@ -56,11 +56,11 @@ return s.toLowerCase().replace((new RegExp("[^a-z0-9]+", "g")), "-").replace((ne
 var file_name = function () {
 const rev_1 = squint_core.get(squint_core.deref(core.state), "rev");
 const who_2 = ((!("connected" === page_state())) ? ((() => {
-const G__46_3 = typed_name();
-const G__46_4 = (((G__46_3 == null)) ? (null) : (slug(G__46_3)));
-if ((G__46_4 == null)) {
+const G__66_3 = typed_name();
+const G__66_4 = (((G__66_3 == null)) ? (null) : (slug(G__66_3)));
+if ((G__66_4 == null)) {
 return null} else {
-return squint_core.not_empty(G__46_4)};
+return squint_core.not_empty(G__66_4)};
 
 })()) : (null));
 return `${squint_core.get(squint_core.deref(core.transport), "page")??''}${((!(rev_1 == null)) ? (`${"@"}${rev_1??''}`) : (null))??''}${((squint_core.truth_(who_2)) ? (`-${who_2??''}`) : (null))??''}${".edn"}`;

@@ -26,6 +26,9 @@ Pick the first branch that applies.
    - `status: "done"`: act on `decisions`.
    - `status: "deeper"`: rewrite the page with the targets in `deeper` expanded, start a new wait, and give the URL again.
    - `status: "superseded"`: the page got a new revision; do nothing, the wait for that revision covers it.
+   - `status: "asks"`: the user asked in place about the questions or options in `asks`. Answer each with
+     `answer_asks {page, patch}`, resolving every one (convention: Asking in place); don't rewrite the page.
+     Start the wait again, and end your turn with one line naming what you answered; the URL is unchanged.
    - `status: "waiting"` (only with `--max-wait`): start the wait again.
 
    Start a new wait after every rewrite of the page, including one the user asked for in chat.
@@ -49,6 +52,7 @@ Pick the first branch that applies.
    Without background commands that wake you, ask the user to click Done and then tell you in chat.
    Then run `html-channel decisions <session>/<page>`. Act only when `done` is `true`.
    If `deeper` lists targets instead, rewrite the page with them expanded and ask again.
+   For `status: "asks"`, answer with `html-channel answer <session>/<page> <patch.json>` instead of `answer_asks`.
 5. End your turn with `<url_base><page>.html`, as in step 5 of branch 1 (both URLs when `session new` printed `remote_url_base`).
 
 ## 3. Neither is available

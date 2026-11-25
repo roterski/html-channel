@@ -168,6 +168,60 @@ html:not(.decide-is-offline):not(.decide-share) .hc-download-name { display: non
 .hc-moot-option { opacity: .5; text-decoration: line-through; }
 .hc-moot-option-reason { font-size: .85em; margin: 0 .4rem; }
 
+/* ---- asking in place (decide.asks) ------------------------------------------- */
+
+/* The toggle reads as a link, so many of them don't crowd a row of options. */
+.hc-ask-toggle {
+  font: inherit; font-size: .85em; padding: 0 .2rem; margin: 0 .3rem; border: 0; background: none;
+  color: var(--hc-accent); cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px;
+}
+.hc-ask-toggle[aria-expanded="true"] { text-decoration-style: solid; }
+.hc-ask-toggle.hc-ask-unseen::after {
+  content: "new"; margin-left: .35rem; padding: 0 .35rem; border-radius: 999px; font-size: .8em;
+  background: var(--hc-accent); color: var(--hc-on-accent); text-decoration: none; display: inline-block;
+}
+.hc-ask-bar { margin: .4rem 0 0; }
+.hc-ask {
+  margin: .5rem 0 .8rem; padding: .6rem .8rem; border-left: 3px solid var(--hc-accent);
+  background: var(--hc-card); border-radius: 0 6px 6px 0;
+}
+.hc-ask[hidden] { display: none; }
+.hc-ask-thread:empty { display: none; }
+.hc-ask-thread > * + * { margin-top: .5rem; }
+.hc-ask-q { font-weight: 600; }
+.hc-ask-status { font-size: .85em; color: var(--hc-muted); }
+.hc-ask-answer { padding-left: .6rem; border-left: 2px solid var(--hc-line); }
+.hc-ask-answer > :first-child { margin-top: 0; }
+.hc-ask-answer > :last-child { margin-bottom: 0; }
+.hc-ask-earlier-mark { font-size: .8em; color: var(--hc-muted); }
+.hc-ask-form { margin-top: .6rem; }
+.hc-ask-thread:empty + .hc-ask-form { margin-top: 0; }
+.hc-ask-text { width: 100%; box-sizing: border-box; font: inherit; }
+.hc-ask-actions { display: flex; gap: .4rem; margin-top: .4rem; }
+.hc-ask-actions button, .hc-ask-dismiss {
+  font: inherit; font-size: .9em; padding: .25rem .8rem; border-radius: 6px; cursor: pointer;
+  border: 1px solid var(--hc-line); background: var(--hc-bg); color: var(--hc-fg);
+}
+html.decide-share .hc-ask-form, html.decide-share .hc-ask-toggle { display: none; }
+/* After Done nobody waits for asks: the forms hide, the threads stay (decide.asks/close-asking!). */
+.hc-ask-closed-note { display: none; font-size: .85em; color: var(--hc-muted); }
+html.hc-asks-closed .hc-ask-form { display: none; }
+html.hc-asks-closed .hc-ask-closed-note { display: block; margin-top: .4rem; }
+/* What an answer added or changed, until it has been seen; display: contents keeps an added option in its line. */
+.hc-ask-added { display: contents; }
+[data-ask-badge] { outline: 2px solid var(--hc-accent); outline-offset: 3px; border-radius: 2px; }
+[data-ask-badge]::before {
+  content: attr(data-ask-badge); display: inline-block; margin-right: .4rem; padding: 0 .4rem;
+  border-radius: 999px; font: 600 11px/1.6 system-ui, sans-serif; vertical-align: middle;
+  background: var(--hc-accent); color: var(--hc-on-accent);
+}
+.hc-ask-flag {
+  display: inline-flex; align-items: baseline; gap: .4rem; margin: 0 .4rem; font-size: .85em;
+  color: var(--hc-warn); font-weight: 600;
+}
+.hc-ask-earlier { margin: 1.5rem 0; }
+.hc-ask-earlier-anchor { font-weight: 600; margin-top: .6rem; }
+
 /* ---- visualizations (/_kit/viz) ------------------------------------------ */
 
 .hc-viz { margin: .8rem 0; overflow-x: auto; }

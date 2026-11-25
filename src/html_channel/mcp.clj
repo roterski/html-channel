@@ -1,7 +1,8 @@
 (ns html-channel.mcp
   "MCP server over stdio: newline-delimited JSON-RPC 2.0.
 
-  Tools: channel_setup, ask_human, get_decisions, check_page. The channel root is --root,
+  Tools: channel_setup, ask_human, get_decisions, check_page, export_page, answer_asks.
+  The channel root is --root,
   else $HTML_CHANNEL_ROOT, else <project>/ai/html-channel (`store/root-from`).
   The process stands by for the HTTP port for as long as it runs, so pages stay
   served while any session lives.
@@ -11,6 +12,7 @@
             [cheshire.core :as json]
             [clojure.java.io :as io]
             [html-channel.answers-file :as answers-file]
+            [html-channel.asks :as asks]
             [html-channel.check :as check]
             [html-channel.export :as export]
             [html-channel.registry :as registry]
@@ -18,7 +20,7 @@
             [html-channel.session :as session]
             [html-channel.store :as store]))
 
-(def version "0.9.1")
+(def version "0.10.0")
 
 (def poll-ms 500)
 (def progress-every-ms 30000)
@@ -68,6 +70,7 @@
     (cond-> {:dir (str (fs/canonicalize (store/session-dir root session)))
              :url_base url-base
              :session session
+             :version version
              :convention (convention)}
       remote-url-base (assoc :remote_url_base remote-url-base))))
 
@@ -85,13 +88,21 @@
   (let [{:keys [root session]} (channel ctx session)]
     (export/export! root session page (some->> out (fs/path (store/project-dir)) str))))
 
+(defn answer-asks [ctx {:keys [page session patch]}]
+  (let [{:keys [root session]} (channel ctx session)]
+    (asks/answer! root session page patch)))
+
+(def asks-hint
+  (str "The reader asked about the page in place: `asks` lists each open ask with its anchor and context. "
+       "Answer them with answer_asks, resolving every one, without rewriting the page, then call ask_human again."))
+
 (def deeper-hint
   (str "The reader asked to go deeper on the targets in `deeper`. Rewrite the page with those "
        "parts expanded (a new revision), then call ask_human again."))
 
 (defn ask-human
   "Blocks until the page's current revision has status=done, or a Deeper request
-  made since this page's last ask_human return, or max-wait passes.
+  made since this page's last ask_human return, or an open ask, or max-wait passes.
   Post: :deeper holds only the targets requested since that last return, whatever
   the status, so calling again without revising waits for the next click.
   Invariant, per MCP process: every Deeper request is returned by exactly one
@@ -118,6 +129,7 @@
             (cond
               (:done r) (assoc r :status "done")
               (seq targets) (assoc r :status "deeper" :hint deeper-hint)
+              (seq (:asks r)) (assoc r :status "asks" :hint asks-hint)
               (>= now deadline) (assoc r :status "waiting"
                                        :hint "Not done yet. Call ask_human again to keep waiting.")
               :else
@@ -136,20 +148,22 @@
   [{:name "channel_setup"
     :description (str "Start here before writing an html-channel page. Returns the directory to write "
                       "pages into, their URL base (plus remote_url_base when the server has a second "
-                      "address), the session id, and the page CONVENTION (markup rules). "
+                      "address), the session id, html-channel's version, and the page CONVENTION (markup rules). "
                       "Then write <dir>/<page>.html and give the user its URL (both, when there are two).")
     :inputSchema {:type "object" :properties {:session session-arg}}}
    {:name "ask_human"
     :description (str "Wait until the user clicks the Done button on a decision page, then return their "
                       "answers (status 'done'). Returns status 'deeper' with the targets requested since its "
                       "last return when the user clicks a Deeper button: revise the page, then call again. "
+                      "Returns status 'asks' while the user has asks you haven't answered: answer them with "
+                      "answer_asks, then call again. "
                       "Returns status 'waiting' "
                       "if they take too long; call again to keep waiting. "
                       "Rewriting the page starts a new revision and needs a new Done. "
                       "Report-only pages without a Done button don't need this.")
     :inputSchema {:type "object" :properties {:page page-arg :session session-arg} :required ["page"]}}
    {:name "get_decisions"
-    :description (str "Current state of a page without waiting: {done, rev, deeper, decisions, errors}. "
+    :description (str "Current state of a page without waiting: {done, rev, deeper, asks, decisions, errors}. "
                       "With file (an answers .edn a page's Download gave), the same for that file, plus "
                       "respondent, state, exported_at and checked; page and session are then not needed.")
     :inputSchema {:type "object"
@@ -173,7 +187,23 @@
                   :properties {:page page-arg :session session-arg
                                :out {:type "string"
                                      :description "Where to write; a relative path resolves against the project."}}
-                  :required ["page"]}}])
+                  :required ["page"]}}
+   {:name "answer_asks"
+    :description (str "Answer the reader's asks in place, without rewriting the page (no new revision, no reload). "
+                       "patch is a list of operations, applied all or none: "
+                       "{op: answer, anchor, body, ask?} appends HTML under a question (anchor ID) or option (ID=VALUE); "
+                       "{op: addOption, question, body, ask?} adds one option control; "
+                       "{op: revise, question, part, body, option?, ask?} replaces the question's data-part region "
+                       "(option: the option whose meaning it changes); "
+                       "{op: resolve, ask, by: [anchors], note?} closes an ask, and every ask the patch answers must be "
+                       "resolved in it; a note alone declines it. "
+                       "Returns {version, applied, resolved, asks} (asks: those still open). A refused patch changes "
+                       "nothing, and the error names each problem by its operation's position.")
+    :inputSchema {:type "object"
+                  :properties {:page page-arg :session session-arg
+                               :patch {:type "array" :items {:type "object"}
+                                       :description "The operations, in order."}}
+                  :required ["page" "patch"]}}])
 
 ;; ---- JSON-RPC --------------------------------------------------------------
 
@@ -195,6 +225,7 @@
          "get_decisions" (get-decisions ctx arguments)
          "check_page" (check-page ctx arguments)
          "export_page" (export-page ctx arguments)
+         "answer_asks" (answer-asks ctx arguments)
          (throw (ex-info (str "unknown tool " name) {}))))
       (catch InterruptedException e (throw e))
       (catch Exception e
