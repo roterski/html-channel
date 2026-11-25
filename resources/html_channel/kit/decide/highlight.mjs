@@ -1,6 +1,4 @@
 import * as squint_core from '../squint-core.js';
-import * as versions from './../viz/versions.mjs';
-import * as viz_DOT_versions from './../viz/versions.mjs';
 var plain_names = (new Set (["text", "plaintext", "plain", "txt"]));
 var extension_languages = ({"cljc": "clojure", "bashrc": "shellscript", "hpp": "cpp", "cljs": "clojure", "gemfile": "ruby", "mli": "ocaml", "pl": "perl", "gemspec": "ruby", "ml": "ocaml", "htm": "html", "zshrc": "shellscript", "exs": "elixir", "pm": "perl", "ex": "elixir", "hh": "cpp", "jsonl": "json", "cxx": "cpp", "bb": "clojure", "rakefile": "ruby", "h": "c", "edn": "clojure", "rake": "ruby", "cc": "cpp"});
 var skipped = `${"[data-viz], [data-diff], .hc-diff, figure[data-statechart], .hc-src, .hc-viz, .hc-viz-error,"}${" #decide-code-links, #decide-tiers, #decide-offline"}`;
@@ -31,8 +29,8 @@ return names_1;
 
 };
 var load_shiki = async function () {
-const shiki_1 = (await import(versions.shiki));
-const engine_2 = (await import(versions.shiki_js_engine));
+const shiki_1 = (await import("../vendor/shiki/shiki.mjs"));
+const engine_2 = (await import("../vendor/shiki/engine-javascript.mjs"));
 const theme_3 = shiki_1.createCssVariablesTheme(({"name": "hc", "variablePrefix": "--shiki-"}));
 const hl_4 = (await shiki_1.createHighlighter(({"themes": [theme_3], "langs": [], "engine": engine_2.createJavaScriptRegexEngine()})));
 return ({"highlighter": hl_4, "names": language_names(shiki_1.bundledLanguagesInfo)});

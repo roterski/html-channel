@@ -56,11 +56,17 @@
         (is (contains? imports "hc/squint-core.js"))
         (is (contains? imports "hc/viz/mermaid.mjs"))
         (is (empty? (for [[k v] imports
-                          :when (str/starts-with? k "hc/")
+                          :when (str/starts-with? v "data:")
                           :when (re-find #"(\bfrom|\bimport)\s*\(?\s*['\"]\.{1,2}/" (decoded v))]
                       k))))
-      (testing "jsdiff is inlined under the URL the runtime imports"
-        (is (str/includes? (decoded (get imports export/jsdiff-url)) "parsePatch"))))
+      (testing "jsdiff is inlined under the name the runtime's import of it becomes"
+        (is (str/includes? (decoded (get imports "hc/vendor/jsdiff.mjs")) "parsePatch")))
+      (testing "Shiki is not inlined: its entries map to jsDelivr, its chunks are left out"
+        (is (= "https://cdn.jsdelivr.net/npm/shiki@4.6.0/+esm" (get imports "hc/vendor/shiki/shiki.mjs")))
+        (is (= "https://cdn.jsdelivr.net/npm/shiki@4.6.0/engine/javascript/+esm"
+               (get imports "hc/vendor/shiki/engine-javascript.mjs")))
+        (is (empty? (filter #(str/includes? % "/shiki/chunks/") (keys imports))))
+        (is (< (count html) 1000000) "the copy stays small")))
     (testing "a second export of the unchanged page keeps the revision"
       (is (= 1 (:rev (export/export! root "s1" "p" nil)))))))
 
@@ -81,12 +87,13 @@
         (is (= (str (fs/canonicalize (fs/path project "share" "p.html"))) (:path r)))
         (is (= 1 (:rev r)))))))
 
-(deftest jsdiff-is-pinned-to-one-version
-  ;; The runtime imports versions.cljs's URL, export inlines under its own constant,
-  ;; and the bytes are runtime/vendor/jsdiff.mjs: a bump must change all three,
-  ;; or offline copies lose diffs without internet.
-  (let [version-of #(second (re-find #"diff@(\d+\.\d+\.\d+)" %))
-        runtime (version-of (slurp "runtime/viz/versions.cljs"))]
-    (is (some? runtime))
-    (is (= runtime (version-of export/jsdiff-url)) "export/jsdiff-url")
-    (is (= runtime (version-of (slurp "runtime/vendor/jsdiff.mjs"))) "runtime/vendor/jsdiff.mjs header")))
+(deftest shiki-is-pinned-to-one-version
+  ;; `bb vendor` bundles package.json's shiki; offline copies load export/shiki-version
+  ;; from jsDelivr instead. A bump must change both, or offline copies highlight with
+  ;; another Shiki than served pages.
+  (is (= (get-in (json/parse-string (slurp "package.json")) ["devDependencies" "shiki"])
+         export/shiki-version))
+  (testing "every module export maps to the CDN is a vendored entry the runtime imports"
+    (doseq [rel (keys export/cdn-modules)]
+      (is (fs/exists? (fs/path "resources/html_channel/kit" rel)) rel)
+      (is (str/includes? (slurp "runtime/decide/highlight.cljs") (str "\"../" rel "\"")) rel))))

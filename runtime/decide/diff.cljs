@@ -37,8 +37,7 @@
   doesn't load, the diff renders plain and the problem is a \"highlight\" error."
   (:require [decide.code-links :as code-links]
             [decide.core :as core]
-            [decide.highlight :as highlight]
-            [viz.versions :as versions]))
+            [decide.highlight :as highlight]))
 
 (def layout-key "html-channel:diff-layout")
 (def layouts ["auto" "split" "unified"])
@@ -55,7 +54,10 @@
 
 (def jsdiff-promise (atom nil))
 
-(defn jsdiff! [] (or @jsdiff-promise (reset! jsdiff-promise (js/import versions/jsdiff))))
+(defn jsdiff!
+  "Promise of the jsdiff module, vendored in the kit (runtime/vendor/jsdiff.mjs)."
+  []
+  (or @jsdiff-promise (reset! jsdiff-promise (js/import "../vendor/jsdiff.mjs"))))
 
 ;; ---- helpers --------------------------------------------------------------------
 

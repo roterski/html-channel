@@ -22,8 +22,10 @@
   Post: a highlighted host keeps its attributes and its exact textContent, and
   gets data-hl=\"<shiki id>\". Code links sit beside the host, so they survive.
   Colors are var(--shiki-token-*) (Shiki's css-variables theme); decide.css maps
-  them to the --hc-code-* tokens."
-  (:require [viz.versions :as versions]))
+  them to the --hc-code-* tokens.
+
+  Shiki is vendored in the kit (runtime/vendor/shiki, built by `bb vendor`): each
+  grammar is its own module, loaded only when a page uses it.")
 
 (def plain-names #{"text" "plaintext" "plain" "txt"})
 
@@ -55,8 +57,8 @@
     names))
 
 (defn ^:async load-shiki []
-  (let [shiki (js-await (js/import versions/shiki))
-        engine (js-await (js/import versions/shiki-js-engine))
+  (let [shiki (js-await (js/import "../vendor/shiki/shiki.mjs"))
+        engine (js-await (js/import "../vendor/shiki/engine-javascript.mjs"))
         theme (.createCssVariablesTheme shiki {:name "hc" :variablePrefix "--shiki-"})
         hl (js-await (.createHighlighter shiki {:themes [theme] :langs []
                                                 :engine (.createJavaScriptRegexEngine engine)}))]

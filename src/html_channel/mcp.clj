@@ -18,7 +18,7 @@
             [html-channel.session :as session]
             [html-channel.store :as store]))
 
-(def version "0.9.0")
+(def version "0.9.1")
 
 (def poll-ms 500)
 (def progress-every-ms 30000)

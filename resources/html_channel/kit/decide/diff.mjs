@@ -5,8 +5,6 @@ import * as core from './core.mjs';
 import * as decide_DOT_core from './core.mjs';
 import * as highlight from './highlight.mjs';
 import * as decide_DOT_highlight from './highlight.mjs';
-import * as versions from './../viz/versions.mjs';
-import * as viz_DOT_versions from './../viz/versions.mjs';
 var layout_key = "html-channel:diff-layout";
 var layouts = ["auto", "split", "unified"];
 var context_lines = 3;
@@ -18,7 +16,7 @@ var jsdiff_BANG_ = function () {
 const or_1_2 = squint_core.deref(jsdiff_promise);
 if (squint_core.truth_(or_1_2)) {
 return or_1_2} else {
-return squint_core.reset_BANG_(jsdiff_promise, import(versions.jsdiff))};
+return squint_core.reset_BANG_(jsdiff_promise, import("../vendor/jsdiff.mjs"))};
 
 };
 var el_BANG_ = /* @__PURE__ */ (() => {

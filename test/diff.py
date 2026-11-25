@@ -2,7 +2,7 @@
 
   .venv/bin/python test/diff.py
 
-jsdiff and Shiki load from jsDelivr, so this test needs network access.
+jsdiff and Shiki are vendored in the kit, so this test needs no network access.
 """
 import html
 from playwright.sync_api import sync_playwright, expect

@@ -3,7 +3,7 @@ what the agent hears when it can't be.
 
   .venv/bin/python test/highlight.py
 
-Shiki loads from jsDelivr, so this test needs network access.
+Shiki is vendored in the kit, so this test needs no network access.
 """
 from playwright.sync_api import sync_playwright, expect
 from support import Mcp, Sandbox, fail, run, wait_for, write_page
@@ -132,7 +132,7 @@ def main():
 
             # 2.9: Shiki can't load -> code stays plain, one error
             off = browser.new_context().new_page()  # its own cache: Shiki must not come from the earlier pages
-            off.route("**/cdn.jsdelivr.net/**", lambda route: route.abort())
+            off.route("**/_kit/vendor/shiki/**", lambda route: route.abort())
             console = []
             off.on("console", lambda m: console.append(m.text))
             off.goto(base + "offline.html")
@@ -148,7 +148,7 @@ def main():
 
             # 2.10: the decision runtime doesn't wait for highlighting
             slow = browser.new_context().new_page()
-            slow.route("**/cdn.jsdelivr.net/**", lambda route: (slow.wait_for_timeout(4000), route.continue_()))
+            slow.route("**/_kit/vendor/shiki/**", lambda route: (slow.wait_for_timeout(4000), route.continue_()))
             slow.goto(base + "slow.html")
             slow.click("button[data-choice=a]")
             expect(slow.locator("button[data-choice=a]")).to_have_attribute("data-state", "saved", timeout=4000)

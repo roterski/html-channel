@@ -3,7 +3,25 @@
  :bbin/bin {html-channel {:main-opts ["-m" "html-channel.cli"]}}
 
  :tasks
- {serve {:doc "Run the server from this checkout (args pass through, e.g. --root examples)"
+ {vendor {:doc "Rebuild runtime/vendor/shiki from node_modules (the version is package.json's shiki; needs `npm i`), then run `bb build`"
+          :requires ([babashka.fs :as fs])
+          :task (let [entries "build/shiki-entries"
+                      out "runtime/vendor/shiki"]
+                  (fs/delete-tree entries)
+                  (fs/create-dirs entries)
+                  ;; one entry per module highlight.cljs imports, each exporting what the CDN module of the same name does
+                  (spit (str entries "/shiki.mjs") "export * from 'shiki';\n")
+                  (spit (str entries "/engine-javascript.mjs") "export * from 'shiki/engine/javascript';\n")
+                  (fs/delete-tree out)
+                  ;; --splitting: every grammar and theme stays its own chunk, loaded only when a page asks for it
+                  (shell "npx esbuild" (str entries "/shiki.mjs") (str entries "/engine-javascript.mjs")
+                         "--bundle" "--splitting" "--format=esm" "--minify" "--target=es2022"
+                         (str "--outdir=" out) "--out-extension:.js=.mjs" "--chunk-names=chunks/[name]-[hash]"
+                         "--log-level=warning")
+                  (fs/delete-tree entries)
+                  (println "built" out))}
+
+  serve {:doc "Run the server from this checkout (args pass through, e.g. --root examples)"
          :task (apply shell "bb -m html-channel.cli serve" *command-line-args*)}
 
   build {:doc "Compile runtime/ -> resources/html_channel/kit/; copy CONVENTION.md and the skill (needs `npm i` once)"
@@ -27,9 +45,9 @@
                  (fs/copy "node_modules/squint-cljs/src/squint/core.js" (fs/path kit "squint-core.js"))
                  (fs/copy "runtime/decide.css" (fs/path kit "decide.css"))
                  (fs/copy "runtime/boot.js" (fs/path kit "boot.js"))
-                 ;; jsdiff, as jsdelivr serves runtime/viz/versions.cljs's jsdiff URL: html-channel export inlines it
-                 (fs/create-dirs (fs/path kit "vendor"))
-                 (fs/copy "runtime/vendor/jsdiff.mjs" (fs/path kit "vendor" "jsdiff.mjs"))
+                 ;; libraries the kit serves itself, so pages with code render without network access:
+                 ;; jsdiff as jsdelivr serves it (html-channel export inlines it), Shiki as `bb vendor` builds it
+                 (fs/copy-tree "runtime/vendor" (fs/path kit "vendor"))
                  (doseq [doc ["CONVENTION.md" "EXPLORABLE.md" "STATECHART.md"]
                          dest ["resources/html_channel" "skill/html-channel"]]
                    (fs/create-dirs dest)

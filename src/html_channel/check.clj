@@ -80,12 +80,30 @@
         (binding [*out* *err*]
           (println "html-channel: couldn't delete Chrome profile" profile "-" (ex-message e)))))))
 
+(defn kill-tree!
+  "Stops `proc` and every process under it: SIGTERM, then SIGKILL for whatever
+  is still alive after `grace-ms`. Chrome stuck in a page has been seen to
+  outlive SIGTERM for many minutes. The tree is collected before SIGTERM, since
+  a child whose parent dies leaves it."
+  ([proc] (kill-tree! proc 2000))
+  ([proc grace-ms]
+   (let [h (.toHandle ^Process (:proc proc))
+         tree (conj (vec (iterator-seq (.iterator (.descendants h)))) h)]
+     (doseq [x tree] (.destroy x))
+     (let [deadline (+ (System/currentTimeMillis) grace-ms)]
+       (while (and (some #(.isAlive %) tree) (< (System/currentTimeMillis) deadline))
+         (Thread/sleep 50)))
+     (doseq [x tree :when (.isAlive x)] (.destroyForcibly x)))))
+
 (defn- screenshot!
   "Runs Chrome once; throws when it writes no screenshot.
   The screenshot alone decides success: Chrome has been seen to stall in
-  teardown and exit non-zero after writing it."
+  teardown and exit non-zero after writing it.
+  Chrome's stderr goes to a file and its stdout nowhere: no thread of this
+  process reads from Chrome, so nothing here waits on a Chrome that won't die."
   [chrome url png flags settle]
-  (let [profile (str (fs/create-temp-dir {:prefix "html-channel-chrome-"}))]
+  (let [profile (str (fs/create-temp-dir {:prefix "html-channel-chrome-"}))
+        err-file (fs/file (fs/create-temp-file {:prefix "html-channel-chrome-" :suffix ".err"}))]
     (fs/delete-if-exists png)
     (try
       (let [proc (p/process (concat [chrome "--headless" "--disable-gpu" "--hide-scrollbars"
@@ -94,18 +112,22 @@
                                      (str "--virtual-time-budget=" settle)
                                      "--window-size=900,1600" (str "--screenshot=" png)]
                                     flags [url])
-                            {:in "" :out :string :err :string})
+                            {:in "" :out :discard :err :write :err-file err-file})
             r (deref proc timeout-ms ::timeout)]
-        (when (= ::timeout r) (p/destroy-tree proc))
+        (when (= ::timeout r) (kill-tree! proc))
         (when-not (fs/exists? png)
           (throw (ex-info (str "Chrome wrote no screenshot of " url
                                (if (= ::timeout r)
                                  (str " within " (/ timeout-ms 1000) " s. The page never finished loading: "
-                                      "it may loop forever, or open alert(), confirm() or prompt() where "
-                                      "/_kit/boot.js doesn't answer them: in an iframe, or on a page without it")
-                                 (str ": " (str/join "\n" (take-last 5 (str/split-lines (str (:err r))))))))
+                                      "it may loop forever, wait on a request that never completes (the check's "
+                                      "virtual time stands still while one is pending), or open alert(), confirm() "
+                                      "or prompt() where /_kit/boot.js doesn't answer them: in an iframe, or on a "
+                                      "page without it")
+                                 (str ": " (str/join "\n" (take-last 5 (str/split-lines (slurp err-file)))))))
                           {}))))
-      (finally (delete-profile! profile)))))
+      (finally
+        (delete-profile! profile)
+        (fs/delete-if-exists err-file)))))
 
 (defn- check-dir!
   "Creates <session>/.check/, ignored by git."

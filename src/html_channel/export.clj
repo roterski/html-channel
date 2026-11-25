@@ -10,8 +10,10 @@
                    name (hc/<path>), then a module importing hc/decide.mjs
   Browsers block relative module imports from file:// and can't resolve them
   inside a data: module, so each module's relative imports are rewritten to the
-  bare names. jsdiff is inlined under its CDN URL, so diffs and hunk choices
-  work offline; the other libraries still load from the CDN when online."
+  bare names. The vendored jsdiff is inlined like a kit module, so diffs and
+  hunk choices work offline. The vendored Shiki (about 10 MB) is not: its entry
+  modules map to the same Shiki version on jsDelivr, so highlighting, like the
+  other libraries, loads from the CDN when online."
   (:require [babashka.fs :as fs]
             [cheshire.core :as json]
             [clojure.java.io :as io]
@@ -19,9 +21,15 @@
             [html-channel.store :as store])
   (:import [java.util Base64]))
 
-(def jsdiff-url
-  "Must equal runtime/viz/versions.cljs jsdiff: the import map key replaces it."
-  "https://cdn.jsdelivr.net/npm/diff@9.0.0/+esm")
+(def shiki-version
+  "Must equal package.json's shiki, the version `bb vendor` bundled into vendor/shiki."
+  "4.6.0")
+
+(def cdn-modules
+  "{kit-path URL}: vendored modules an offline copy loads from jsDelivr instead of inlining.
+  Each URL serves the module the vendored entry re-exports."
+  {"vendor/shiki/shiki.mjs" (str "https://cdn.jsdelivr.net/npm/shiki@" shiki-version "/+esm")
+   "vendor/shiki/engine-javascript.mjs" (str "https://cdn.jsdelivr.net/npm/shiki@" shiki-version "/engine/javascript/+esm")})
 
 (def kit-dir "html_channel/kit")
 
@@ -65,21 +73,21 @@
        (.encodeToString (Base64/getEncoder) (.getBytes ^String source "UTF-8"))))
 
 (defn- kit-modules
-  "{kit-path source} of every kit module but boot.js and the vendored libraries,
-  imports rewritten."
+  "{kit-path source} of every kit module but boot.js and vendored Shiki, imports rewritten."
   [root]
   (into (sorted-map)
         (for [f (concat (fs/glob root "**.mjs") (fs/glob root "*.js"))
               :let [rel (str/replace (str (fs/relativize root f)) "\\" "/")]
-              :when (and (not= "boot.js" rel) (not (str/starts-with? rel "vendor/")))]
+              :when (and (not= "boot.js" rel) (not (str/starts-with? rel "vendor/shiki/")))]
           [rel (rewrite-imports rel (slurp (fs/file f)))])))
 
 (defn- import-map
-  "The import map JSON: each kit module under its bare name, jsdiff under its CDN URL."
+  "The import map JSON: each kit module under its bare name, as a data: URL, and
+  each of `cdn-modules` under its bare name, as its CDN URL."
   [root]
   (json/generate-string
-   {:imports (-> (into {} (for [[rel source] (kit-modules root)] [(bare-name rel) (data-url source)]))
-                 (assoc jsdiff-url (data-url (slurp (fs/file root "vendor" "jsdiff.mjs")))))}))
+   {:imports (merge (into {} (for [[rel source] (kit-modules root)] [(bare-name rel) (data-url source)]))
+                    (into {} (for [[rel url] cdn-modules] [(bare-name rel) url])))}))
 
 (def kit-tags
   {:css #"<link\b[^>]*\bhref=\"/_kit/decide\.css\"[^>]*>"
