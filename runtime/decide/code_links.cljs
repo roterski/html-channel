@@ -349,7 +349,7 @@
         save (el! "button" {"type" "button"} "Save as default")
         reset (el! "button" {"type" "button"} "Reset")
         repos (js/Object.values (:repos @state))
-        bar (el! "details" {"id" "decide-code-links"}
+        bar (el! "details" {"id" "decide-code-links" "data-hc-kit" ""}
                  (el! "summary" {} "Code links")
                  (el! "label" {} "Open code in " select)
                  (apply el! "div" {"class" "hc-cl-repos"} (map repo-row repos))
@@ -504,6 +504,18 @@
   nil on a page without code links."
   []
   (when (:bar @state) (sources)))
+
+(defn after-morph!
+  "Links the references of a morphed page (decide.morph): the morph took the old
+  links away. The repos the page declares may have changed too: when they did,
+  the bar is made again for them."
+  []
+  (let [repos (read-repos (:report! @state))]
+    (when (not= (js/JSON.stringify repos) (js/JSON.stringify (:repos @state)))
+      (some-> (:bar @state) .remove)
+      (swap! state assoc :repos repos :bar nil))
+    (link-within! js/document.body)
+    (refresh-hrefs!)))
 
 (defn start!
   "Links the page's references now and as they appear. `report!` is (fn [kind message source]).

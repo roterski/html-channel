@@ -17,10 +17,10 @@ return `${"html-channel:tier:"}${location.pathname??''}`;
 };
 var saved_level = function () {
 try{
-const G__137_1 = localStorage.getItem(storage_key());
-if ((G__137_1 == null)) {
+const G__140_1 = localStorage.getItem(storage_key());
+if ((G__140_1 == null)) {
 return null} else {
-return parseInt(G__137_1, 10)};
+return parseInt(G__140_1, 10)};
 }
 catch(__2){
 return null;
@@ -51,16 +51,16 @@ return null;
 };
 var level_names = function (max_tier) {
 const named_1 = (() => {
-const G__138_2 = document.querySelector("meta[name=hc-tiers]");
-const G__138_3 = (((G__138_2 == null)) ? (null) : (G__138_2.getAttribute("content")));
-const G__138_4 = (((G__138_3 == null)) ? (null) : (G__138_3.split(",")));
-const G__138_5 = (((G__138_4 == null)) ? (null) : (G__138_4.map((function (_PERCENT_1) {
+const G__141_2 = document.querySelector("meta[name=hc-tiers]");
+const G__141_3 = (((G__141_2 == null)) ? (null) : (G__141_2.getAttribute("content")));
+const G__141_4 = (((G__141_3 == null)) ? (null) : (G__141_3.split(",")));
+const G__141_5 = (((G__141_4 == null)) ? (null) : (G__141_4.map((function (_PERCENT_1) {
 return _PERCENT_1.trim();
 
 }))));
-if ((G__138_5 == null)) {
+if ((G__141_5 == null)) {
 return null} else {
-return G__138_5.filter((function (_PERCENT_1) {
+return G__141_5.filter((function (_PERCENT_1) {
 return (_PERCENT_1.length > 0);
 
 }))};
@@ -82,7 +82,7 @@ return null;
 })));
 
 };
-var start_BANG_ = function () {
+var build_bar_BANG_ = function () {
 const tiers_1 = squint_core.map(tier_of, tagged());
 if (squint_core.truth_(squint_core.seq(tiers_1))) {
 const names_2 = level_names(squint_core.apply(squint_core.max, tiers_1));
@@ -91,6 +91,7 @@ const label_4 = document.createElement("span");
 const saved_5 = saved_level();
 bar_3.id = "decide-tiers";
 bar_3.setAttribute("aria-label", "Depth");
+bar_3.setAttribute("data-hc-kit", "");
 label_4.textContent = "Depth";
 bar_3.append(label_4);
 for (let G__6 of squint_core.iterable(squint_core.map_indexed(squint_core.vector, names_2))) {
@@ -108,24 +109,44 @@ return set_level_BANG_(bar_3, i_11);
 bar_3.append(b_13)
 };
 document.body.append(bar_3);
-document.addEventListener("beforematch", (function (e) {
-const temp__23314__auto___14 = (() => {
-const G__139_15 = e.target;
-const G__139_16 = (((G__139_15 == null)) ? (null) : (G__139_15.closest("[data-tier]")));
-if ((G__139_16 == null)) {
-return null} else {
-return tier_of(G__139_16)};
-
-})();
-if (squint_core.truth_(temp__23314__auto___14)) {
-const t_17 = temp__23314__auto___14;
-return set_level_BANG_(bar_3, squint_core.max(t_17, squint_core.deref(level)));
-};
-
-}));
 return set_level_BANG_(bar_3, ((((!(saved_5 == null)) && ((((saved_5 < squint_core.count(names_2))) && ((saved_5 >= 0)))))) ? (saved_5) : (0)));
 };
 
 };
+var current_bar = function () {
+return document.getElementById("decide-tiers");
 
-export { level, tier_of, tagged, storage_key, saved_level, set_level_BANG_, level_names, start_BANG_ }
+};
+var start_BANG_ = function () {
+build_bar_BANG_();
+return document.addEventListener("beforematch", (function (e) {
+const temp__23314__auto___1 = (() => {
+const G__142_2 = e.target;
+const G__142_3 = (((G__142_2 == null)) ? (null) : (G__142_2.closest("[data-tier]")));
+if ((G__142_3 == null)) {
+return null} else {
+return tier_of(G__142_3)};
+
+})();
+if (squint_core.truth_(temp__23314__auto___1)) {
+const t_4 = temp__23314__auto___1;
+const temp__23314__auto___5 = current_bar();
+if (squint_core.truth_(temp__23314__auto___5)) {
+const bar_6 = temp__23314__auto___5;
+return set_level_BANG_(bar_6, squint_core.max(t_4, squint_core.deref(level)));
+};
+};
+
+}));
+
+};
+var after_morph_BANG_ = function () {
+const G__143_1 = current_bar();
+if ((G__143_1 == null)) {
+} else {
+G__143_1.remove()};
+return build_bar_BANG_();
+
+};
+
+export { build_bar_BANG_, storage_key, after_morph_BANG_, level, set_level_BANG_, tier_of, start_BANG_, saved_level, level_names, tagged, current_bar }

@@ -15,13 +15,18 @@ el_2.dataset.state = s
 return null;
 
 };
-var set_online_BANG_ = function (online_QMARK_) {
-if (!squint_core._EQ_(online_QMARK_, squint_core.get(squint_core.deref(state), "online"))) {
-squint_core.swap_BANG_(state, squint_core.assoc, "online", online_QMARK_);
+var show_online_BANG_ = function () {
 const temp__23314__auto___1 = document.getElementById("decide-offline");
 if (squint_core.truth_(temp__23314__auto___1)) {
 const b_2 = temp__23314__auto___1;
-b_2.hidden = online_QMARK_};
+return b_2.hidden = squint_core.true_QMARK_(squint_core.get(squint_core.deref(state), "online"));
+};
+
+};
+var set_online_BANG_ = function (online_QMARK_) {
+if (!squint_core._EQ_(online_QMARK_, squint_core.get(squint_core.deref(state), "online"))) {
+squint_core.swap_BANG_(state, squint_core.assoc, "online", online_QMARK_);
+show_online_BANG_();
 return document.documentElement.classList.toggle("decide-is-offline", squint_core.not(online_QMARK_));
 };
 
@@ -88,11 +93,11 @@ return [];
 };
 var report_error_BANG_ = function (kind, message, source) {
 const temp__23255__auto___1 = (() => {
-const G__39_2 = window;
-const G__39_3 = (((G__39_2 == null)) ? (null) : (G__39_2.htmlChannel));
-if ((G__39_3 == null)) {
+const G__40_2 = window;
+const G__40_3 = (((G__40_2 == null)) ? (null) : (G__40_2.htmlChannel));
+if ((G__40_3 == null)) {
 return null} else {
-return G__39_3.reportError};
+return G__40_3.reportError};
 
 })();
 if (squint_core.truth_(temp__23255__auto___1)) {
@@ -127,8 +132,8 @@ return mark_BANG_(id_9, s);
 };
 
 });
-const G__40_11 = outcome_7;
-switch (G__40_11) {case "saved":
+const G__41_11 = outcome_7;
+switch (G__41_11) {case "saved":
 settled_BANG__10("saved");
 continue;
 
@@ -160,10 +165,10 @@ return p_3;
 
 };
 var remove_clear_button_BANG_ = function () {
-const G__41_1 = document.getElementById("decide-clear-carried");
-if ((G__41_1 == null)) {
+const G__42_1 = document.getElementById("decide-clear-carried");
+if ((G__42_1 == null)) {
 return null} else {
-return G__41_1.remove()};
+return G__42_1.remove()};
 
 };
 var uncarry_BANG_ = function (id) {
@@ -185,7 +190,7 @@ return squint_core.swap_BANG_(answer_listeners, squint_core.conj, f);
 
 };
 var call_listener_BANG_ = /* @__PURE__ */ (() => {
-const impl45_1 = (function (f, args) {
+const impl46_1 = (function (f, args) {
 try{
 return squint_core.apply(f, args);
 }
@@ -201,13 +206,13 @@ return e_2};
 ;
 
 });
-const f42 = (function (arg43, ...rest44) {
+const f43 = (function (arg44, ...rest45) {
 const self__23546__auto___5 = this;
-return impl45_1.call(self__23546__auto___5, arg43, (((rest44.length === 0)) ? (null) : (rest44)));
+return impl46_1.call(self__23546__auto___5, arg44, (((rest45.length === 0)) ? (null) : (rest45)));
 
 });
-(f42["squint$lang$variadic"] = impl45_1);
-return f42;
+(f43["squint$lang$variadic"] = impl46_1);
+return f43;
 
 })();
 var answers_shown_BANG_ = function () {
@@ -246,8 +251,8 @@ return squint_core.swap_BANG_(done_report_reads, squint_core.conj, [id, read]);
 
 };
 var done_reports = function () {
-return squint_core.reduce((function (m, p__46) {
-const vec___1_4 = p__46;
+return squint_core.reduce((function (m, p__47) {
+const vec___1_4 = p__47;
 const id_5 = squint_core.nth(vec___1_4, 0, null);
 const read_6 = squint_core.nth(vec___1_4, 1, null);
 const v_7 = read_6();
@@ -304,6 +309,7 @@ if (squint_core.truth_(document.getElementById("decide-clear-carried"))) {
 return null} else {
 const b_1 = document.createElement("button");
 b_1.id = "decide-clear-carried";
+b_1.setAttribute("data-hc-kit", "");
 b_1.type = "button";
 b_1.textContent = "Clear carried answers";
 b_1.addEventListener("click", (function (_) {
@@ -356,6 +362,51 @@ if (squint_core.truth_(squint_core.seq(squint_core.deref(carried_8)))) {
 insert_clear_button_BANG_()} else {
 remove_clear_button_BANG_()};
 return answers_shown_BANG_();
+
+};
+var show_answers_BANG_ = function () {
+const queued_1 = (new Set(squint_core.map("id", squint_core.get(squint_core.deref(state), "queue"))));
+for (let G__2 of squint_core.iterable(Object.entries(squint_core.deref(answers)))) {
+const vec___3_6 = G__2;
+const id_7 = squint_core.nth(vec___3_6, 0, null);
+const entry_8 = squint_core.nth(vec___3_6, 1, null);
+if (!squint_core.contains_QMARK_(report_only_ids, id_7)) {
+for (let G__9 of squint_core.iterable(els_for(id_7))) {
+const el_10 = G__9;
+show_value_BANG_(el_10, squint_core.get(entry_8, "value"))
+};
+if (squint_core.truth_(queued_1.has(id_7))) {
+mark_BANG_(id_7, "pending")}}
+};
+return answers_shown_BANG_();
+
+};
+var shown_mismatches = function () {
+return squint_core.vec(squint_core.lazy((function* () {
+for (let G__1 of squint_core.iterable(Object.entries(squint_core.deref(answers)))) {
+const vec___2_5 = G__1;
+const id_6 = squint_core.nth(vec___2_5, 0, null);
+const entry_7 = squint_core.nth(vec___2_5, 1, null);
+if (!squint_core.contains_QMARK_(report_only_ids, id_6)) {
+const v_8 = squint_core.get(entry_7, "value");
+const wrong_9 = squint_core.some((function (el) {
+if (("BUTTON" === el.tagName)) {
+return !(el.classList.contains("chosen") === squint_core._EQ_(v_8, el.dataset.choice))} else {
+if (("checkbox" === el.type)) {
+return !(el.checked === squint_core.boolean$(v_8))} else {
+if (("radio" === el.type)) {
+return !(el.checked === squint_core._EQ_(v_8, el.value))} else {
+if ("else") {
+return !squint_core._EQ_(el.value, (((v_8 == null)) ? ("") : (`${v_8??''}`)))} else {
+return null}}}};
+
+}), Array.from(els_for(id_6)));
+if (squint_core.truth_(wrong_9)) {
+yield id_6;}}
+}
+return null;
+
+})));
 
 };
 var restore_within_BANG_ = function (root) {
@@ -476,10 +527,10 @@ return answers_shown_BANG_();
 var claim_lock_hold_ms = 250;
 var claim_orphaned_queues_once_BANG_ = async function () {
 const temp__23255__auto___1 = (await (async () => {
-const G__47_2 = navigator;
-if ((G__47_2 == null)) {
+const G__48_2 = navigator;
+if ((G__48_2 == null)) {
 return null} else {
-return G__47_2.locks};
+return G__48_2.locks};
 
 })());
 if (squint_core.truth_(temp__23255__auto___1)) {
@@ -504,6 +555,11 @@ var on_poll_BANG_ = function (f) {
 return squint_core.swap_BANG_(poll_listeners, squint_core.conj, f);
 
 };
+var loaded_listeners = squint_core.atom([]);
+var on_loaded_BANG_ = function (f) {
+return squint_core.swap_BANG_(loaded_listeners, squint_core.conj, f);
+
+};
 var load_BANG_ = async function () {
 const temp__23314__auto___1 = (await squint_core.get(squint_core.deref(transport), "load")());
 if (squint_core.truth_(temp__23314__auto___1)) {
@@ -516,7 +572,38 @@ return []};
 
 })()));
 restore_BANG_(squint_core.get(eff_2, "decisions"), squint_core.get(eff_2, "rev"));
-return show_deeper_BANG_(squint_core.get(eff_2, "deeper"));
+show_deeper_BANG_(squint_core.get(eff_2, "deeper"));
+for (let G__5 of squint_core.iterable(squint_core.deref(loaded_listeners))) {
+const f_6 = G__5;
+call_listener_BANG_(f_6)
+}
+return null;
+};
+
+};
+var set_revision_BANG_ = function (rev) {
+squint_core.swap_BANG_(answers, squint_core.dissoc, "status");
+return squint_core.swap_BANG_(state, squint_core.assoc, "rev", rev, "done", false, "carried", []);
+
+};
+var reload_answers_BANG_ = async function () {
+if (squint_core.truth_((await flush_BANG_()))) {
+const temp__23314__auto___1 = (await squint_core.get(squint_core.deref(transport), "load")());
+if (squint_core.truth_(temp__23314__auto___1)) {
+const eff_2 = temp__23314__auto___1;
+if (squint_core._EQ_(squint_core.get(eff_2, "rev"), squint_core.get(squint_core.deref(state), "rev"))) {
+squint_core.swap_BANG_(state, squint_core.assoc, "done", squint_core.true_QMARK_(squint_core.get(eff_2, "done")), "open-asks", (await (async () => {
+const or_3_4 = squint_core.get(eff_2, "asks");
+if (squint_core.truth_(or_3_4)) {
+return or_3_4} else {
+return []};
+
+})()));
+restore_BANG_(squint_core.get(eff_2, "decisions"), squint_core.get(eff_2, "rev"));
+show_deeper_BANG_(squint_core.get(eff_2, "deeper"));
+return true;
+};
+};
 };
 
 };
@@ -527,13 +614,15 @@ if (squint_core.truth_(squint_core.seq(squint_core.get(squint_core.deref(state),
 mirror_queue_BANG_()};
 const poll_1 = (await squint_core.get(squint_core.deref(transport), "poll")());
 const rev_2 = squint_core.get(poll_1, "rev");
-set_online_BANG_(!(rev_2 == null));
+if (squint_core.truth_(squint_core.get(squint_core.deref(transport), "events"))) {
+} else {
+set_online_BANG_(!(rev_2 == null))};
 if (!(rev_2 == null)) {
 const drained_3 = ((squint_core.truth_(squint_core.seq(squint_core.get(squint_core.deref(state), "queue")))) ? ((await flush_BANG_())) : (true));
 const loaded_4 = squint_core.get(squint_core.deref(state), "rev");
 if ((loaded_4 == null)) {
 (await load_BANG_())} else {
-if (squint_core.truth_(((squint_core.truth_(drained_3)) ? ((rev_2 > loaded_4)) : (drained_3)))) {
+if (squint_core.truth_(((squint_core.truth_(drained_3)) ? ((((rev_2 > loaded_4)) && (((squint_core.not(squint_core.get(squint_core.deref(state), "stream-open"))) && (squint_core.not(squint_core.get(squint_core.deref(state), "stream-paused"))))))) : (drained_3)))) {
 location.reload()} else {
 }};
 if (((!(squint_core.get(squint_core.deref(state), "rev") == null)) && ((rev_2 <= squint_core.get(squint_core.deref(state), "rev"))))) {
@@ -590,4 +679,4 @@ return setInterval(check_BANG_, poll_ms);
 
 };
 
-export { restore_BANG_, orphaned_entries_BANG_, restore_within_BANG_, transport, check_BANG_, done_reports, call_listener_BANG_, poll_ms, tab_id, show_value_BANG_, els_for, claim_lock_hold_ms, answers_shown_BANG_, uncarry_BANG_, mark_BANG_, clear_BANG_, save_early_answers_BANG_, report_on_done_BANG_, on_click, record_done_reports_BANG_, el_value, insert_clear_button_BANG_, record_listeners, on_record_BANG_, report_error_BANG_, answers, poll_listeners, orphan_after_ms, start_BANG_, queue_key_prefix, report_only_ids, done_report_reads, on_poll_BANG_, set_online_BANG_, claim_orphaned_queues_BANG_, request_ids, record_BANG_, state, on_change, remove_clear_button_BANG_, queue_key, flush_BANG_, clear_carried_BANG_, mirror_queue_BANG_, show_entry_BANG_, answer_listeners, on_answers_shown_BANG_, record_from_page_BANG_, load_BANG_, claim_orphaned_queues_once_BANG_, show_deeper_BANG_, send_queue_BANG_ }
+export { restore_BANG_, orphaned_entries_BANG_, restore_within_BANG_, transport, check_BANG_, done_reports, call_listener_BANG_, poll_ms, tab_id, show_value_BANG_, els_for, claim_lock_hold_ms, answers_shown_BANG_, uncarry_BANG_, mark_BANG_, clear_BANG_, save_early_answers_BANG_, report_on_done_BANG_, on_click, record_done_reports_BANG_, el_value, insert_clear_button_BANG_, record_listeners, on_record_BANG_, report_error_BANG_, answers, poll_listeners, orphan_after_ms, start_BANG_, queue_key_prefix, report_only_ids, done_report_reads, reload_answers_BANG_, set_revision_BANG_, show_online_BANG_, on_poll_BANG_, set_online_BANG_, claim_orphaned_queues_BANG_, request_ids, record_BANG_, state, loaded_listeners, on_loaded_BANG_, on_change, remove_clear_button_BANG_, queue_key, flush_BANG_, clear_carried_BANG_, mirror_queue_BANG_, show_answers_BANG_, show_entry_BANG_, answer_listeners, on_answers_shown_BANG_, shown_mismatches, record_from_page_BANG_, load_BANG_, claim_orphaned_queues_once_BANG_, show_deeper_BANG_, send_queue_BANG_ }

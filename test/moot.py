@@ -320,8 +320,9 @@ def main():
             is_moot(page, "ttl", "a reload, chain")
             not_moot(page, "rollout", "a reload, budget restored")
 
-            # a new revision carries the answers over; moot follows; Clear carried answers undoes it
-            write_page(root, s, "links", page_html("v2"))
+            # a new revision carries the answers over where their question changed (the cache
+            # question does here); moot follows; Clear carried answers undoes it
+            write_page(root, s, "links", page_html("v2").replace("<h2>Cache</h2>", "<h2>Cache</h2><p>Revised.</p>"))
             expect(page.locator("h1")).to_have_text("v2", timeout=4500)
             is_moot(page, "evict", "carried answers")
             page.click("#decide-clear-carried")

@@ -20,12 +20,12 @@ return null}}};
 
 };
 var typed_name = function () {
-const G__64_1 = document.querySelector(".hc-download-name");
-const G__64_2 = (((G__64_1 == null)) ? (null) : (G__64_1.value));
-const G__64_3 = (((G__64_2 == null)) ? (null) : (G__64_2.trim()));
-if ((G__64_3 == null)) {
+const G__65_1 = document.querySelector(".hc-download-name");
+const G__65_2 = (((G__65_1 == null)) ? (null) : (G__65_1.value));
+const G__65_3 = (((G__65_2 == null)) ? (null) : (G__65_2.trim()));
+if ((G__65_3 == null)) {
 return null} else {
-return squint_core.not_empty(G__64_3)};
+return squint_core.not_empty(G__65_3)};
 
 };
 var respondent = function () {
@@ -37,8 +37,8 @@ return typed_name()};
 var file_text = function () {
 const t_1 = squint_core.deref(core.transport);
 const reports_2 = core.done_reports();
-const decisions_3 = squint_core.reduce((function (m, p__65) {
-const vec___4_7 = p__65;
+const decisions_3 = squint_core.reduce((function (m, p__66) {
+const vec___4_7 = p__66;
 const id_8 = squint_core.nth(vec___4_7, 0, null);
 const entry_9 = squint_core.nth(vec___4_7, 1, null);
 if (squint_core.truth_(core.report_only_ids.has(id_8))) {
@@ -56,11 +56,11 @@ return s.toLowerCase().replace((new RegExp("[^a-z0-9]+", "g")), "-").replace((ne
 var file_name = function () {
 const rev_1 = squint_core.get(squint_core.deref(core.state), "rev");
 const who_2 = ((!("connected" === page_state())) ? ((() => {
-const G__66_3 = typed_name();
-const G__66_4 = (((G__66_3 == null)) ? (null) : (slug(G__66_3)));
-if ((G__66_4 == null)) {
+const G__67_3 = typed_name();
+const G__67_4 = (((G__67_3 == null)) ? (null) : (slug(G__67_3)));
+if ((G__67_4 == null)) {
 return null} else {
-return squint_core.not_empty(G__66_4)};
+return squint_core.not_empty(G__67_4)};
 
 })()) : (null));
 return `${squint_core.get(squint_core.deref(core.transport), "page")??''}${((!(rev_1 == null)) ? (`${"@"}${rev_1??''}`) : (null))??''}${((squint_core.truth_(who_2)) ? (`-${who_2??''}`) : (null))??''}${".edn"}`;
@@ -86,6 +86,7 @@ const box_1 = document.createElement("span");
 const input_2 = document.createElement("input");
 const btn_3 = document.createElement("button");
 box_1.className = "hc-download";
+box_1.setAttribute("data-hc-kit", "");
 input_2.className = "hc-download-name";
 input_2.placeholder = "Your name (optional)";
 input_2.setAttribute("aria-label", "Your name, optional, saved in the downloaded file");
@@ -131,8 +132,23 @@ if (squint_core.truth_(temp__23314__auto___1)) {
 const b_2 = temp__23314__auto___1;
 const s_3 = document.createElement("span");
 s_3.className = "hc-download-hint";
+s_3.setAttribute("data-hc-kit", "");
 s_3.textContent = " To send them another way, Download answers saves them to a file.";
 return b_2.append(s_3);
+};
+
+};
+var after_morph_BANG_ = function () {
+const temp__23314__auto___1 = done_button();
+if (squint_core.truth_(temp__23314__auto___1)) {
+const done_2 = temp__23314__auto___1;
+if (squint_core.truth_(document.querySelector(".hc-download"))) {
+} else {
+done_2.after(controls())};
+if (squint_core.truth_(document.querySelector(".hc-download-hint"))) {
+return null} else {
+return add_banner_hint_BANG_();
+};
 };
 
 };
@@ -163,4 +179,4 @@ return e.returnValue = "";
 
 };
 
-export { respondent, typed_name, name_key, download_BANG_, add_banner_hint_BANG_, done_button, slug, file_text, start_BANG_, controls, unsaved, page_state, file_name }
+export { respondent, typed_name, name_key, after_morph_BANG_, download_BANG_, add_banner_hint_BANG_, done_button, slug, file_text, start_BANG_, controls, unsaved, page_state, file_name }

@@ -61,6 +61,31 @@ return null;
 ;
 
 };
+var events = function (url, rev, p__80) {
+const map___1_3 = p__80;
+const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
+const page_5 = squint_core.get(map___1_4, "page");
+const open_6 = squint_core.get(map___1_4, "open");
+const error_7 = squint_core.get(map___1_4, "error");
+const es_8 = (new EventSource(`${url??''}${"&rev="}${rev??''}`));
+es_8.addEventListener("open", (function (_) {
+return open_6();
+
+}));
+es_8.addEventListener("error", (function (_) {
+return error_7();
+
+}));
+es_8.addEventListener("page", (function (e) {
+return page_5(JSON.parse(e.data));
+
+}));
+return function () {
+return es_8.close();
+
+};
+
+};
 var transport = function () {
 const map___1_3 = page_context();
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
@@ -77,6 +102,9 @@ return get_json(`${base_5??''}${"/_decisions"}${q_8}`);
 }), "poll": (function () {
 return get_json(`${base_5??''}${"/_rev"}${q_8}`);
 
+}), "events": (function (rev, handlers) {
+return events(`${base_5??''}${"/_events"}${q_8}`, rev, handlers);
+
 }), "answers": (function () {
 return get_answers(`${base_5??''}${"/"}${encodeURIComponent(page_7)??''}${".asks.json"}`);
 
@@ -84,4 +112,4 @@ return get_answers(`${base_5??''}${"/"}${encodeURIComponent(page_7)??''}${".asks
 
 };
 
-export { page_context, get_json, post_entry, get_answers, transport }
+export { page_context, get_json, post_entry, get_answers, events, transport }

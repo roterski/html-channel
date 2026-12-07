@@ -439,6 +439,8 @@
   []
   @moot-now)
 
+(def started (atom false))
+
 (defn start!
   "Reads the page's link list, reports its shape problems, shows what is moot now,
   keeps it current, and reports the links that still can't show once the page
@@ -454,6 +456,7 @@
       (let [{ls :links problems :problems} (read-links (.-textContent (aget lists 0)))]
         (doseq [p problems] (report! "moot" p "hc-moot"))
         (when ls
+          (reset! started true)
           (reset! links ls)
           (core/report-on-done! "moot" moot-report)
           (core/on-answers-shown! update!)
@@ -463,3 +466,16 @@
             (if (= "complete" js/document.readyState)
               (report-later)
               (.addEventListener js/window "load" report-later {:once true}))))))))
+
+(defn after-morph!
+  "Reads a morphed page's link list again, since the rewrite may have changed
+  it, and shows what is moot under it. A page that had no usable list starts
+  them now. `report!` is (fn [kind message source])."
+  [report!]
+  (if-not @started
+    (start! report!)
+    (let [list (js/document.querySelector "script#hc-moot")
+          {ls :links problems :problems} (if list (read-links (.-textContent list)) {:links nil :problems []})]
+      (doseq [p problems] (report! "moot" p "hc-moot"))
+      (reset! links (or ls {:questions [] :options []}))
+      (update!))))

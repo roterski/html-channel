@@ -22,8 +22,8 @@ return ({"session": squint_core.get(fields_3, "session"), "page": squint_core.ge
 };
 
 };
-var storage_key = function (p__93) {
-const map___1_3 = p__93;
+var storage_key = function (p__96) {
+const map___1_3 = p__96;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const session_5 = squint_core.get(map___1_4, "session");
 const page_6 = squint_core.get(map___1_4, "page");
@@ -34,10 +34,10 @@ return `${"html-channel:"}${session_5??''}${"/"}${page_6??''}${"@"}${rev_7??''}`
 var stored = function (k) {
 const or_3_4 = (() => {
 try{
-const G__94_1 = localStorage.getItem(k);
-if ((G__94_1 == null)) {
+const G__97_1 = localStorage.getItem(k);
+if ((G__97_1 == null)) {
 return null} else {
-return JSON.parse(G__94_1)};
+return JSON.parse(G__97_1)};
 }
 catch(__2){
 return null;
@@ -64,8 +64,8 @@ return ({"error": `${"the copy's hc-asks isn't JSON: "}${e_3.message??''}`});
 return ({"missing": true})};
 
 };
-var transport = function (p__95) {
-const map___1_3 = p__95;
+var transport = function (p__98) {
+const map___1_3 = p__98;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const copy_5 = map___1_4;
 const session_6 = squint_core.get(map___1_4, "session");
@@ -92,10 +92,10 @@ return Promise.resolve(({"rev": rev_8, "done": false, "deeper": [], "asks": [], 
 }), "poll": (function () {
 return Promise.resolve(({"rev": rev_8, "asks": (() => {
 const or_13_14 = (() => {
-const G__96_12 = squint_core.get(embedded_answers(), "answers");
-if ((G__96_12 == null)) {
+const G__99_12 = squint_core.get(embedded_answers(), "answers");
+if ((G__99_12 == null)) {
 return null} else {
-return G__96_12.version};
+return G__99_12.version};
 
 })();
 if (squint_core.truth_(or_13_14)) {

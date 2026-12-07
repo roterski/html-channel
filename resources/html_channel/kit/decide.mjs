@@ -19,6 +19,8 @@ import * as lint from './decide/lint.mjs';
 import * as decide_DOT_lint from './decide/lint.mjs';
 import * as moot from './decide/moot.mjs';
 import * as decide_DOT_moot from './decide/moot.mjs';
+import * as morph from './decide/morph.mjs';
+import * as decide_DOT_morph from './decide/morph.mjs';
 import * as offline from './decide/offline.mjs';
 import * as decide_DOT_offline from './decide/offline.mjs';
 import * as probe from './decide/probe.mjs';
@@ -57,6 +59,17 @@ return (await highlight.highlight_within_BANG_(core.report_error_BANG_, root));
 };
 asks.start_BANG_(({"report!": core.report_error_BANG_, "rescan!": rescan_BANG_}));
 reserved.start_BANG_(core.report_error_BANG_);
+var after_morph_BANG_ = async function () {
+(await rescan_BANG_(document.body));
+code_links.after_morph_BANG_();
+tiers.after_morph_BANG_();
+download.after_morph_BANG_();
+moot.after_morph_BANG_(core.report_error_BANG_);
+(await asks.after_morph_BANG_());
+return reserved.start_BANG_(core.report_error_BANG_);
+
+};
+morph.start_BANG_(({"after-morph!": after_morph_BANG_}));
 if (squint_core.truth_(explore.explorable_QMARK_())) {
 lint.start_BANG_(core.report_error_BANG_)};
 if (squint_core.truth_((() => {
@@ -74,4 +87,4 @@ return and_31};
 })())) {
 probe.start_BANG_(core.report_error_BANG_)};
 
-export { rescan_BANG_ }
+export { rescan_BANG_, after_morph_BANG_ }

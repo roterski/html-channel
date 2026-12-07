@@ -529,7 +529,7 @@ const select_1 = el_BANG_("select", ({"aria-label": "Open code in"}));
 const save_2 = el_BANG_("button", ({"type": "button"}), "Save as default");
 const reset_3 = el_BANG_("button", ({"type": "button"}), "Reset");
 const repos_4 = Object.values(squint_core.get(squint_core.deref(state), "repos"));
-const bar_5 = el_BANG_("details", ({"id": "decide-code-links"}), el_BANG_("summary", ({}), "Code links"), el_BANG_("label", ({}), "Open code in ", select_1), squint_core.apply(el_BANG_, "div", ({"class": "hc-cl-repos"}), squint_core.map(repo_row, repos_4)), el_BANG_("div", ({"class": "hc-cl-actions"}), save_2, reset_3));
+const bar_5 = el_BANG_("details", ({"id": "decide-code-links", "data-hc-kit": ""}), el_BANG_("summary", ({}), "Code links"), el_BANG_("label", ({}), "Open code in ", select_1), squint_core.apply(el_BANG_, "div", ({"class": "hc-cl-repos"}), squint_core.map(repo_row, repos_4)), el_BANG_("div", ({"class": "hc-cl-actions"}), save_2, reset_3));
 for (let G__6 of squint_core.iterable(formats)) {
 const vec___7_10 = G__6;
 const v_11 = squint_core.nth(vec___7_10, 0, null);
@@ -756,6 +756,18 @@ return sources();
 };
 
 };
+var after_morph_BANG_ = function () {
+const repos_1 = read_repos(squint_core.get(squint_core.deref(state), "report!"));
+if (!squint_core._EQ_(JSON.stringify(repos_1), JSON.stringify(squint_core.get(squint_core.deref(state), "repos")))) {
+const G__39_2 = squint_core.get(squint_core.deref(state), "bar");
+if ((G__39_2 == null)) {
+} else {
+G__39_2.remove()};
+squint_core.swap_BANG_(state, squint_core.assoc, "repos", repos_1, "bar", null)};
+link_within_BANG_(document.body);
+return refresh_hrefs_BANG_();
+
+};
 var start_BANG_ = function (report_BANG_) {
 squint_core.reset_BANG_(state, ({"repos": read_repos(report_BANG_), "report!": report_BANG_, "bar": null}));
 if (squint_core.truth_(link_within_BANG_(document.body))) {
@@ -766,4 +778,4 @@ return document.addEventListener("click", on_click);
 
 };
 
-export { sources, absolute_path, meta_fields, decoded, shared_record, sources_report, declared_QMARK_, shared_key, copy_BANG_, github_url, relink_BANG_, svg_ns, refresh_bar_BANG_, save_shared_defaults_BANG_, settings, flash_BANG_, identifiers, repo_row, label, encode_path, decorate_BANG_, valid_web, last_decoration_id, repo_problem, block_of, copy_button, on_click, same_repo_QMARK_, href, link_BANG_, per_repo, valid_format, ensure_bar_BANG_, overridden_QMARK_, start_BANG_, vscode_url, read_repos, on_mutations, link_el, undecorate_BANG_, name_re, src_re, absolute_re, write_json_BANG_, copy_text, link_within_BANG_, remote_of, formats, update_page_settings_BANG_, state, parse_src, settings_changed_BANG_, format_name, web_re, present, without_trailing_slash, el_BANG_, declared_ref, refresh_hrefs_BANG_, page_settings, page_key, bar_BANG_, read_json, remove_key_BANG_, xlink_ns, select_text_BANG_, shared_defaults }
+export { sources, absolute_path, meta_fields, decoded, shared_record, sources_report, declared_QMARK_, shared_key, copy_BANG_, github_url, relink_BANG_, svg_ns, refresh_bar_BANG_, save_shared_defaults_BANG_, settings, after_morph_BANG_, flash_BANG_, identifiers, repo_row, label, encode_path, decorate_BANG_, valid_web, last_decoration_id, repo_problem, block_of, copy_button, on_click, same_repo_QMARK_, href, link_BANG_, per_repo, valid_format, ensure_bar_BANG_, overridden_QMARK_, start_BANG_, vscode_url, read_repos, on_mutations, link_el, undecorate_BANG_, name_re, src_re, absolute_re, write_json_BANG_, copy_text, link_within_BANG_, remote_of, formats, update_page_settings_BANG_, state, parse_src, settings_changed_BANG_, format_name, web_re, present, without_trailing_slash, el_BANG_, declared_ref, refresh_hrefs_BANG_, page_settings, page_key, bar_BANG_, read_json, remove_key_BANG_, xlink_ns, select_text_BANG_, shared_defaults }

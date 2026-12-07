@@ -5,11 +5,14 @@
     GET  /_health                        {ok, owner_pid, mounts}
     GET  /_kit/<file>                    runtime files from the classpath
     GET  /                               index of pages
-    GET  /<mount>/<session>/<file>       static file (pages get their rev checked first)
+    GET  /<mount>/<session>/<file>       static file; a page gets its rev checked first and is
+                                         served with ids on its controls (compose/stamp-ids)
     GET  /<mount>/<session>/<page>       302 to <page>.html when that page exists and no
                                          file is named <page>; agents sometimes drop the .html
     GET  /<mount>/<session>/_rev?page=   {rev asks}: the page's revision and its answers
                                          file's version; the runtime's health poll
+    GET  /<mount>/<session>/_events?page=&rev= the page's newer revisions as server-sent
+                                         events (html-channel.events)
     GET  /<mount>/<session>/_decisions?page=   effective answers
     POST /<mount>/<session>/_decisions   append one entry
     POST /<mount>/<session>/_errors      append one page error (runtime/boot.js)
@@ -25,6 +28,8 @@
             [cheshire.core :as json]
             [clojure.java.io :as io]
             [clojure.string :as str]
+            [html-channel.compose :as compose]
+            [html-channel.events :as events]
             [html-channel.registry :as registry]
             [html-channel.store :as store]
             [org.httpkit.server :as http]))
@@ -146,12 +151,17 @@
                   "<body style='font:15px system-ui;max-width:44rem;margin:3rem auto;padding:0 1rem'>"
                   "<h1>Pages</h1><ul>" (apply str rows) "</ul>"))))
 
-(defn- session-route [{:keys [request-method uri query-string body]} root session rest]
+(defn- session-route [{:keys [request-method uri query-string body] :as req} root session rest]
   (let [page (query-param query-string "page")]
     (cond
       (and (= rest "_rev") (= request-method :get))
       (json-resp {:rev (store/current-rev! root session page)
                   :asks (:version (store/answers-or-empty root session page))})
+
+      (and (= rest "_events") (= request-method :get))
+      (events/stream req root session (do (store/page-file root session page) page) ; a bad page name: 400
+                     (max (or (some-> (query-param query-string "rev") parse-long) 0)
+                          (or (some-> (get-in req [:headers "last-event-id"]) parse-long) 0)))
 
       (and (= rest "_decisions") (= request-method :get))
       (json-resp (store/effective root session page))
@@ -175,7 +185,9 @@
             (store/current-rev! root session page))
           (let [dir (store/session-dir root session)]
             (if-let [f (file-under dir rest)]
-              (respond 200 (content-type rest) (fs/file f))
+              (if (re-matches #"[a-z0-9][a-z0-9-]*\.html" rest)
+                (respond 200 (content-type rest) (compose/stamp-ids (slurp (fs/file f))))
+                (respond 200 (content-type rest) (fs/file f)))
               (if (and (re-matches #"[a-z0-9][a-z0-9-]*" rest) (file-under dir (str rest ".html")))
                 ;; `uri` is the raw request path, so mount and session stay as sent
                 (redirect (str uri ".html" (when (seq query-string) (str "?" query-string))))
@@ -225,8 +237,10 @@
   port between the probe and the bind on a bb older than `min-bb-version`."
   [port]
   (when (port-free? port)
-    (try (http/run-server #'handler {:ip bind-host :port port :legacy-return-value? false})
-         (catch Exception _ nil))))
+    (when-let [server (try (http/run-server #'handler {:ip bind-host :port port :legacy-return-value? false})
+                           (catch Exception _ nil))]
+      (events/start-watching!)
+      server)))
 
 (def min-bb-version
   "First babashka whose http-kit (2.9.0-beta4) closes what a failed bind opened."

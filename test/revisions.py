@@ -1,5 +1,5 @@
-"""Revisions: rewriting a page reloads open tabs, carries answers over,
-offers a clear button, and needs a fresh Done.
+"""Revisions: rewriting a page updates open tabs, carries answers over where
+their question changed, offers a clear button, and needs a fresh Done.
 
   .venv/bin/python test/revisions.py
 """
@@ -11,7 +11,10 @@ V1 = DEMO.read_text()
 
 
 def version(n):
-    return V1.replace("<h1>", '<h1><span id="v%d">v%d</span> ' % (n, n))
+    """The demo marked as version n, outside every question and inside the eviction question,
+    so its answers are carried (they count as current where their question is unchanged)."""
+    return V1.replace("<h1>", '<h1><span id="v%d">v%d</span> ' % (n, n)) \
+             .replace("1. Eviction strategy", "1. Eviction strategy (v%d)" % n)
 
 
 def main():
@@ -35,7 +38,8 @@ def main():
             page.click("button[data-choice=done]")
             expect(page.locator("button[data-choice=done]")).to_have_attribute("data-state", "saved")
 
-            # rewrite -> open tab reloads, answers carried, done not carried
+            # rewrite -> open tab updates; answers carried where their question changed (eviction)
+            # or that sit in no question (notes); done not carried
             write_page(root, s, "review", version(2))
             expect(page.locator("#v2")).to_be_visible(timeout=4500)
             expect(page.locator("button[data-choice=ttl]")).to_have_attribute("data-state", "carried")
@@ -44,7 +48,7 @@ def main():
             expect(page.locator("[data-decision=notes]")).to_have_attribute("data-state", "carried")
             expect(page.locator("button[data-choice=done]")).not_to_have_class("chosen")
             expect(page.locator("#decide-clear-carried")).to_be_visible()
-            print("carry ok: tab reloaded at rev 2 with carried answers and a clear button")
+            print("carry ok: tab at rev 2 with carried answers and a clear button")
 
             # clear -> nothing pre-filled, even after a reload
             page.click("#decide-clear-carried")
@@ -72,7 +76,7 @@ def main():
             km = [e for e in entries(root, s) if e["id"] == "keep-metrics"]
             if [e["rev"] for e in km] != [2]:
                 fail("queued entry should keep rev 2: %s" % km)
-            print("queue ok: entry queued at rev 2 saved as rev 2, then the tab reloaded at rev 3")
+            print("queue ok: entry queued at rev 2 saved as rev 2, then the tab took rev 3")
 
             # Done at the current rev unblocks ask_human
             mcp = Mcp(sb, project, "--max-wait", "30")
@@ -84,9 +88,10 @@ def main():
             browser.close()
         d = res["decisions"]
         if (res["status"], res["rev"], d["eviction"]["value"], d["eviction"]["rev"], d["keep-metrics"]["rev"]) \
-                != ("done", 3, "lru", 3, 2):
+                != ("done", 3, "lru", 3, 3):
             fail("ask_human at rev 3: %s" % res)
-        print("done ok: ask_human returned at rev 3; keep-metrics shows rev 2 (carried, not re-confirmed)")
+        # keep-metrics was given at rev 2, but its question is the same at rev 3: it counts there
+        print("done ok: ask_human returned at rev 3; keep-metrics, unchanged question, counts at rev 3")
     finally:
         sb.close()
 

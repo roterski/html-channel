@@ -3,7 +3,9 @@
   browser storage on an offline copy), then Download, the links between questions
   (moot), the depth switch, the visualization adapters, the statecharts, the explorable
   controls, code links, diffs and syntax highlighting, then asking in place, which
-  renders what an answer inserts with those same renderers, and the reserved-id check.
+  renders what an answer inserts with those same renderers, and the reserved-id check;
+  last, revisions without a reload (decide.morph), which render a morphed page
+  again with all of the above.
   On an explorable page, also the structure lint. During a headless check, the
   interaction probe, on explorable pages and on pages with a statechart.
   The statecharts start before the explorable controls, so a scrub's start
@@ -18,6 +20,7 @@
             [decide.http :as http]
             [decide.lint :as lint]
             [decide.moot :as moot]
+            [decide.morph :as morph]
             [decide.offline :as offline]
             [decide.probe :as probe]
             [decide.reserved :as reserved]
@@ -46,6 +49,21 @@
 
 (asks/start! {:report! core/report-error! :rescan! rescan!})
 (reserved/start! core/report-error!)
+
+(defn ^:async after-morph!
+  "Renders a morphed page again (decide.morph): the blocks the kit renders, the
+  code links, the depth switch, Download, the links between questions and the
+  asks' folds, then the reserved-id check at the new revision."
+  []
+  (js-await (rescan! js/document.body))
+  (code-links/after-morph!)
+  (tiers/after-morph!)
+  (download/after-morph!)
+  (moot/after-morph! core/report-error!)
+  (js-await (asks/after-morph!))
+  (reserved/start! core/report-error!))
+
+(morph/start! {:after-morph! after-morph!})
 (when (explore/explorable?)
   (lint/start! core/report-error!))
 (when (and (or (explore/explorable?) (statechart/present?))

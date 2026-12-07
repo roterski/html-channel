@@ -20,7 +20,8 @@
   page gets its new revision no matter which entry point notices it."
   (:require [babashka.fs :as fs]
             [cheshire.core :as json]
-            [clojure.string :as str])
+            [clojure.string :as str]
+            [html-channel.compose :as compose])
   (:import [java.nio.file Files FileAlreadyExistsException]
            [java.security MessageDigest]))
 
@@ -227,10 +228,35 @@
   [es page answers]
   (filterv #(not (contains? (:resolved answers) (keyword (:ask %)))) (asks-in es page)))
 
+;; [root session page n] -> compose/questions of snapshot n; snapshots never change
+(def ^:private questions-memo (atom {}))
+
+(defn- questions-at
+  "compose/questions of revision `n`'s snapshot; {} when it doesn't exist."
+  [root session page n]
+  (let [k [root session page n]]
+    (or (get @questions-memo k)
+        (let [f (snapshot-file root session page n)
+              qs (if (fs/regular-file? f) (compose/questions (slurp (fs/file f))) {})]
+          (swap! questions-memo assoc k qs)
+          qs))))
+
+(defn- current-since?
+  "True when answer `id`, given at revision `from`, counts at revision `to`: a
+  question container holds it at `to`, and that container's markup is the same
+  at `from`. An answer outside every container never is."
+  [root session page id from to]
+  (let [now (questions-at root session page to)]
+    (when-let [q (compose/question-of now id)]
+      (= (get-in now [q :source]) (get-in (questions-at root session page from) [q :source])))))
+
 (defn effective
   "{:rev :done :deeper :asks :decisions {id {:value :rev :at}}} for one page.
   Each id takes its latest entry across all revisions (answers carry over),
   except `per-revision-ids`, which count only when given at the current revision.
+  A carried answer whose question container is unchanged since it was given
+  counts at the current revision: its :rev is the current one (current-since?),
+  so it isn't shown carried. Carried only where the question changed.
   :deeper lists every target requested at the current revision, in order.
   :asks lists the open asks, whatever revision they were given at; asks are
   requests, not answers, so `ask` is never among :decisions."
@@ -244,9 +270,14 @@
                        {} es)]
     {:rev rev
      :done (= "done" (get-in latest ["status" :value]))
+     :decisions (into {} (map (fn [[id e]]
+                                [id (if (and (< (:rev e) rev) (not (per-revision-ids id))
+                                             (current-since? root session page id (:rev e) rev))
+                                      (assoc e :rev rev)
+                                      e)]))
+                      (dissoc latest "deeper" "ask"))
      :deeper (deeper-in es page rev)
-     :asks (open-asks es page (answers-or-empty root session page))
-     :decisions (dissoc latest "deeper" "ask")}))
+     :asks (open-asks es page (answers-or-empty root session page))}))
 
 (def ^:private write-lock (Object.))
 
@@ -273,7 +304,7 @@
         (spit (fs/file (decisions-file root session)) (str (json/generate-string stored) "\n") :append true))
       stored)))
 
-(def error-kinds #{"load" "js" "viz" "undeclared" "dialog" "explorable" "inert" "unprobed" "code-link" "statechart" "highlight" "diff" "moot" "ask" "reserved-id"})
+(def error-kinds #{"load" "js" "viz" "undeclared" "dialog" "explorable" "inert" "unprobed" "code-link" "statechart" "highlight" "diff" "moot" "ask" "reserved-id" "morph"})
 
 (defn- check-error-file
   "The errors one headless check's page load reported."

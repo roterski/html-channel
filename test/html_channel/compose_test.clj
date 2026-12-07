@@ -1,0 +1,47 @@
+(ns html-channel.compose-test
+  (:require [clojure.string :as str]
+            [clojure.test :refer [deftest is testing]]
+            [html-channel.compose :as compose]))
+
+(def page
+  (str "<head><script src=\"/_kit/boot.js\"></script></head><body>"
+       "<label><input type=radio name=e data-decision=\"evict\" value=\"lfu\"> LFU</label>"
+       "<button data-decision=\"size\" data-choice=\"x large\">XL</button>"
+       "<button id=\"mine\" data-decision=\"size\" data-choice=\"s\">S</button>"
+       "<textarea data-decision=\"evict-note\"><input data-decision=\"inside\"></textarea>"
+       "<input data-decision=\"ttl\"><input data-decision=\"ttl\">"
+       "<div id=\"q\"></div><input type=\"checkbox\" data-decision=\"q\">"
+       "<script>var s = \"<button data-decision=\\\"js\\\">\";</script>"
+       "<button data-clear=\"evict\">Clear</button></body>"))
+
+(deftest stamp-ids
+  (let [out (compose/stamp-ids page)]
+    (testing "choices get ID--VALUE, whitespace in VALUE as _; fields get ID"
+      (is (str/includes? out "<input id=\"evict--lfu\" type=radio"))
+      (is (str/includes? out "<button id=\"size--x_large\""))
+      (is (str/includes? out "<textarea id=\"evict-note\"")))
+    (testing "an author's id is kept"
+      (is (str/includes? out "<button id=\"mine\" data-decision=\"size\"")))
+    (testing "no id twice, and none the page already uses"
+      (is (= 1 (count (re-seq #"id=\"ttl\"" out))))
+      (is (= 1 (count (re-seq #"id=\"q\"" out)))))
+    (testing "text inside textarea and script is not markup"
+      (is (str/includes? out "<input data-decision=\"inside\">"))
+      (is (str/includes? out "<button data-decision=\\\"js\\\">")))
+    (testing "non-controls are left alone"
+      (is (str/includes? out "<button data-clear=\"evict\">")))
+    (testing "only ids are added, and a second pass adds none"
+      (is (= page (str/replace out #" id=\"(evict--lfu|size--x_large|evict-note|ttl)\"" "")))
+      (is (= out (compose/stamp-ids out))))))
+
+(deftest morph-safe
+  (is (compose/morph-safe? (str/replace page #"<script>.*?</script>" "")) "kit scripts only")
+  (is (not (compose/morph-safe? page)) "its inline script is the page's own")
+  (is (not (compose/morph-safe? "<script>draw()</script>")) "an inline page script")
+  (is (not (compose/morph-safe? "<script src=\"https://cdn.example/d3.js\"></script>")) "a library the page loads")
+  (is (not (compose/morph-safe? "<script type=\"module\">x()</script>")))
+  (is (compose/morph-safe? "<script type=\"application/json\" id=\"hc-moot\">{}</script>") "a data block")
+  (is (not (compose/morph-safe? "<figure data-statechart>")))
+  (is (not (compose/morph-safe? "<input data-scrub=\"x\">")))
+  (is (not (compose/morph-safe? "<meta name=\"hc-kind\" content=\"explorable\">")))
+  (is (compose/morph-safe? "<a data-settings=\"1\">") "only data-set itself counts"))

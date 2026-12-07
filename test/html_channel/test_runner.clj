@@ -3,6 +3,8 @@
             [html-channel.answers-file-test]
             [html-channel.asks-test]
             [html-channel.check-test]
+            [html-channel.compose-test]
+            [html-channel.events-test]
             [html-channel.export-test]
             [html-channel.mcp-test]
             [html-channel.registry-test]
@@ -15,6 +17,8 @@
   (let [{:keys [fail error]} (t/run-tests 'html-channel.answers-file-test
                                           'html-channel.asks-test
                                           'html-channel.check-test
+                                          'html-channel.compose-test
+                                          'html-channel.events-test
                                           'html-channel.export-test
                                           'html-channel.mcp-test
                                           'html-channel.store-test

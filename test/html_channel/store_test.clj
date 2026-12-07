@@ -245,3 +245,27 @@
     (testing "unknown kinds and missing messages are rejected"
       (is (thrown? clojure.lang.ExceptionInfo (store/append-error! root "s1" (assoc e :kind "other"))))
       (is (thrown? clojure.lang.ExceptionInfo (store/append-error! root "s1" (dissoc e :message)))))))
+
+(deftest carried-only-where-the-question-changed
+  (let [root (temp-dir)
+        q (fn [id body] (str "<section data-question=\"" id "\"><h2>" id "</h2>" body
+                             "<input data-decision=\"" id "\"><textarea data-decision=\"" id "-note\"></textarea></section>"))
+        diff "<section data-question=\"patch\"><figure data-diff=\"fix\" data-hunk-choices=\"accept reject\"></figure></section>"
+        page (fn [a-body b-body] (str (q "a" a-body) (q "b" b-body) diff "<input data-decision=\"loose\">"))]
+    (write-page! root "s1" "p" (page "" ""))
+    (doseq [[id v] [["a" "x"] ["a-note" "n"] ["b" "y"] ["fix.3fa9c1d2" "accept"] ["loose" "z"] ["status" "done"]]]
+      (store/append-entry! root "s1" {:page "p" :id id :value v}))
+    (testing "a rewrite that changes only question b"
+      (write-page! root "s1" "p" (page "" "<p>new evidence</p>"))
+      (let [ds (:decisions (store/effective root "s1" "p"))]
+        (is (= 2 (get-in ds ["a" :rev])) "a's container is unchanged: a counts at revision 2")
+        (is (= 2 (get-in ds ["a-note" :rev])) "so does its note")
+        (is (= 2 (get-in ds ["fix.3fa9c1d2" :rev])) "a hunk answer belongs to its diff's container")
+        (is (= 1 (get-in ds ["b" :rev])) "b's container changed: carried")
+        (is (= 1 (get-in ds ["loose" :rev])) "an answer outside every container: carried")
+        (is (nil? (get ds "status")) "Done still counts per revision")))
+    (testing "the comparison is with the revision the answer was given at"
+      (write-page! root "s1" "p" (page "<p>a changed</p>" "<p>new evidence</p>"))
+      (let [ds (:decisions (store/effective root "s1" "p"))]
+        (is (= 1 (get-in ds ["a" :rev])) "a changed since revision 1")
+        (is (= 1 (get-in ds ["b" :rev])) "b changed since revision 1, though not since 2")))))

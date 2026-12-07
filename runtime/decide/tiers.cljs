@@ -44,8 +44,8 @@
     (vec (for [i (range (max (inc max-tier) (count named)))]
            (or (get named i) (str i))))))
 
-(defn start!
-  "Adds the depth switch when the page has tagged elements; otherwise does nothing."
+(defn build-bar!
+  "Adds the depth switch when the page has tagged elements."
   []
   (let [tiers (map tier-of (tagged))]
     (when (seq tiers)
@@ -55,6 +55,7 @@
             saved (saved-level)]
         (set! (.-id bar) "decide-tiers")
         (.setAttribute bar "aria-label" "Depth")
+        (.setAttribute bar "data-hc-kit" "")
         (set! (.-textContent label) "Depth")
         (.append bar label)
         (doseq [[i n] (map-indexed vector names)]
@@ -65,8 +66,23 @@
             (.addEventListener b "click" (fn [_] (set-level! bar i)))
             (.append bar b)))
         (.append js/document.body bar)
-        (.addEventListener js/document "beforematch"
-                           (fn [e]
-                             (when-let [t (some-> (.-target e) (.closest "[data-tier]") tier-of)]
-                               (set-level! bar (max t @level)))))
         (set-level! bar (if (and (some? saved) (< saved (count names)) (>= saved 0)) saved 0))))))
+
+(defn current-bar [] (js/document.getElementById "decide-tiers"))
+
+(defn start!
+  "Adds the depth switch when the page has tagged elements; otherwise does nothing."
+  []
+  (build-bar!)
+  (.addEventListener js/document "beforematch"
+                     (fn [e]
+                       (when-let [t (some-> (.-target e) (.closest "[data-tier]") tier-of)]
+                         (when-let [bar (current-bar)]
+                           (set-level! bar (max t @level)))))))
+
+(defn after-morph!
+  "Makes the depth switch again for a morphed page, whose tiers and level names
+  may have changed, at the level the reader picked."
+  []
+  (some-> (current-bar) .remove)
+  (build-bar!))

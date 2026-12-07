@@ -887,6 +887,22 @@ var close_asking_BANG_ = function () {
 return document.documentElement.classList.add("hc-asks-closed");
 
 };
+var after_morph_BANG_ = async function () {
+if (squint_core.truth_(squint_core.get(squint_core.deref(state), "share?"))) {
+return null} else {
+folds.clear();
+labels.clear();
+document.documentElement.classList.remove("hc-asks-closed");
+add_folds_within_BANG_(document.body);
+const temp__23314__auto___1 = squint_core.get(squint_core.deref(state), "file");
+if (squint_core.truth_(temp__23314__auto___1)) {
+const f_2 = temp__23314__auto___1;
+squint_core.swap_BANG_(state, squint_core.assoc, "shown", 0);
+(await apply_file_BANG_(f_2))};
+return refresh_statuses_BANG_();
+};
+
+};
 var start_BANG_ = function (p__21) {
 const map___1_3 = p__21;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
@@ -914,4 +930,4 @@ return core.on_poll_BANG_(sync_BANG_);
 
 };
 
-export { apply_revise_BANG_, context_of, container_for, set_open_BANG_, apply_add_option_BANG_, seen_observer, parse_html, close_asking_BANG_, answers_file_QMARK_, store_key, off_QMARK_, ask_item, sync_BANG_, ask_form, apply_op_BANG_, report_bare_questions_BANG_, radio_label, answer_el, asks, table_like_QMARK_, apply_answer_BANG_, inline_tags, first_heading, option_for, visible_since, off_sel, add_stored_BANG_, refresh_statuses_BANG_, split_anchor, option_anchor, add_fold_BANG_, badge_BANG_, apply_file_BANG_, text_of, queued_QMARK_, folds, fold_for, labels, start_BANG_, update_toggle_BANG_, mark_seen_BANG_, settle_ms, earlier_list, option_QMARK_, open_asks, report_BANG_, note_id_re, inline_QMARK_, state, seen_ms, el_BANG_, resolved_of, add_folds_within_BANG_, new_toggle, send_ask_BANG_, option_sel, status_text, stored_set, flag_option_BANG_, after_option_line, label_of, new_ask_id, box_of }
+export { apply_revise_BANG_, context_of, container_for, set_open_BANG_, apply_add_option_BANG_, seen_observer, parse_html, close_asking_BANG_, answers_file_QMARK_, store_key, off_QMARK_, ask_item, sync_BANG_, ask_form, apply_op_BANG_, report_bare_questions_BANG_, radio_label, answer_el, after_morph_BANG_, asks, table_like_QMARK_, apply_answer_BANG_, inline_tags, first_heading, option_for, visible_since, off_sel, add_stored_BANG_, refresh_statuses_BANG_, split_anchor, option_anchor, add_fold_BANG_, badge_BANG_, apply_file_BANG_, text_of, queued_QMARK_, folds, fold_for, labels, start_BANG_, update_toggle_BANG_, mark_seen_BANG_, settle_ms, earlier_list, option_QMARK_, open_asks, report_BANG_, note_id_re, inline_QMARK_, state, seen_ms, el_BANG_, resolved_of, add_folds_within_BANG_, new_toggle, send_ask_BANG_, option_sel, status_text, stored_set, flag_option_BANG_, after_option_line, label_of, new_ask_id, box_of }

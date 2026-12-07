@@ -198,6 +198,7 @@ def main():
             if got != want:
                 fail("get_decisions sources: %s" % got)
             print("done ok: sources before status, overridden flagged")
+            other.close()  # done: every open page holds an event stream, and a browser allows six connections per server
 
             # 1.2.2, 1.2.6, 1.4.4a: late references; the bar arrives with the first; SVG href and xlink:href
             late = ctx.new_page()
@@ -223,6 +224,7 @@ def main():
             if late.locator(".hc-src-copy").count() != 1:
                 fail("moving a linked reference added a copy button")
             print("late ok: bar on first reference, SVG anchor managed, a move adds nothing")
+            late.close()  # done: every open page holds an event stream, and a browser allows six connections per server
 
             # bugs 2-7 from the edge-case run
             e = ctx.new_page()
@@ -268,6 +270,7 @@ def main():
             if href(e, "#spaced") != "vscode://file/srv/api/docs/my%20notes.md:4:1":
                 fail("an absolute root must apply: %s" % href(e, "#spaced"))
             print("edges ok: <pre><code>, page links, spaces and %23, retarget and removal, non-absolute roots")
+            e.close()  # done: every open page holds an event stream, and a browser allows six connections per server
 
             # 1.2.1: one code-link error per fault; the bad ones stay plain text
             f = ctx.new_page()
@@ -281,12 +284,14 @@ def main():
             if f.locator("a.hc-src-link").count() != 1:
                 fail("only the valid reference should be linked")
             print("faults ok: 5 code-link errors")
+            f.close()  # done: every open page holds an event stream, and a browser allows six connections per server
 
             # 1.2.2, 1.5.6: no references, no bar; a page without Done records nothing
             n = ctx.new_page()
             n.goto(base + "norefs.html")
             n.wait_for_timeout(500)
             expect(n.locator("#decide-code-links")).to_have_count(0)
+            n.close()
             r = ctx.new_page()
             r.goto(base + "report.html")
             expect(r.locator("#decide-code-links")).to_have_count(1)

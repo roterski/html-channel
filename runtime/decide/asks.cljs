@@ -551,6 +551,21 @@
   []
   (.add (.-classList js/document.documentElement) "hc-asks-closed"))
 
+(defn ^:async after-morph!
+  "Puts the folds back on a morphed page and applies the answers file to them
+  again, as a load of the new revision would: the morph took the old folds away.
+  The new revision isn't Done yet, so the folds take asks again."
+  []
+  (when-not (:share? @state)
+    (.clear folds)
+    (.clear labels)
+    (.remove (.-classList js/document.documentElement) "hc-asks-closed")
+    (add-folds-within! js/document.body)
+    (when-let [f (:file @state)]
+      (swap! state assoc :shown 0)
+      (js-await (apply-file! f)))
+    (refresh-statuses!)))
+
 (defn start!
   "Pre: decide.core has started. `report!` is (fn [kind message source]);
   `rescan!` is (fn [root]) -> Promise, rendering the kit's blocks under root."

@@ -44,6 +44,18 @@
                      (catch :default e {:error (str "it isn't JSON: " (.-message e))})))))
     (catch :default _ nil)))
 
+(defn events
+  "Opens the page's event stream (html-channel.events) for a tab showing revision
+  `rev`. The browser reconnects by itself, sending the last event's id, so a
+  reconnect asks only for newer revisions. Returns a fn that closes the stream.
+  `handlers`: {:page (fn [{:rev :mode :html}]) :open (fn []) :error (fn [])}."
+  [url rev {:keys [page open error]}]
+  (let [es (js/EventSource. (str url "&rev=" rev))]
+    (.addEventListener es "open" (fn [_] (open)))
+    (.addEventListener es "error" (fn [_] (error)))
+    (.addEventListener es "page" (fn [e] (page (js/JSON.parse (.-data e)))))
+    (fn [] (.close es))))
+
 (defn transport []
   (let [{:keys [base session page]} (page-context)
         q (str "?page=" (js/encodeURIComponent page))]
@@ -53,4 +65,5 @@
      :send! (fn [entry] (post-entry (str base "/_decisions") entry))
      :load (fn [] (get-json (str base "/_decisions" q)))
      :poll (fn [] (get-json (str base "/_rev" q)))
+     :events (fn [rev handlers] (events (str base "/_events" q) rev handlers))
      :answers (fn [] (get-answers (str base "/" (js/encodeURIComponent page) ".asks.json")))}))

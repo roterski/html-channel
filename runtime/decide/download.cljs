@@ -94,6 +94,7 @@
         input (js/document.createElement "input")
         btn (js/document.createElement "button")]
     (set! (.-className box) "hc-download")
+    (.setAttribute box "data-hc-kit" "")
     (set! (.-className input) "hc-download-name")
     (set! (.-placeholder input) "Your name (optional)")
     (.setAttribute input "aria-label" "Your name, optional, saved in the downloaded file")
@@ -112,8 +113,19 @@
   (when-let [b (js/document.getElementById "decide-offline")]
     (let [s (js/document.createElement "span")]
       (set! (.-className s) "hc-download-hint")
+      (.setAttribute s "data-hc-kit" "")
       (set! (.-textContent s) " To send them another way, Download answers saves them to a file.")
       (.append b s))))
+
+(defn after-morph!
+  "Gives a morphed page the Download it lacks: Done is new in the rewrite, or the
+  banner is. Download kept through the morph stays as it is."
+  []
+  (when-let [done (done-button)]
+    (when-not (js/document.querySelector ".hc-download")
+      (.after done (controls)))
+    (when-not (js/document.querySelector ".hc-download-hint")
+      (add-banner-hint!))))
 
 (defn start!
   "Adds Download next to Done; a page without Done (report-only) gets nothing.

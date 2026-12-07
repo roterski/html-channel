@@ -16,6 +16,9 @@
   A transport is {:page id
                   :session id
                   :mode  \"served\" | \"share\"   ; share: an offline copy, answers kept in the browser
+                  :events (fn [rev handlers]) -> close fn   ; served only: the page's newer
+                                                       ; revisions (decide.morph); handlers
+                                                       ; {:page (fn [event]) :open (fn []) :error (fn [])}
                   :send! (fn [entry]) -> Promise<{outcome \"saved\"|\"rejected\"|\"unreachable\", reason}>
                   :load  (fn [])      -> Promise<{rev done deeper asks decisions} | nil>
                   :poll  (fn [])      -> Promise<{rev asks} | nil>   ; nil = unreachable;
@@ -24,6 +27,13 @@
 
   Kit modules that follow the server (decide.asks) register with on-poll!: they
   run after every poll that reached it, once the page has loaded its answers.
+  Kit modules that start once the answers are loaded (decide.morph) register
+  with on-loaded!.
+
+  Online: with a transport that has :events, the page is online while its event
+  stream is open (decide.morph calls set-online!); otherwise while polls reach
+  the server. A newer revision arrives by the event stream; only when the stream
+  isn't open does a poll that sees one reload the page.
 
   Kit modules that follow answers (decide.moot) register with on-answers-shown!:
   they run after every recorded answer and every restore, once the controls show it.
@@ -37,7 +47,9 @@
 
 (def transport (atom nil))
 
-;; :rev      revision the page was loaded at (nil until first load)
+;; :rev      revision the page shows (nil until first load); a morph raises it
+;; :stream-open  true while the transport's event stream is open (decide.morph)
+;; :stream-paused true while a hidden tab has closed its stream (decide.morph)
 ;; :carried  ids whose shown value comes from an earlier revision
 ;; :flushing the promise of the send in progress, else nil
 (def state (atom {:online nil :queue [] :flushing nil :rev nil :carried []}))
@@ -59,11 +71,17 @@
 (defn mark! [id s]
   (doseq [el (els-for id)] (set! (.. el -dataset -state) s)))
 
+(defn show-online!
+  "Shows the online state on the banner: hidden while online. A morph puts the
+  banner's markup back as the agent wrote it, visible, so it is shown again then."
+  []
+  (when-let [b (js/document.getElementById "decide-offline")]
+    (set! (.-hidden b) (true? (:online @state)))))
+
 (defn set-online! [online?]
   (when (not= online? (:online @state))
     (swap! state assoc :online online?)
-    (when-let [b (js/document.getElementById "decide-offline")]
-      (set! (.-hidden b) online?))
+    (show-online!)
     (.toggle (.-classList js/document.documentElement) "decide-is-offline" (not online?))))
 
 ;; ---- queue -----------------------------------------------------------------
@@ -252,6 +270,7 @@
   (when-not (js/document.getElementById "decide-clear-carried")
     (let [b (js/document.createElement "button")]
       (set! (.-id b) "decide-clear-carried")
+      (.setAttribute b "data-hc-kit" "")
       (set! (.-type b) "button")
       (set! (.-textContent b) "Clear carried answers")
       (.addEventListener b "click" (fn [_] (clear-carried!)))
@@ -296,6 +315,38 @@
     (swap! state assoc :carried @carried)
     (if (seq @carried) (insert-clear-button!) (remove-clear-button!)))
   (answers-shown!))
+
+(defn show-answers!
+  "Shows every answer the page holds (`answers`, unsent ones included) on its
+  controls, for when a morph has put them back blank. An unsent answer is marked
+  pending again; the others get no state until the server says which are saved
+  and which carried (reload-answers!), since an answer stays current where its
+  question didn't change, so none shows a state it doesn't keep. Sends nothing."
+  []
+  (let [queued (js/Set. (map :id (:queue @state)))]
+    (doseq [[id entry] (js/Object.entries @answers)
+            :when (not (contains? report-only-ids id))]
+      (doseq [el (els-for id)] (show-value! el (:value entry)))
+      (when (.has queued id) (mark! id "pending"))))
+  (answers-shown!))
+
+(defn shown-mismatches
+  "The ids whose controls don't show the answer the page holds for them, after a
+  morph and its restore: each would be an answer the reader sees wrong."
+  []
+  (vec (for [[id entry] (js/Object.entries @answers)
+             :when (not (contains? report-only-ids id))
+             :let [v (:value entry)
+                   wrong (some (fn [el]
+                                 (cond
+                                   (= "BUTTON" (.-tagName el)) (not= (.contains (.-classList el) "chosen")
+                                                                     (= v (.. el -dataset -choice)))
+                                   (= "checkbox" (.-type el)) (not= (.-checked el) (boolean v))
+                                   (= "radio" (.-type el)) (not= (.-checked el) (= v (.-value el)))
+                                   :else (not= (.-value el) (if (nil? v) "" (str v)))))
+                               (js/Array.from (els-for id)))]
+             :when wrong]
+         id)))
 
 (defn restore-within!
   "Shows the loaded answers on the controls under `root`, for controls page code
@@ -405,29 +456,62 @@
   [f]
   (swap! poll-listeners conj f))
 
+;; fns of no arguments, called once, after the page first loads its answers
+(def loaded-listeners (atom []))
+
+(defn on-loaded!
+  "Calls `f` once the page has loaded its answers for the first time."
+  [f]
+  (swap! loaded-listeners conj f))
+
 (defn ^:async load! []
   (when-let [eff (js-await ((:load @transport)))]
     (swap! state assoc :rev (:rev eff) :done (true? (:done eff)) :open-asks (or (:asks eff) []))
     (restore! (:decisions eff) (:rev eff))
-    (show-deeper! (:deeper eff))))
+    (show-deeper! (:deeper eff))
+    (doseq [f @loaded-listeners] (call-listener! f))))
+
+(defn set-revision!
+  "The page now shows revision `rev`, taken by morph: nothing is Done at it yet,
+  and the answers it holds are shown against it (show-answers!).
+  Pre: `rev` is above :rev."
+  [rev]
+  (swap! answers dissoc "status")
+  (swap! state assoc :rev rev :done false :carried []))
+
+(defn ^:async reload-answers!
+  "After a morph: once the queue is sent, loads the page's answers at the
+  revision it shows and shows them, as a load does, carried ones marked. Does
+  nothing when the queue can't be sent (the answers stay as show-answers! put
+  them) or the server is already at a newer revision (its event follows).
+  Resolves true when it showed the server's answers."
+  []
+  (when (js-await (flush!))
+    (when-let [eff (js-await ((:load @transport)))]
+      (when (= (:rev eff) (:rev @state))
+        (swap! state assoc :done (true? (:done eff)) :open-asks (or (:asks eff) []))
+        (restore! (:decisions eff) (:rev eff))
+        (show-deeper! (:deeper eff))
+        true))))
 
 (defn ^:async check!
   "Health and revision poll: once the page has loaded its answers, claims closed
-  tabs' unsent answers; refreshes this tab's mirror, toggles the banner, flushes
-  the queue, loads the page's answers once, and reloads when the page has a newer
-  revision."
+  tabs' unsent answers; refreshes this tab's mirror, toggles the banner (without
+  an event stream), flushes the queue, loads the page's answers once, and reloads
+  when the page has a newer revision that no open event stream brings."
   []
   (when (some? (:rev @state)) (js-await (claim-orphaned-queues-once!)))
   (when (seq (:queue @state)) (mirror-queue!))
   (let [poll (js-await ((:poll @transport)))
         rev (:rev poll)]
-    (set-online! (some? rev))
+    (when-not (:events @transport) (set-online! (some? rev)))
     (when (some? rev)
       (let [drained (if (seq (:queue @state)) (js-await (flush!)) true)
             loaded (:rev @state)]
         (cond
           (nil? loaded) (js-await (load!))
-          (and drained (> rev loaded)) (js/location.reload))
+          (and drained (> rev loaded) (not (:stream-open @state)) (not (:stream-paused @state)))
+          (js/location.reload))
         (when (and (some? (:rev @state)) (<= rev (:rev @state)))
           (doseq [f @poll-listeners] (call-listener! f poll)))))))
 
