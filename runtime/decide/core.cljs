@@ -292,13 +292,27 @@
   at Done (decide.asks)."
   #{"sources" "hunks" "moot" "asks"})
 
+(def typed-input-types
+  "Input types whose value the reader types, saved only on change (leaving the field)."
+  #{"text" "search" "email" "url" "tel" "number" "password" "date" "time" "datetime-local" "month" "week"})
+
+(defn being-typed-in?
+  "True for the text field the reader is in: its value may hold text not sent
+  yet, since fields save on change, so nothing restores over it."
+  [el]
+  (and (identical? el js/document.activeElement)
+       (or (= "TEXTAREA" (.-tagName el))
+           (and (= "INPUT" (.-tagName el)) (contains? typed-input-types (.-type el))))))
+
 (defn show-entry!
-  "Shows saved `entry` on `els`. True when it is carried from an earlier revision.
+  "Shows saved `entry` on `els`, except the field the reader is typing in
+  (being-typed-in?). True when it is carried from an earlier revision.
   Pre: `rev` is the page's current revision."
   [els entry rev]
   (let [v (:value entry)
         carried? (and (< (:rev entry) rev) (some? v) (pos? (.-length els)))]
-    (doseq [el els]
+    (doseq [el els
+            :when (not (being-typed-in? el))]
       (show-value! el v)
       (set! (.. el -dataset -state) (if carried? "carried" "saved")))
     carried?))
@@ -320,7 +334,8 @@
 
 (defn show-answers!
   "Shows every answer the page holds (`answers`, unsent ones included) on its
-  controls, for when a morph has put them back blank. An unsent answer is marked
+  controls, for when a morph has put them back blank, except the field the reader
+  is typing in, which the morph leaves alone (decide.morph). An unsent answer is marked
   pending again; the others get no state until the server says which are saved
   and which carried (reload-answers!), since an answer stays current where its
   question didn't change, so none shows a state it doesn't keep. Sends nothing."
@@ -328,7 +343,9 @@
   (let [queued (js/Set. (map :id (:queue @state)))]
     (doseq [[id entry] (js/Object.entries @answers)
             :when (not (contains? report-only-ids id))]
-      (doseq [el (els-for id)] (show-value! el (:value entry)))
+      (doseq [el (els-for id)
+              :when (not (being-typed-in? el))]
+        (show-value! el (:value entry)))
       (when (.has queued id) (mark! id "pending"))))
   (answers-shown!))
 
@@ -346,7 +363,7 @@
                                    (= "checkbox" (.-type el)) (not= (.-checked el) (boolean v))
                                    (= "radio" (.-type el)) (not= (.-checked el) (= v (.-value el)))
                                    :else (not= (.-value el) (if (nil? v) "" (str v)))))
-                               (js/Array.from (els-for id)))]
+                               (remove being-typed-in? (js/Array.from (els-for id))))]
              :when wrong]
          id)))
 

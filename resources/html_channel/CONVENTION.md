@@ -27,6 +27,8 @@ Drawing a statechart, a chart of modes and the events between them that the read
   `@` is reserved: `<page>@<n>.html` files are revision snapshots, so don't write or edit them.
 - The URL is `http://127.0.0.1:8787/<mount>/<session>/<page>.html`.
   `channel_setup` and `session new` return the `url_base` to put in front of the file name.
+- They also return `version`, their own, and `served_version`, the version of the process serving pages, which is what readers get.
+  After an upgrade an older process can go on serving until it stops: then they return a `warning` naming it. Tell the user once, and go by `served_version` (`null` means older than 1.0.0).
 - When the server also has a second address (`HTML_CHANNEL_REMOTE_BASE`, such as a tailnet name a phone reaches it at),
   they also return `remote_url_base`, and page results carry `remote_url` next to `url`.
   Then every time this convention says to give the user the URL, give both, each on its own labelled line:

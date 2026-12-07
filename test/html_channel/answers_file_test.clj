@@ -1,12 +1,14 @@
 (ns html-channel.answers-file-test
   (:require [babashka.fs :as fs]
             [cheshire.core :as json]
-            [clojure.test :refer [deftest is testing]]
+            [clojure.test :refer [deftest is testing use-fixtures]]
             [html-channel.answers-file :as answers-file]
             [html-channel.cli]
             [html-channel.mcp :as mcp]
             [html-channel.store :as store]
-            [html-channel.test-support :refer [temp-dir write-page!]]))
+            [html-channel.test-support :refer [temp-dir with-state-dir write-page!]]))
+
+(use-fixtures :each with-state-dir)
 
 (def file-text
   (str ";; html-channel answers. Read with: html-channel decisions --file <this file>\n"

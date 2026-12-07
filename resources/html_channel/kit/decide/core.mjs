@@ -329,13 +329,25 @@ return null;
 
 };
 var report_only_ids = (new Set (["sources", "hunks", "moot", "asks"]));
+var typed_input_types = (new Set (["url", "tel", "email", "text", "number", "week", "time", "password", "date", "month", "datetime-local", "search"]));
+var being_typed_in_QMARK_ = function (el) {
+if ((el === document.activeElement)) {
+if (("TEXTAREA" === el.tagName)) {
+return true} else {
+if (("INPUT" === el.tagName)) {
+return squint_core.contains_QMARK_(typed_input_types, el.type)} else {
+return false}}} else {
+return false};
+
+};
 var show_entry_BANG_ = function (els, entry, rev) {
 const v_1 = squint_core.get(entry, "value");
 const carried_QMARK__2 = (((squint_core.get(entry, "rev") < rev)) && (((!(v_1 == null)) && ((els.length > 0)))));
 for (let G__3 of squint_core.iterable(els)) {
 const el_4 = G__3;
+if (squint_core.not(being_typed_in_QMARK_(el_4))) {
 show_value_BANG_(el_4, v_1);
-el_4.dataset.state = ((carried_QMARK__2) ? ("carried") : ("saved"))
+el_4.dataset.state = ((carried_QMARK__2) ? ("carried") : ("saved"))}
 };
 return carried_QMARK__2;
 
@@ -373,7 +385,8 @@ const entry_8 = squint_core.nth(vec___3_6, 1, null);
 if (!squint_core.contains_QMARK_(report_only_ids, id_7)) {
 for (let G__9 of squint_core.iterable(els_for(id_7))) {
 const el_10 = G__9;
-show_value_BANG_(el_10, squint_core.get(entry_8, "value"))
+if (squint_core.not(being_typed_in_QMARK_(el_10))) {
+show_value_BANG_(el_10, squint_core.get(entry_8, "value"))}
 };
 if (squint_core.truth_(queued_1.has(id_7))) {
 mark_BANG_(id_7, "pending")}}
@@ -400,7 +413,7 @@ if ("else") {
 return !squint_core._EQ_(el.value, (((v_8 == null)) ? ("") : (`${v_8??''}`)))} else {
 return null}}}};
 
-}), Array.from(els_for(id_6)));
+}), squint_core.remove(being_typed_in_QMARK_, Array.from(els_for(id_6))));
 if (squint_core.truth_(wrong_9)) {
 yield id_6;}}
 }
@@ -684,4 +697,4 @@ return setInterval(check_BANG_, poll_ms);
 
 };
 
-export { restore_BANG_, orphaned_entries_BANG_, restore_within_BANG_, transport, check_BANG_, done_reports, call_listener_BANG_, poll_ms, tab_id, show_value_BANG_, els_for, claim_lock_hold_ms, answers_shown_BANG_, uncarry_BANG_, mark_BANG_, clear_BANG_, save_early_answers_BANG_, report_on_done_BANG_, on_click, record_done_reports_BANG_, el_value, insert_clear_button_BANG_, record_listeners, on_record_BANG_, report_error_BANG_, answers, poll_listeners, orphan_after_ms, start_BANG_, queue_key_prefix, report_only_ids, done_report_reads, reload_answers_BANG_, set_revision_BANG_, show_online_BANG_, on_poll_BANG_, set_online_BANG_, claim_orphaned_queues_BANG_, request_ids, record_BANG_, state, loaded_listeners, on_loaded_BANG_, on_change, remove_clear_button_BANG_, queue_key, flush_BANG_, clear_carried_BANG_, mirror_queue_BANG_, show_answers_BANG_, show_entry_BANG_, answer_listeners, on_answers_shown_BANG_, shown_mismatches, record_from_page_BANG_, load_BANG_, claim_orphaned_queues_once_BANG_, show_deeper_BANG_, send_queue_BANG_ }
+export { restore_BANG_, orphaned_entries_BANG_, restore_within_BANG_, transport, check_BANG_, done_reports, call_listener_BANG_, poll_ms, tab_id, show_value_BANG_, els_for, claim_lock_hold_ms, answers_shown_BANG_, uncarry_BANG_, mark_BANG_, clear_BANG_, save_early_answers_BANG_, report_on_done_BANG_, on_click, record_done_reports_BANG_, el_value, being_typed_in_QMARK_, insert_clear_button_BANG_, record_listeners, on_record_BANG_, report_error_BANG_, answers, poll_listeners, orphan_after_ms, start_BANG_, queue_key_prefix, report_only_ids, done_report_reads, reload_answers_BANG_, set_revision_BANG_, show_online_BANG_, on_poll_BANG_, set_online_BANG_, claim_orphaned_queues_BANG_, request_ids, record_BANG_, state, loaded_listeners, on_loaded_BANG_, on_change, remove_clear_button_BANG_, queue_key, flush_BANG_, typed_input_types, clear_carried_BANG_, mirror_queue_BANG_, show_answers_BANG_, show_entry_BANG_, answer_listeners, on_answers_shown_BANG_, shown_mismatches, record_from_page_BANG_, load_BANG_, claim_orphaned_queues_once_BANG_, show_deeper_BANG_, send_queue_BANG_ }

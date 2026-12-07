@@ -20,11 +20,19 @@ return false};
 
 };
 var kit_attributes = (new Set (["data-state"]));
-var morph_options = ({"morphStyle": "innerHTML", "callbacks": ({"beforeNodeRemoved": (function (n) {
+var readers_attribute_QMARK_ = function (attr, node) {
+if (squint_core.contains_QMARK_(kit_attributes, attr)) {
+return true} else {
+if (("open" === attr)) {
+return ("DETAILS" === node.tagName)} else {
+return false}};
+
+};
+var morph_options = ({"morphStyle": "innerHTML", "ignoreActiveValue": true, "callbacks": ({"beforeNodeRemoved": (function (n) {
 return squint_core.not(kit_node_QMARK_(n));
 
-}), "beforeAttributeUpdated": (function (attr, _node, mutation) {
-return !((("remove" === mutation)) && (squint_core.contains_QMARK_(kit_attributes, attr)));
+}), "beforeAttributeUpdated": (function (attr, node, mutation) {
+return squint_core.not(((("remove" === mutation)) && (readers_attribute_QMARK_(attr, node))));
 
 })})});
 var morph_BANG_ = function (Idiomorph, html) {
@@ -191,4 +199,4 @@ return core.on_loaded_BANG_(subscribe_after_load_BANG_);
 
 };
 
-export { idiomorph_BANG_, kit_attributes, morph_BANG_, place, keep_place_BANG_, on_visibility_BANG_, morph_options, start_BANG_, kit_node_QMARK_, follow_BANG_, apply_event_BANG_, idiomorph_promise, state, on_page_BANG_, subscribe_BANG_, subscribe_after_load_BANG_, checking_QMARK_, report_mismatches_BANG_ }
+export { idiomorph_BANG_, kit_attributes, morph_BANG_, readers_attribute_QMARK_, place, keep_place_BANG_, on_visibility_BANG_, morph_options, start_BANG_, kit_node_QMARK_, follow_BANG_, apply_event_BANG_, idiomorph_promise, state, on_page_BANG_, subscribe_BANG_, subscribe_after_load_BANG_, checking_QMARK_, report_mismatches_BANG_ }

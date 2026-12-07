@@ -34,11 +34,11 @@
 (defn parse-class-when
   "{:terms :classes} for a data-class-when value, or {:error message}."
   [v]
-  (let [i (.lastIndexOf v ":")]
+  (let [i (.search v #"\s:\s")]
     (if (neg? i)
       {:error "has no \" : \" between its terms and its classes"}
       (let [{:keys [terms error]} (moot/parse-terms (subs v 0 i))
-            classes (words (subs v (inc i)))]
+            classes (words (subs v (+ i 3)))]
         (cond
           error {:error error}
           (empty? classes) {:error "names no class after its \":\""}

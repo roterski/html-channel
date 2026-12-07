@@ -36,7 +36,8 @@ PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 </section>
 <p id="summary">Cache: <b id="cache-text" data-text-of="cache"></b>,
   cost <b id="cost" data-sum="cache metrics seats"></b>, <i id="metrics-text" data-text-of="metrics"></i>,
-  <span id="flag" data-class-when="ttl= : warn">no TTL yet</span></p>
+  <span id="flag" data-class-when="ttl= : warn">no TTL yet</span>,
+  <span id="wide" data-class-when="cache=redis : md:wide">a class with a colon</span></p>
 <section id="estimate" data-live="cache">%s</section>
 <p data-show-when="cache=" id="bad-1" data-text-of="ghost">x</p>
 <p data-class-when="cache=redis" id="bad-2">no classes</p>
@@ -76,6 +77,9 @@ def bindings(page, label):
     s2 = snap(page)
     if s2 != {"ttl_hidden": False, "cache_text": "Redis", "cost": "57.5", "warn": False}:
         fail("%s, answered: %s" % (label, s2))
+    # test finding 4: data-class-when splits at " : ", so a class may hold a ":"
+    if "md:wide" not in (page.locator("#wide").get_attribute("class") or "").split():
+        fail("%s: data-class-when with the class md:wide: %r" % (label, page.locator("#wide").get_attribute("class")))
     if page.locator("#metrics-text").text_content() != "Metrics":
         fail("%s: a ticked checkbox's text-of is %r" % (label, page.locator("#metrics-text").text_content()))
     # review 3: data-show-when composes with the depth switch: a deeper tier stays hidden until found

@@ -10,8 +10,9 @@
        what they were typing in an ask's fold, and which folds were open);
     1. idiomorph morphs <head> and <body> to the new markup, keeping the nodes
        the kit marks data-hc-kit (the code-links bar, Download, the depth switch,
-       Clear carried answers) and the answer states it set (data-state); every
-       other kit addition goes, as on a reload;
+       Clear carried answers), the answer states it set (data-state), the
+       <details> the reader opened, and the field the reader is typing in, value
+       and caret; every other kit addition goes, as on a reload;
     2. in the same task, so nothing paints in between: the page shows revision
        `rev`, the answers it holds show (decide.core/show-answers!), since a
        morph empties every control, and the banner shows the online state again;
@@ -56,11 +57,21 @@
   when the kit changes it."
   #{"data-state"})
 
+(defn readers-attribute?
+  "True for an attribute the kit or the reader set on the page's own element,
+  which a morph must not remove: the kit's (kit-attributes), and `open` on a
+  <details> the reader opened. The agent can still add them."
+  [attr node]
+  (or (contains? kit-attributes attr)
+      (and (= "open" attr) (= "DETAILS" (.-tagName node)))))
+
 (def morph-options
+  ;; ignoreActiveValue: the focused field keeps its value, which may hold text not sent yet
   {:morphStyle "innerHTML"
+   :ignoreActiveValue true
    :callbacks {:beforeNodeRemoved (fn [n] (not (kit-node? n)))
-               :beforeAttributeUpdated (fn [attr _node mutation]
-                                         (not (and (= "remove" mutation) (contains? kit-attributes attr))))}})
+               :beforeAttributeUpdated (fn [attr node mutation]
+                                         (not (and (= "remove" mutation) (readers-attribute? attr node))))}})
 
 (defn morph!
   "Morphs the page's head and body to `html`, keeping the kit's own nodes."

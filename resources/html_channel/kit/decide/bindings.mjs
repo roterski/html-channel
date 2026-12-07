@@ -13,14 +13,14 @@ return (_PERCENT_1.length > 0);
 
 };
 var parse_class_when = function (v) {
-const i_1 = v.lastIndexOf(":");
+const i_1 = v.search(/\s:\s/);
 if ((i_1 < 0)) {
 return ({"error": "has no \" : \" between its terms and its classes"})} else {
 const map___2_4 = moot.parse_terms(squint_core.subs(v, 0, i_1));
 const map___2_5 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___2_4))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___2_4))) ? (map___2_4) : (squint_core.seq_to_map_for_destructuring(map___2_4)))) : (map___2_4));
 const terms_6 = squint_core.get(map___2_5, "terms");
 const error_7 = squint_core.get(map___2_5, "error");
-const classes_8 = words(squint_core.subs(v, (i_1 + 1)));
+const classes_8 = words(squint_core.subs(v, (i_1 + 3)));
 if (squint_core.truth_(error_7)) {
 return ({"error": error_7})} else {
 if (squint_core.empty_QMARK_(classes_8)) {

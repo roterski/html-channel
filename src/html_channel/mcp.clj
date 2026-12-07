@@ -18,9 +18,9 @@
             [html-channel.registry :as registry]
             [html-channel.server :as server]
             [html-channel.session :as session]
-            [html-channel.store :as store]))
+            [html-channel.store :as store]
+            [html-channel.version :as version]))
 
-(def version "1.0.0")
 
 (def poll-ms 500)
 (def progress-every-ms 30000)
@@ -70,9 +70,10 @@
     (cond-> {:dir (str (fs/canonicalize (store/session-dir root session)))
              :url_base url-base
              :session session
-             :version version
+             :version version/current
              :convention (convention)}
-      remote-url-base (assoc :remote_url_base remote-url-base))))
+      remote-url-base (assoc :remote_url_base remote-url-base)
+      true (merge (version/serving-report (:port ctx))))))
 
 (defn get-decisions [ctx {:keys [page session file]}]
   (cond
@@ -148,7 +149,8 @@
   [{:name "channel_setup"
     :description (str "Start here before writing an html-channel page. Returns the directory to write "
                       "pages into, their URL base (plus remote_url_base when the server has a second "
-                      "address), the session id, html-channel's version, and the page CONVENTION (markup rules). "
+                      "address), the session id, html-channel's version and served_version (the version serving pages, "
+                       "with a warning when it is older), and the page CONVENTION (markup rules). "
                       "Then write <dir>/<page>.html and give the user its URL (both, when there are two).")
     :inputSchema {:type "object" :properties {:session session-arg}}}
    {:name "ask_human"
@@ -237,7 +239,7 @@
     "initialize"
     (send! {:id id :result {:protocolVersion (or (:protocolVersion params) "2025-06-18")
                             :capabilities {:tools {}}
-                            :serverInfo {:name "html-channel" :version version}}})
+                            :serverInfo {:name "html-channel" :version version/current}}})
     "ping" (send! {:id id :result {}})
     "tools/list" (send! {:id id :result {:tools tools}})
     "tools/call"

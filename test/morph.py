@@ -45,6 +45,8 @@ def page_html(rev2=False, style=""):
 <pre data-diff-new>(def op-names #{"answer" "resolve" "remove"})</pre>
 </figure></section>
 <p data-tier="1">Deeper detail.</p>
+<details id="more"><summary>More</summary><p>Detail the reader opens.</p></details>
+<section data-question="why"><h2>Why</h2><textarea data-decision="why" id="why"></textarea></section>
 %s
 <div style="height:1500px"></div>
 <button data-decision="status" data-choice="done">Done</button>
@@ -174,6 +176,22 @@ def main():
             hunk_state = page.evaluate("document.querySelector('[data-decision^=\"fix.\"].chosen').dataset.state")
             if hunk_state != "saved":
                 fail("the unchanged question's hunk answer shows %r, not saved" % hunk_state)
+            # test finding 1: what the reader is typing (not sent: they haven't left the field) survives, caret too;
+            # test finding 2: a <details> the reader opened stays open
+            page.click("#more summary")
+            page.click("#why")
+            page.keyboard.type("because scans")
+            page.evaluate("document.getElementById('why').setSelectionRange(3, 3)")
+            write_page(root, s, "review", page_html(rev2=True).replace("Cache review, rev 2", "Cache review, typing"))
+            page.wait_for_selector("text=Cache review, typing", timeout=3000)
+            page.wait_for_timeout(500)
+            typing = page.evaluate("""() => { const w = document.getElementById('why');
+              return [w.value, document.activeElement === w, w.selectionStart, document.getElementById('more').open]; }""")
+            if typing != ["because scans", True, 3, True]:
+                fail("typing or an opened details lost in a morph: [value, focused, caret, details open] = %s" % typing)
+            page.locator("#why").blur()
+            page.wait_for_function("document.getElementById('why').dataset.state === 'saved'")
+
             # 3.6: nothing the restore missed; a control left showing the wrong answer is reported, once
             if errors(root, s, "review", "morph"):
                 fail("morph errors: %s" % errors(root, s, "review", "morph"))

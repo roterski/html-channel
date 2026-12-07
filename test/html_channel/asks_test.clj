@@ -9,6 +9,7 @@
             [html-channel.mcp :as mcp]
             [html-channel.store :as store]
             [html-channel.test-support :refer [temp-dir with-state-dir write-page!]]
+            [html-channel.version :as version]
             [html-channel.wait :as wait]))
 
 (use-fixtures :each with-state-dir)
@@ -217,5 +218,5 @@
 
 (deftest setup-and-session-new-give-the-version
   (let [root (str (fs/path (temp-dir) "proj" "ai" "html-channel"))]
-    (is (= mcp/version (:version (mcp/channel-setup {:root root :port 8788} {}))))
-    (is (= mcp/version (:version (json/parse-string (with-out-str (#'html-channel.cli/session-new {:root root :port 8788})) true))))))
+    (is (= version/current (:version (mcp/channel-setup {:root root :port 8788} {}))))
+    (is (= version/current (:version (json/parse-string (with-out-str (#'html-channel.cli/session-new {:root root :port 8788})) true))))))

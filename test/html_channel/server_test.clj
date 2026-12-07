@@ -8,7 +8,8 @@
             [html-channel.registry :as registry]
             [html-channel.server :as server]
             [html-channel.store :as store]
-            [html-channel.test-support :refer [temp-dir with-state-dir write-page!]]))
+            [html-channel.test-support :refer [temp-dir with-state-dir write-page!]]
+            [html-channel.version :as version]))
 
 (use-fixtures :each with-state-dir)
 
@@ -219,3 +220,6 @@
                            (/ (- (System/nanoTime) t) 1e6))))]
           (is (< (nth ms 50) 5.0) (str "p50 " (nth ms 50) " ms")))
         (finally (http-kit-stop s))))))
+
+(deftest health-reports-the-serving-version
+  (is (= version/current (:version (body-json (req :get "/_health"))))))

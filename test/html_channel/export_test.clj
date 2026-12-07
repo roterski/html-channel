@@ -2,12 +2,14 @@
   (:require [babashka.fs :as fs]
             [cheshire.core :as json]
             [clojure.string :as str]
-            [clojure.test :refer [deftest is testing]]
+            [clojure.test :refer [deftest is testing use-fixtures]]
             [html-channel.export :as export]
             [html-channel.mcp :as mcp]
             [html-channel.store :as store]
-            [html-channel.test-support :refer [temp-dir write-page!]])
+            [html-channel.test-support :refer [temp-dir with-state-dir write-page!]])
   (:import [java.util Base64]))
+
+(use-fixtures :each with-state-dir)
 
 (def page-html
   (str "<!doctype html><html><head><meta charset=\"utf-8\">\n"

@@ -2,7 +2,7 @@
   "HTTP server for every registered channel root, plus the standby loop.
 
   Routes
-    GET  /_health                        {ok, owner_pid, mounts}
+    GET  /_health                        {ok, owner_pid, version, mounts}
     GET  /_kit/<file>                    runtime files from the classpath
     GET  /                               index of pages
     GET  /<mount>/<session>/<file>       static file; a page is served as the snapshot of its
@@ -32,6 +32,7 @@
             [html-channel.compose :as compose]
             [html-channel.events :as events]
             [html-channel.registry :as registry]
+            [html-channel.version :as version]
             [html-channel.store :as store]
             [org.httpkit.server :as http]))
 
@@ -205,6 +206,7 @@
       (cond
         (foreign-request? req) (respond 403 "text/plain" "html-channel answers only pages on this machine")
         (= uri "/_health") (json-resp {:ok true
+                                       :version version/current
                                        :owner_pid (.pid (java.lang.ProcessHandle/current))
                                        :mounts (sort (keys (registry/roots)))})
         (str/starts-with? uri "/_kit/")

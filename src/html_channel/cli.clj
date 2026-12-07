@@ -14,6 +14,7 @@
             [html-channel.server :as server]
             [html-channel.session :as session]
             [html-channel.store :as store]
+            [html-channel.version :as version]
             [html-channel.wait :as wait]))
 
 (def usage
@@ -22,7 +23,8 @@
   serve [--root ai/html-channel] [--port 8787]   serve registered roots; stand by if the port is taken
   mcp [--root] [--max-wait 1500] [--port]        MCP server on stdio (channel_setup, ask_human, get_decisions, check_page,
                                                  export_page, answer_asks)
-  session new [--root]                           print {session, dir, url_base, version} for a new page session
+  session new [--root]                           print {session, dir, url_base, version, served_version, warning?}
+                                                 for a new page session; served_version is the serving process's
   decisions <session>/<page> [--root]            print {done, rev, deeper, asks, decisions, errors} as JSON
   decisions --file <answers.edn> [--root]        the same for a file a page's Download gave, plus respondent,
                                                  state, exported_at and checked (its page snapshot exists)
@@ -70,8 +72,9 @@
     (fs/create-dirs dir)
     (print-json (cond-> {:session s :dir (str (fs/canonicalize dir))
                          :url_base (url-base (server/port-from port) mount s)
-                         :version mcp/version}
-                  (remote-url-base mount s) (assoc :remote_url_base (remote-url-base mount s))))))
+                         :version version/current}
+                  (remote-url-base mount s) (assoc :remote_url_base (remote-url-base mount s))
+                  true (merge (version/serving-report (server/port-from port)))))))
 
 (defn- session-page
   "[session page] from \"<session>/<page>\"."
@@ -150,7 +153,7 @@
         "check" (do (check-page (first args) opts) (System/exit 0))
         "export" (export-page (first args) opts)
         "health" (health opts)
-        "version" (println "html-channel" mcp/version)
+        "version" (println "html-channel" version/current)
         (do (println usage) (System/exit (if cmd 1 0))))
       (catch clojure.lang.ExceptionInfo e
         (binding [*out* *err*] (println (ex-message e)))
