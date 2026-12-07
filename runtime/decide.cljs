@@ -1,7 +1,7 @@
 (ns decide
   "Entry point loaded by pages: the core runtime over the http transport (over
   browser storage on an offline copy), then Download, the links between questions
-  (moot), the depth switch, the visualization adapters, the statecharts, the explorable
+  (moot), the kit attributes that follow answers (bindings), the depth switch, the visualization adapters, the statecharts, the explorable
   controls, code links, diffs and syntax highlighting, then asking in place, which
   renders what an answer inserts with those same renderers, and the reserved-id check;
   last, revisions without a reload (decide.morph), which render a morphed page
@@ -11,6 +11,7 @@
   The statecharts start before the explorable controls, so a scrub's start
   value reaches the chart it targets."
   (:require [decide.asks :as asks]
+            [decide.bindings :as bindings]
             [decide.code-links :as code-links]
             [decide.core :as core]
             [decide.diff :as diff]
@@ -31,6 +32,7 @@
 (core/start! (if-let [copy (offline/share-meta)] (offline/transport copy) (http/transport)))
 (download/start!)
 (moot/start! core/report-error!)
+(bindings/start! core/report-error!)
 (tiers/start!)
 (viz/start! core/report-error!)
 (statechart/start! core/report-error!)
@@ -60,10 +62,11 @@
   (tiers/after-morph!)
   (download/after-morph!)
   (moot/after-morph! core/report-error!)
+  (bindings/after-morph! core/report-error!)
   (js-await (asks/after-morph!))
   (reserved/start! core/report-error!))
 
-(morph/start! {:after-morph! after-morph!})
+(morph/start! {:before-morph! asks/before-morph! :after-morph! after-morph!})
 (when (explore/explorable?)
   (lint/start! core/report-error!))
 (when (and (or (explore/explorable?) (statechart/present?))

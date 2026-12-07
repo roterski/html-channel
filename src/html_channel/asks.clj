@@ -5,16 +5,14 @@
 
   A patch is a JSON list of operations:
     {op answer    anchor body ask?}            HTML appended to the anchor's thread
-    {op addOption question body ask?}          one new option control of `question`
-    {op revise    question part body option? ask?}
-                                               new HTML for the [data-part=part] region
-                                               of `question`; `option` names the option
-                                               whose meaning it changes, if any
     {op resolve   ask by note?}                closes ask `ask`; `by` lists the anchors
                                                that answer it; a note alone declines it.
                                                The resolved entry keeps the ask's anchor,
                                                kind and text
   An anchor is ID (a question) or ID=VALUE (one of its options), as in Moot keys.
+  Anything else an answer changes on the page, an option added or a part
+  revised, is a rewrite of the page, which an open tab takes without a reload
+  (html-channel.events); 0.10's addOption and revise ops are refused with that.
 
   Contract
     Pre:  the page file exists (else caller bug: thrown).
@@ -48,8 +46,6 @@
 
 (defn- question-container? [html id] (some #(has-attr? % "data-question" id) (tags html)))
 
-(defn- answered-by? [html id] (some #(has-attr? % "data-decision" id) (tags html)))
-
 (defn- option-values
   "The values of question `id`'s button and radio options in `html`."
   [html id]
@@ -60,11 +56,13 @@
              :when v]
          v)))
 
-(defn- part-count [html part] (count (filter #(has-attr? % "data-part" part) (tags html))))
-
 ;; ---- checking ---------------------------------------------------------------------
 
-(def op-names #{"answer" "addOption" "revise" "resolve"})
+(def op-names #{"answer" "resolve"})
+
+(def removed-ops
+  "Ops 0.10 had, refused with what to do instead."
+  #{"addOption" "revise"})
 
 (defn- blank-body? [b] (or (not (string? b)) (str/blank? b)))
 
@@ -79,41 +77,18 @@
         (str "anchor " anchor ": no data-question=\"" id "\" container holds that question")))
     (str "anchor " (pr-str anchor) " is not ID or ID=VALUE")))
 
-(defn- option-body-problem
-  "Why `body` isn't one new option of `question` on a page whose markup is `html`, or nil."
-  [html question body]
-  (let [controls (filter #(attr % "data-decision") (tags body))
-        values (option-values body question)]
-    (cond
-      (not= 1 (count controls)) (str "its body must hold exactly one data-decision control, not " (count controls))
-      (not= question (attr (first controls) "data-decision")) (str "its control answers " (pr-str (attr (first controls) "data-decision")) ", not " question)
-      (empty? values) "its control must be a button with data-choice or a radio with a value"
-      (contains? (option-values html question) (first values)) (str "question " question " already has an option " (first values)))))
-
 (defn- op-problem
   "Why op `o` can't apply to markup `html`, or nil. Ask references are checked apart (ask-problems)."
-  [html {:keys [op anchor question part body option ask by note] :as o}]
+  [html {:keys [op anchor body ask by note] :as o}]
   (cond
     (not (map? o)) "must be an object"
+    (removed-ops op) (str op " was removed in 1.0: change the page by rewriting it, which an open tab takes without a reload")
     (not (op-names op)) (str "op must be one of " (sort op-names) ", got " (pr-str op))
     (and ask (not (string? ask))) "ask must be an ask id"
 
     (= "answer" op)
     (cond (blank-body? body) "needs a body"
           :else (anchor-problem html anchor))
-
-    (= "addOption" op)
-    (cond (not (answered-by? html question)) (str "question " (pr-str question) " has no control on the page")
-          (blank-body? body) "needs a body"
-          :else (option-body-problem html question body))
-
-    (= "revise" op)
-    (cond (not (question-container? html question)) (str "no data-question=" (pr-str question) " container")
-          (not (string? part)) "needs a part"
-          (not= 1 (part-count html part)) (str "data-part=" (pr-str part) " appears " (part-count html part) " times on the page, not once")
-          (blank-body? body) "needs a body"
-          (str/includes? body "data-decision") "its body holds a data-decision control: a revision never adds or replaces controls (use addOption)"
-          (and option (not (contains? (option-values html question) option))) (str "question " question " has no option " (pr-str option)))
 
     (= "resolve" op)
     (cond (not (string? ask)) "needs the ask it resolves"
@@ -143,22 +118,15 @@
        [i m]))))
 
 (defn problems
-  "Every problem of `patch` against the page markup `page-html` at revision
-  `rev`, the answers file `answers` and the page's decisions entries `es`, as
-  strings naming the op's 1-based position. Options added at `rev` (in the file,
-  then earlier in the patch) count as markup: like the page, earlier revisions'
-  in-place options don't (decide.asks)."
-  [patch page-html rev answers es page]
+  "Every problem of `patch` against the page markup `page-html`, the answers
+  file `answers` and the page's decisions entries `es`, as strings naming the
+  op's 1-based position."
+  [patch page-html answers es page]
   (if-not (and (sequential? patch) (seq patch))
     ["a patch is a non-empty JSON list of operations"]
     (let [known (set (map :ask (store/asks-in es page)))
           open (set (map :ask (store/open-asks es page answers)))
-          added (fn [ops] (str/join "\n" (keep #(when (= "addOption" (:op %)) (:body %)) ops)))
-          base (str page-html "\n" (added (filter #(= rev (:rev %)) (:ops answers))))
-          shape (keep-indexed (fn [i o]
-                                (let [html (str base "\n" (added (take i patch)))]
-                                  (some->> (op-problem html o) (vector i))))
-                              patch)
+          shape (keep-indexed (fn [i o] (some->> (op-problem page-html o) (vector i))) patch)
           refs (ask-problems patch known open)]
       (->> (concat shape refs)
            (sort-by first)
@@ -208,7 +176,7 @@
         (fn []
           (let [answers (store/read-answers root session page)
                 es (filterv #(= page (:page %)) (store/entries root session))
-                ps (problems patch (slurp (fs/file f)) (store/current-rev! root session page) answers es page)]
+                ps (problems patch (slurp (fs/file f)) answers es page)]
             (when (seq ps)
               (throw (ex-info (str "the patch was refused, nothing changed:\n" (str/join "\n" ps)) {:problems ps})))
             (let [rev (store/current-rev! root session page)

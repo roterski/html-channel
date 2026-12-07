@@ -1,6 +1,8 @@
 import * as squint_core from './squint-core.js';
 import * as asks from './decide/asks.mjs';
 import * as decide_DOT_asks from './decide/asks.mjs';
+import * as bindings from './decide/bindings.mjs';
+import * as decide_DOT_bindings from './decide/bindings.mjs';
 import * as code_links from './decide/code_links.mjs';
 import * as decide_DOT_code_links from './decide/code_links.mjs';
 import * as core from './decide/core.mjs';
@@ -44,6 +46,7 @@ return http.transport()};
 })());
 download.start_BANG_();
 moot.start_BANG_(core.report_error_BANG_);
+bindings.start_BANG_(core.report_error_BANG_);
 tiers.start_BANG_();
 viz.start_BANG_(core.report_error_BANG_);
 statechart.start_BANG_(core.report_error_BANG_);
@@ -65,11 +68,12 @@ code_links.after_morph_BANG_();
 tiers.after_morph_BANG_();
 download.after_morph_BANG_();
 moot.after_morph_BANG_(core.report_error_BANG_);
+bindings.after_morph_BANG_(core.report_error_BANG_);
 (await asks.after_morph_BANG_());
 return reserved.start_BANG_(core.report_error_BANG_);
 
 };
-morph.start_BANG_(({"after-morph!": after_morph_BANG_}));
+morph.start_BANG_(({"before-morph!": asks.before_morph_BANG_, "after-morph!": after_morph_BANG_}));
 if (squint_core.truth_(explore.explorable_QMARK_())) {
 lint.start_BANG_(core.report_error_BANG_)};
 if (squint_core.truth_((() => {

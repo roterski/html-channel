@@ -20,7 +20,7 @@
             [html-channel.session :as session]
             [html-channel.store :as store]))
 
-(def version "0.10.0")
+(def version "1.0.0")
 
 (def poll-ms 500)
 (def progress-every-ms 30000)
@@ -192,13 +192,12 @@
     :description (str "Answer the reader's asks in place, without rewriting the page (no new revision, no reload). "
                        "patch is a list of operations, applied all or none: "
                        "{op: answer, anchor, body, ask?} appends HTML under a question (anchor ID) or option (ID=VALUE); "
-                       "{op: addOption, question, body, ask?} adds one option control; "
-                       "{op: revise, question, part, body, option?, ask?} replaces the question's data-part region "
-                       "(option: the option whose meaning it changes); "
                        "{op: resolve, ask, by: [anchors], note?} closes an ask, and every ask the patch answers must be "
                        "resolved in it; a note alone declines it. "
                        "Returns {version, applied, resolved, asks} (asks: those still open). A refused patch changes "
-                       "nothing, and the error names each problem by its operation's position.")
+                       "nothing, and the error names each problem by its operation's position. To change "
+                       "the page itself (add an option, revise a question), rewrite it: an open tab takes the "
+                       "rewrite without a reload.")
     :inputSchema {:type "object"
                   :properties {:page page-arg :session session-arg
                                :patch {:type "array" :items {:type "object"}

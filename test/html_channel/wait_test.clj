@@ -91,3 +91,33 @@
         (is (= 1 exit))
         (is (re-find #"no page at" err))))
     (fs/delete-tree home)))
+
+(deftest live-regions-wake-the-wait-once-per-change
+  (let [root (temp-dir)
+        page "<section data-live=\"evict size\"><p>estimate</p></section><input data-decision=\"evict\"><input data-decision=\"size\"><input data-decision=\"other\">"
+        answer! (fn [id v] (store/append-entry! root "s1" {:page "p" :id id :value v}))]
+    (write-page! root "s1" "p" page)
+    (testing "an answer no live region lists doesn't wake it"
+      (let [fut (await-async root "p" {:max-wait-s 3})]
+        (answer! "other" "x")
+        (is (= "waiting" (:status (deref fut 5000 ::timeout))))))
+    (testing "two changes 1 s apart: one exit, 2 s after the second, naming both"
+      (let [fut (await-async root "p")]
+        (answer! "evict" "lru")
+        (Thread/sleep 1000)
+        (let [t (System/currentTimeMillis)]
+          (answer! "size" "2GB")
+          (let [r (deref fut 5000 ::timeout)]
+            (is (= "answer" (:status r)))
+            (is (= ["evict" "size"] (:changed r)))
+            (is (>= (- (System/currentTimeMillis) t) wait/live-quiet-ms))))))
+    (testing "a change is reported once: the next wait doesn't see it again"
+      (is (= "waiting" (:status (wait/await-reader root "s1" "p" (assoc fast :max-wait-s 3))))))
+    (testing "a change made before the wait starts still wakes it"
+      (answer! "evict" "lfu")
+      (let [r (wait/await-reader root "s1" "p" (assoc fast :max-wait-s 5))]
+        (is (= ["answer" ["evict"]] [(:status r) (:changed r)]))))
+    (testing "a new revision starts over: changes at the old one aren't reported"
+      (answer! "evict" "arc")
+      (write-page! root "s1" "p" (str page "<p>v2</p>"))
+      (is (= "waiting" (:status (wait/await-reader root "s1" "p" (assoc fast :max-wait-s 3))))))))

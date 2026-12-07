@@ -62,6 +62,7 @@ Install it with `bbin install io.github.roterski/html-channel`.
 
 ## Revising
 
-To revise a page, rewrite the same file. The user's open tab reloads by itself, and their earlier answers carry over.
+To revise a page, rewrite the same file. The user's open tab takes it in place, without a reload, and their earlier answers carry over (a page with script of its own reloads).
 Each revision needs its own Done.
-In the decisions you get back, an answer whose `rev` is lower than the page's `rev` was carried over and not re-confirmed.
+In the decisions you get back, an answer whose `rev` is lower than the page's `rev` was carried over and not re-confirmed: its question changed, or it sits in no `data-question` container.
+A `data-live` region you rewrite as the reader answers wakes `wait` with status `answer` (CONVENTION.md, Live regions).

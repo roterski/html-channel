@@ -26,11 +26,12 @@
   decisions <session>/<page> [--root]            print {done, rev, deeper, asks, decisions, errors} as JSON
   decisions --file <answers.edn> [--root]        the same for a file a page's Download gave, plus respondent,
                                                  state, exported_at and checked (its page snapshot exists)
-  wait <session>/<page> [--root] [--max-wait S]  block until Done, Deeper, a new revision or an open ask, then print
-                                                 decisions' JSON plus status: done|deeper|superseded|asks|waiting.
+  wait <session>/<page> [--root] [--max-wait S]  block until Done, Deeper, a new revision, an open ask or a change to
+                                                 an answer a data-live region lists, then print decisions' JSON plus
+                                                 status: done|deeper|superseded|asks|answer|waiting (answer: :changed).
                                                  Run it in the background: its exit wakes the agent
   answer <session>/<page> <patch.json> [--root]  answer the reader's asks in place: apply the patch, a JSON list of
-                                                 operations (answer, addOption, revise, resolve), all or none, to
+                                                 operations (answer, resolve), all or none, to
                                                  <page>.asks.json; print {version, applied, resolved, asks}.
                                                  A refusal changes nothing, exits 1 and names each problem
   check <session>/<page> [--root]                render in headless Chrome, light and dark; print {errors, screenshots}

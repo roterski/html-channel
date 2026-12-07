@@ -87,6 +87,7 @@ A page with no `<style>` at all is readable.
 
 - Load a library with `<script src="…">` from a CDN, at an exact version (`mermaid@11.4.1`, never `mermaid@11`), after the required `<head>` scripts.
 - Prefer a kit adapter (next section) when one exists: it needs no code, and its errors reach you.
+- To show, hide or sum by answers, use kit attributes (see Kit attributes), not script: a page with script of its own reloads on every revision, instead of taking it in place (see Revising a page).
 - To record an answer from your own code, call `window.htmlChannel.record("ID", value)`,
   or set a `data-decision` control's value and dispatch `new Event("change", {bubbles: true})` on it.
   Both work from the first inline script: answers given before the runtime starts are saved when it does.
@@ -319,10 +320,51 @@ and an option key whose question has no such button or radio, or is a select, ch
 Two cases show partly and are reported at the same time: a radio option without a `<label>` (the radio greys alone),
 and several elements with the same `data-question` (only the first folds).
 
+## Kit attributes
+
+These attributes show answers and follow them, with no page script.
+`TERMS` is Moot's `when` grammar: `ID=VALUE`, `ID=V1|V2`, and `ID=` for unanswered, separated by spaces; they hold when any term holds.
+
+| Attribute | Does |
+|---|---|
+| `data-show-when="TERMS"` | the element shows while `TERMS` hold, and is hidden otherwise |
+| `data-class-when="TERMS : CLASS …"` | the classes are on the element while `TERMS` hold |
+| `data-text-of="ID"` | the element's text is the answer as the reader sees it: the chosen button's text, the checked radio's label, the select option's text, the field's text; empty while unanswered |
+| `data-sum="ID …"` | the element's text is the sum of the `data-value` of each chosen button, checked radio or ticked checkbox (on the control or its `<label>`), and of the number in each field |
+
+```html
+<section data-question="ttl" data-show-when="cache=redis">…</section>
+<p>Cache: <b data-text-of="cache"></b>; monthly cost: <b data-sum="cache metrics seats"></b></p>
+<span data-class-when="ttl= : warn">Set a TTL</span>
+```
+
+- They follow every change of an answer at once: a choice, an edit, Clear, restored answers, a revision taken in place, and offline copies.
+- A question hidden by `data-show-when` keeps its answer, and you get it on Done. When an answer makes a question no longer apply, link it in the Moot list instead: you are then told it is moot.
+- A malformed attribute, or one naming an ID no control answers, is an error of kind `attr`.
+
+## Live regions
+
+A live region is part of the page you rewrite while the reader answers, such as an estimate that follows their choices.
+`data-live="ID …"` lists the answers it depends on:
+
+```html
+<section id="estimate" data-live="cache size"><p>Pick a cache and a size for an estimate.</p></section>
+```
+
+- When the reader changes one of those answers and then stops for 2 seconds, `wait` exits with status `answer` (see Page kinds), and `changed` lists the IDs that changed.
+- Rewrite the page with the regions that list them brought up to date, and start the wait again. The open tab takes the rewrite in place (see Revising a page).
+- Each change is reported once, also one made before the wait started.
+- Change nothing else: answers to questions whose container is unchanged stay current.
+  Put a live region outside every `data-question` container: rewriting it inside one would mark that question's answers carried.
+- Each wake costs you a turn: list only the answers a region depends on, and use kit attributes for what the browser can work out by itself.
+- `ask_human` (MCP) doesn't return for live regions: wait with `html-channel wait`.
+- A `data-live` naming an ID no control answers is an error of kind `live`.
+
 ## Asking in place
 
 The reader can ask about any question or option without leaving the page, and your answer lands in that question: no rewrite, no reload, no new revision, so they keep their focus, scroll position and unsent typing.
 Asking isn't a step: Done still ends the page, and Deeper (see Page kinds) still asks for a rewrite.
+When an answer needs the page itself changed, an option added or a question revised, rewrite the page as well: an open tab takes the rewrite in place, without a reload (see Revising a page).
 
 The kit adds a fold, behind a "more…" toggle, to every `data-question` container and to every button or radio option. Write nothing for it.
 A fold holds a field to ask in, a **More detail** button, and the thread of asks and answers.
@@ -332,7 +374,6 @@ A fold holds a field to ask in, a **More detail** button, and the thread of asks
 - An anchor names where an ask or an answer belongs: `ID` for a question, `ID=VALUE` for one of its options, as Moot keys do.
 - `data-ask="off"` on an element removes the folds at and under it, for controls where asking makes no sense. Done, diffs and offline copies never get folds.
 - An option's panel opens after the line that holds the option. `<div data-ask-slot="ID=VALUE"></div>` places it there instead.
-- Mark each region an answer may rewrite with `data-part="NAME"`, unique on the page, inside its question's container. A part never holds a control.
 
 ### Answering
 
@@ -349,8 +390,6 @@ Answer with a patch, a JSON list of operations: `html-channel answer <session>/<
 | Operation | Does |
 |---|---|
 | `{"op": "answer", "anchor": A, "body": HTML, "ask": ID}` | appends `body` to anchor `A`'s thread, after ask `ID` when given |
-| `{"op": "addOption", "question": Q, "body": HTML, "ask": ID}` | adds one option to question `Q`, after its last option: a button with `data-choice` or a radio with a new `value`, answering `Q` |
-| `{"op": "revise", "question": Q, "part": NAME, "body": HTML, "option": V, "ask": ID}` | replaces `Q`'s `data-part="NAME"` region; `option` names the option whose meaning it changes, if any |
 | `{"op": "resolve", "ask": ID, "by": [A, …], "note": TEXT}` | closes ask `ID`; `by` lists the anchors that answer it; a `note` alone declines it |
 
 ```json
@@ -359,18 +398,18 @@ Answer with a patch, a JSON list of operations: `html-channel answer <session>/<
 ```
 
 - Every ask the patch answers is resolved in it, and every open ask must be resolved, answered or declined: `wait` reports open asks again at once.
-- `ask` on the other operations is optional; leave it out to add something nobody asked for.
+- `ask` on `answer` is optional; leave it out to add something nobody asked for.
 - The patch applies whole or not at all. A refusal names each problem by the operation's position (`op 2 (answer): …`), and changes nothing.
 - Bodies are HTML like the rest of the page: Mermaid, Vega-Lite, KaTeX, diffs, highlighting and code links render in them. Write `<` as `&lt;` in code, as anywhere.
-- An answer never changes a control or another question. To change more than the asked question, rewrite the page.
+- An answer only adds to a thread. To change anything else on the page, rewrite it. The `addOption` and `revise` operations of html-channel 0.10 are refused.
 - The answers live in `<page>.asks.json` next to the page, written only by `answer`. Don't edit it: a file that isn't one reads as empty, the page reports an `ask` error, and `answer` refuses to write over it.
 
 ### What the reader sees
 
-- The answer appears within about a second, in its fold, marked **new**; an added option or a revised part is marked **new** or **changed**. A mark clears once it has been in view for a second.
+- The answer appears within about a second, in its fold, marked **new**. The mark clears once it has been in view for a second.
 - A closed fold's toggle counts its thread and says when it holds something new.
-- When a revision changes the option the reader has picked (`option` on `revise`), that option says "Changed after you picked it" until they dismiss it.
-- On a later revision of the page, answers whose anchor is still there stay in place, marked as from an earlier version; the others are listed under "Earlier answers". Options added and parts revised in place belong to their revision: when you rewrite the page, write into it what you want to keep.
+- On a later revision of the page, answers whose anchor is still there stay in place, marked as from an earlier version; the others are listed under "Earlier answers".
+- A revision taken in place keeps the folds the reader had open, and what they were typing in them.
 - On Done, the asks still open are recorded as the report-only decision `asks`. Done ends your wait, so from then on the folds take no asks: their threads stay, and they tell the reader to ask in chat.
 
 ## Depth
@@ -421,6 +460,8 @@ Pick the form that matches the content's shape. These are what the kit offers; a
 | Accept or reject each change in a diff | `data-hunk-choices` on the diff (see Diffs) |
 | An answer given through a picture | your own JS and `htmlChannel.record` (see JavaScript) |
 | One answer makes another question, or one of its options, no longer apply | a link in the page's link list, not page script (see Moot) |
+| A part of the page that shows, hides or adds up by answers | kit attributes (see Kit attributes) |
+| Content you write in response to answers, while the reader is on the page | a `data-live` region (see Live regions) |
 
 Put each question right after the table, diagram or chart it's about, so the reader answers with the evidence in view.
 Don't gather questions into a form at the bottom. Only open notes and the Done button go last.
@@ -445,7 +486,8 @@ It prints the same JSON as `html-channel decisions`, plus `status`:
 - `done`: act on `decisions`.
 - `deeper`: the reader asked for more on the targets in `deeper` (see below).
 - `superseded`: the page got a new revision, so answers to the old one no longer count. Do nothing: the wait for the new revision covers it.
-- `asks`: the reader asked in place; `asks` lists the open ones. Answer them (see Asking in place), don't rewrite the page, and start the wait again.
+- `asks`: the reader asked in place; `asks` lists the open ones. Answer them (see Asking in place), rewrite the page only when an answer needs it changed, and start the wait again.
+- `answer`: answers that a live region lists changed; `changed` lists their IDs. Rewrite those regions (see Live regions) and start the wait again.
 - `waiting`: only with `--max-wait`, when it passed. Start the wait again.
 
 Start a new wait after every rewrite of the page, including one the user asked for in chat.
@@ -470,8 +512,10 @@ Without Chrome it returns only errors from earlier page loads.
 
 To revise a page, rewrite the same file.
 - The server snapshots each new version as `<page>@<n>.html`, and that version is revision `n`.
-- An open tab reloads itself when the page gets a new revision.
-- Earlier answers carry over to the new revision for any control with the same `ID`. They are shown as *carried*, and a "Clear carried answers" button appears.
+- An open tab takes the new revision in place, without a reload, within about a second. The reader keeps their place on the page, the answers they gave, what they were typing, and the folds they had open. Everything the kit renders is rendered again.
+- A page that runs script of its own reloads instead, and so does one with statecharts or explorable controls: a morph would neither run its script again nor keep what the script drew. Script of its own is any `<script>` but the kit's tags and data blocks (`type="application/json"`).
+- Keep a control's `ID`, and an option's value, when they mean the same thing: the tab matches controls by them.
+- Earlier answers carry over to the new revision for any control with the same `ID`. An answer whose `data-question` container is the same as at the revision it was given counts at the new revision. The others, whose question changed or that sit in no container, are shown as *carried*, and a "Clear carried answers" button appears. So keep a question's evidence inside its container: changing the evidence then marks the question's answers carried.
 - `status`, `deeper`, `sources`, `hunks`, `moot` and `asks` never carry over: each revision needs its own Done.
 - Asks stay open across revisions until you resolve them; answers to asks carry as Asking in place says.
 
@@ -536,8 +580,8 @@ Answers a reader downloaded instead come as a file (see Answering without the se
  "errors":[{"kind":"load","message":"failed to load <script> https://…","source":"https://…","at":"…"}]}
 ```
 
-In this example, `notes` has `rev` 1, which is lower than the page's `rev` 2. That means the answer was carried over and not re-confirmed.
-Error kinds are `load` (a script, stylesheet or image failed to load), `js` (an uncaught error), `viz` (a block didn't render), `undeclared`, `code-link` (a malformed repo meta or code reference), `statechart` (a statechart definition problem, see STATECHART.md), `highlight` (code with no or an unknown language, or the highlighter didn't load), `diff` (a diff that didn't render, or hunk choices without a unique ID), `moot` (a problem in the link list, see Moot), `ask` (a question without a container, an answer whose anchor or part isn't on the page, see Asking in place) and `reserved-id` (a control using a reserved id, see Controls).
+In this example, `notes` has `rev` 1, which is lower than the page's `rev` 2. That means the answer was carried over and not re-confirmed: its question changed after it was given, or it sits in no `data-question` container.
+Error kinds are `load` (a script, stylesheet or image failed to load), `js` (an uncaught error), `viz` (a block didn't render), `undeclared`, `code-link` (a malformed repo meta or code reference), `statechart` (a statechart definition problem, see STATECHART.md), `highlight` (code with no or an unknown language, or the highlighter didn't load), `diff` (a diff that didn't render, or hunk choices without a unique ID), `moot` (a problem in the link list, see Moot), `ask` (a question without a container, an answer whose anchor isn't on the page, see Asking in place), `reserved-id` (a control using a reserved id, see Controls), `attr` (a malformed kit attribute, or one naming an ID no control answers, see Kit attributes), `live` (a live region naming an ID no control answers, see Live regions) and `morph` (a revision taken in place left a control showing the wrong answer, or didn't apply, see Revising a page).
 Explorable pages add `explorable`; explorable pages and pages with a statechart add `inert`, `unprobed` and `probe-cut-off` (see EXPLORABLE.md).
 During `check_page`, `dialog` means the page called `alert()`, `confirm()` or `prompt()`, which would interrupt the reader.
 `check_page` adds `no-reporter` when the page never loaded `/_kit/boot.js`: then no other error could have been seen.

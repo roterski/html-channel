@@ -279,6 +279,39 @@
      :deeper (deeper-in es page rev)
      :asks (open-asks es page (answers-or-empty root session page))}))
 
+;; ---- live regions ---------------------------------------------------------------------
+;; A change to an answer a data-live region lists wakes the agent's wait with
+;; status answer (html-channel.wait). Each change is reported once: a cursor per
+;; page, <session>/.<page>.live = {rev upto}, says how many decisions entries an
+;; answer exit has read at that revision.
+
+(defn live-cursor-file [root session page]
+  (check-name! "page" page)
+  (fs/path (session-dir root session) (str "." page ".live")))
+
+(defn live-cursor
+  "How many entries an answer exit at revision `rev` has read: the cursor's upto
+  when it is for `rev`, else 0."
+  [root session page rev]
+  (let [f (live-cursor-file root session page)
+        c (when (fs/exists? f) (try (json/parse-string (slurp (fs/file f)) true) (catch Exception _ nil)))]
+    (if (and (map? c) (= rev (:rev c)) (integer? (:upto c))) (:upto c) 0)))
+
+(defn advance-live-cursor!
+  "Records that an answer exit at revision `rev` has read `upto` entries."
+  [root session page rev upto]
+  (spit (fs/file (live-cursor-file root session page)) (json/generate-string {:rev rev :upto upto})))
+
+(defn live-changes
+  "{:changed [id …] :count n :upto m}: the ids among `listed` answered on `page` at
+  revision `rev` in decisions entries [from, upto), in first-change order, and how
+  many such entries there are."
+  [root session page rev listed from]
+  (let [es (vec (entries root session))
+        hits (filter #(and (= page (:page %)) (= rev (:rev %)) (contains? listed (:id %)))
+                     (subvec es (min from (count es))))]
+    {:changed (vec (distinct (map :id hits))) :count (count hits) :upto (count es)}))
+
 (def ^:private write-lock (Object.))
 
 (defn append-entry!
@@ -304,7 +337,7 @@
         (spit (fs/file (decisions-file root session)) (str (json/generate-string stored) "\n") :append true))
       stored)))
 
-(def error-kinds #{"load" "js" "viz" "undeclared" "dialog" "explorable" "inert" "unprobed" "code-link" "statechart" "highlight" "diff" "moot" "ask" "reserved-id" "morph"})
+(def error-kinds #{"load" "js" "viz" "undeclared" "dialog" "explorable" "inert" "unprobed" "code-link" "statechart" "highlight" "diff" "moot" "ask" "reserved-id" "morph" "attr" "live"})
 
 (defn- check-error-file
   "The errors one headless check's page load reported."

@@ -11,7 +11,8 @@ The agent reads your answers back. Clicking Done wakes it, while the chat stays 
 - It runs on localhost only (`127.0.0.1:8787`), for a single user, with no auth.
   Other websites open in your browser can't read it or write to it.
 - Answers are appended to `ai/html-channel/<session>/decisions.jsonl`, which you can commit.
-- Rewriting a page creates a new revision. Open tabs reload, and earlier answers carry over.
+- Rewriting a page creates a new revision. Open tabs take it in place, without a reload: you keep your place, your answers and anything you were typing. Answers carry over, marked carried only where their question changed. (A page that runs script of its own still reloads.)
+- Parts of a page can follow your answers as you give them: a section that shows only for one choice, a running total, a summary (kit attributes). A live region is rewritten by the agent as you answer, such as an estimate that follows your choices.
 - You can ask about any question or option in place: each has a "more…" fold to type a question in or ask for more detail. The agent's answer lands in that question without a reload, so you keep your place and anything you were typing.
 
 ## Install
@@ -165,7 +166,7 @@ html-channel version
 `done`, `deeper` (with only the targets requested during the wait), `superseded` (the page got a new revision), `asks` (the reader asked in place; `asks` lists the open asks) or `waiting` (`--max-wait` seconds passed; no timeout without it).
 It exits 0 for each status and 1 for a missing page.
 
-`answer` applies a patch, a JSON list of operations (`answer`, `addOption`, `revise`, `resolve`; see CONVENTION.md, Asking in place), to `<page>.asks.json`, all or none.
+`answer` applies a patch, a JSON list of operations (`answer`, `resolve`; see CONVENTION.md, Asking in place), to `<page>.asks.json`, all or none.
 It prints `{version, applied, resolved, asks}`, or exits 1 naming each problem by operation position.
 
 `check` finds Chrome through `HTML_CHANNEL_CHROME`, then the standard macOS app, then `google-chrome` or `chromium` on PATH.

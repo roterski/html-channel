@@ -188,3 +188,12 @@
                     (some #(str/starts-with? id (str % ".")) diffs))
             q))
         qs))
+
+;; ---- live regions ---------------------------------------------------------------------
+
+(defn live-ids
+  "Every answer id a data-live=\"ID …\" region of `html` lists: a change to one
+  wakes the agent's wait (html-channel.wait)."
+  [html]
+  (into #{} (mapcat #(some-> (attr (:attrs %) "data-live") str/trim not-empty (str/split #"\s+")))
+        (start-tags html)))

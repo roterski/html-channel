@@ -6,7 +6,9 @@ The kit adds a folded "more…" fold to every data-question container and every
 option, except under data-ask="off", in diffs, on Done and in offline copies.
 An ask is recorded as id "ask"; the agent answers with `html-channel answer`,
 and the page applies the answers file in place: no reload, no lost focus, caret,
-scroll or unsent typing. Answers carry to a new revision; Done records the asks
+scroll or unsent typing. Anything else an answer changes is a rewrite, which
+the page takes by morph, keeping open folds and their typing. Answers carry to
+a new revision; Done records the asks
 still open; an offline copy shows the answers read-only. Questions without a
 container and controls using a reserved id are reported.
 """
@@ -150,8 +152,6 @@ def ask_and_answer(sb, root, s, page):
                  "<pre data-viz=\"mermaid\">flowchart LR\n  A--&gt;B</pre>"
                  "<pre data-lang=\"clojure\">(inc 1)</pre>"
                  "<figure data-diff=\"ans\"><pre data-diff-old>a\n</pre><pre data-diff-new>b\n</pre></figure>"},
-        {"op": "addOption", "question": "evict",
-         "body": "<div class=\"opt\"><label><input type=\"radio\" name=\"evict\" data-decision=\"evict\" value=\"arc\"> ARC</label></div>"},
         {"op": "resolve", "ask": a["ask"], "by": ["evict=lru"]}])
     if (r["version"], r["asks"]) != (1, []):
         fail("answer returned %r" % r)
@@ -173,14 +173,6 @@ def ask_and_answer(sb, root, s, page):
     expect(panel.locator("a[data-src]:has(code), code[data-src-linked]")).not_to_have_count(0)
     print("ok: the answer's Mermaid, diff, highlighting and code link render")
 
-    arc = page.locator('[data-decision=evict][value=arc]')
-    expect(arc).to_have_count(1)
-    expect(page.locator('[data-ask-panel="evict=arc"]')).to_have_count(1)
-    arc.check()
-    wait_for(lambda: any(e["id"] == "evict" and e["value"] == "arc" for e in entries(root, s)), 5,
-             "the added option saves no answer")
-    print("ok: an added option gets its own fold and saves an answer like a written one")
-
     # badges: the answer, hidden in a closed fold, shows "new" on the toggle until seen
     expect(panel.locator(".hc-ask-answer")).to_have_attribute("data-ask-badge", "new")
     panel.locator(".hc-ask-answer").scroll_into_view_if_needed()
@@ -194,22 +186,40 @@ def ask_and_answer(sb, root, s, page):
     return page
 
 
-def revise_and_flag(sb, root, s, page):
-    page.locator('label:has([value=lru]) input').check()
-    wait_for(lambda: [e["value"] for e in entries(root, s) if e["id"] == "evict"][-1:] == ["lru"], 5, "pick not saved")
-    answer(sb, root, s, "p", [{"op": "revise", "question": "evict", "part": "why", "option": "lru",
-                               "body": "LRU is simple, <em>and</em> good enough."}])
-    expect(page.locator('[data-part=why]')).to_have_attribute("data-ask-badge", "changed", timeout=3000)
-    expect(page.locator('[data-part=why] em')).to_have_count(1)
-    expect(page.locator('label:has([value=lru]) ~ .hc-ask-flag')).to_have_count(1)
-    page.reload()
-    expect(page.locator('label:has([value=lru]) ~ .hc-ask-flag')).to_have_count(1, timeout=4500)
-    page.locator('label:has([value=lru]) ~ .hc-ask-flag .hc-ask-dismiss').click()
-    page.reload()
-    expect(page.locator('[data-part=why] em')).to_have_count(1, timeout=4500)
-    if page.locator('.hc-ask-flag').count():
-        fail("a dismissed flag came back")
-    print("ok: revise replaces its part; a change to the chosen option is flagged until dismissed, over reloads")
+LFU = """<div class="opt"><label><input type="radio" name="evict" data-decision="evict" value="lfu"> LFU</label><p>Frequent wins.</p></div>"""
+ARC = """<div class="opt"><label><input type="radio" name="evict" data-decision="evict" value="arc"> ARC</label><p>Adapts.</p></div>"""
+
+
+def rewrite_in_place(sb, root, s, page):
+    # 0.10's addOption and revise are refused: changing the page is a rewrite
+    for op in [{"op": "addOption", "question": "evict", "body": ARC},
+               {"op": "revise", "question": "evict", "part": "why", "body": "x"}]:
+        f = sb.dir / ("patch-%s.json" % op["op"])
+        f.write_text(json.dumps([op]))
+        code, _, err = cli(sb, "answer", "%s/p" % s, str(f), "--root", str(root))
+        if code != 1 or "was removed in 1.0" not in err:
+            fail("%s wasn't refused: %s %s" % (op["op"], code, err))
+
+    # the reader is typing a question in an open fold when the agent rewrites the page
+    page.evaluate("window.__marker = 'no reload'")
+    page.locator('label:has([value=lru]) + .hc-ask-toggle').click()
+    page.locator('[data-ask-panel="evict=lru"] .hc-ask-text').fill("and with scans?")
+    write_page(root, s, "p", page_html().replace(LFU, LFU + ARC)
+               .replace("LRU is simple.", "LRU is simple, <em>and</em> good enough."))
+    expect(page.locator('[data-part=why] em')).to_have_count(1, timeout=3000)
+    if page.evaluate("window.__marker") != "no reload":
+        fail("the rewrite reloaded the page")
+    arc = page.locator('[data-decision=evict][value=arc]')
+    expect(arc).to_have_count(1)
+    expect(page.locator('[data-ask-panel="evict=arc"]')).to_have_count(1)
+    expect(page.locator('[data-ask-panel="evict=lru"]')).to_be_visible()
+    expect(page.locator('[data-ask-panel="evict=lru"] .hc-ask-text')).to_have_value("and with scans?")
+    expect(page.locator('[data-ask-panel="evict=lru"] .hc-ask-answer')).to_have_count(1)
+    arc.check()
+    wait_for(lambda: any(e["id"] == "evict" and e["value"] == "arc" for e in entries(root, s)), 5,
+             "the rewrite's option saves no answer")
+    print("ok: addOption and revise are refused; a rewrite adds the option and revises the part without a reload, "
+          "keeping the open fold, its typing and its thread")
 
     code, _, err = cli(sb, "answer", "%s/p" % s, str(sb.dir / "nope.json"), "--root", str(root))
     if code != 1:
@@ -252,10 +262,7 @@ def carry(sb, root, s, browser, more):
     expect(page.locator('[data-ask-panel="evict=lru"] .hc-ask-answer')).to_have_count(1, timeout=4500)
     expect(page.locator('[data-ask-panel="evict=lru"] .hc-ask-earlier-mark')).to_have_count(1)
     expect(page.locator("#hc-ask-earlier .hc-ask-answer")).to_contain_text("Redis is shared.")
-    if page.locator('[value=arc]').count() or page.locator('[data-part=why] em').count():
-        fail("an option added or a part revised in place was applied to the rewrite")
-    print("ok: on a new revision answers stay under anchors that remain, marked earlier; the rest are listed; "
-          "structure changes made in place belong to their revision")
+    print("ok: on a new revision answers stay under anchors that remain, marked earlier; the rest are listed")
     return page
 
 
@@ -306,7 +313,7 @@ def main():
             browser = pw.chromium.launch()
             page = folds(sb, root, s, browser)
             page = ask_and_answer(sb, root, s, page)
-            revise_and_flag(sb, root, s, page)
+            rewrite_in_place(sb, root, s, page)
             more = more_detail_and_done(sb, root, s, page)
             carry(sb, root, s, browser, more)
             offline_copy(sb, root, s, browser)

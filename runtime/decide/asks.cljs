@@ -16,29 +16,27 @@
   {ask anchor kind text context} (decide.core/request-ids), so asks given while
   the server is away are sent when it is back. The agent answers by writing the
   answers file (<page>.asks.json, html-channel.asks); every poll carries its
-  version (decide.core/on-poll!), and a newer file is applied op by op:
-    answer     HTML appended to the anchor's thread
-    addOption  one option inserted after the question's last option
-    revise     the question's [data-part] region replaced; never one holding a control
-  Applying never replaces or moves a control and never reloads, so focus,
-  caret, scroll position and unsent typing stay as they were.
+  version (decide.core/on-poll!), and a newer file's answers are appended to
+  their anchors' threads. Applying never replaces or moves a control and never
+  reloads, so focus, caret, scroll position and unsent typing stay as they were.
+  Anything else an answer changes on the page is a rewrite, which the page
+  takes by morph (decide.morph); 0.10's addOption and revise ops are skipped.
 
-  Everything an op adds or changes carries a \"new\" or \"changed\" badge until it
-  has been in view for a second (seen, kept per page in localStorage). A revise
-  naming the option the reader has chosen also flags that option until dismissed.
+  Every answer carries a \"new\" badge until it has been in view for a second
+  (seen, kept per page in localStorage).
 
   On a later revision of the page, answers whose anchor still exists stay in
-  place, marked earlier; the others are listed under \"Earlier answers\". Options
-  added and parts revised in place belong to the revision they were made in: a
-  rewrite is the agent's new page, so they aren't applied to it.
+  place, marked earlier; the others are listed under \"Earlier answers\". A
+  morph puts the folds back and applies the answers again (after-morph!), with
+  what the reader was typing in a fold and which folds were open (before-morph!).
 
   On Done the asks still open are recorded as the report-only decision `asks`.
   Done ends the agent's wait, so from then on (and on a reload of the same
   revision) the folds take no asks: their forms hide, their threads stay, and
   each says to ask in chat.
-  Problems are errors of kind \"ask\": an op whose anchor or part isn't on the
-  page, a part holding a control, a malformed answers file, and, once the page
-  settles, a question with no data-question container (it gets no fold)."
+  Problems are errors of kind \"ask\": an answer whose anchor isn't on the page,
+  a malformed answers file, and, once the page settles, a question with no
+  data-question container (it gets no fold)."
   (:require [decide.core :as core]))
 
 ;; :report! :rescan!  from start!
@@ -372,23 +370,6 @@
         (set! (.-textContent toggle) (str "more…" (when (pos? n) (str " (" n ")"))))
         (.toggle (.-classList toggle) "hc-ask-unseen" unseen)))))
 
-(defn flag-option!
-  "Flags option `value` of question `id` as changed after the reader picked it,
-  until dismissed (kept per page in localStorage)."
-  [id value k]
-  (when-let [o (option-for id value)]
-    (when-not (or (:share? @state) (.has (stored-set "dismissed") k))
-      (let [dismiss (el! "button" {"type" "button" "class" "hc-ask-dismiss"} "Dismiss")
-            flag (el! "span" {"class" "hc-ask-flag" "data-ask-key" k} "Changed after you picked it " dismiss)
-            host (if (= "radio" (.-type o)) (radio-label o) o)]
-        (.addEventListener dismiss "click" (fn [e]
-                                             (.preventDefault e)
-                                             (add-stored! "dismissed" k)
-                                             (.remove flag)))
-        (.after (let [nx (.-nextElementSibling host)]
-                  (if (and nx (.contains (.-classList nx) "hc-ask-toggle")) nx host))
-                flag)))))
-
 ;; ---- applying ops -------------------------------------------------------------------------
 
 (defn earlier-list
@@ -428,51 +409,12 @@
                                    a)))
     (.push inserted a)))
 
-(def inline-tags #{"BUTTON" "LABEL" "SPAN" "INPUT" "A" "CODE" "EM" "STRONG"})
-
-(defn apply-add-option! [op k inserted]
-  (let [id (:question op)
-        frag (parse-html (:body op))
-        first-el (.-firstElementChild frag)
-        wrap (el! "div" {"class" "hc-ask-added"} frag)
-        last-option (last (filter #(option? %) (js/Array.from (core/els-for id))))
-        container (container-for id)]
-    (cond
-      (and last-option first-el (.has inline-tags (.-tagName first-el)))
-      (let [host (if (= "radio" (.-type last-option)) (radio-label last-option) last-option)
-            toggle (.-nextElementSibling host)]
-        (.after (if (and toggle (.contains (.-classList toggle) "hc-ask-toggle")) toggle host) wrap))
-      last-option (after-option-line wrap (if (= "radio" (.-type last-option)) (radio-label last-option) last-option)
-                                     (or container js/document.body))
-      container (.append container wrap)
-      :else (report! (str "addOption: question \"" id "\" isn't on the page, so its new option has no place") id))
-    (when (.-isConnected wrap)
-      (badge! wrap "new" k)
-      (core/restore-within! wrap)
-      (when-not (:share? @state) (add-folds-within! wrap))
-      (.push inserted wrap))))
-
-(defn apply-revise! [op k inserted]
-  (let [id (:question op)
-        part (some-> (container-for id)
-                     (.querySelector (str "[data-part=\"" (js/CSS.escape (:part op)) "\"]")))]
-    (cond
-      (nil? part) (report! (str "revise: question \"" id "\" has no data-part=\"" (:part op) "\" region") id)
-      (.querySelector part "[data-decision]")
-      (report! (str "revise: data-part=\"" (:part op) "\" of \"" id "\" holds a control, so it is left as it is") id)
-      :else (do (.replaceChildren part (parse-html (:body op)))
-                (badge! part "changed" k)
-                (when (and (:option op) (= (:option op) (:value (get @core/answers id))))
-                  (flag-option! id (:option op) k))
-                (.push inserted part)))))
-
-(defn apply-op! [op k inserted]
-  (let [earlier? (< (:rev op) (:rev @core/state))]
-    (case (:op op)
-      "answer" (apply-answer! op k earlier? inserted)
-      "addOption" (when-not earlier? (apply-add-option! op k inserted))
-      "revise" (when-not earlier? (apply-revise! op k inserted))
-      nil)))
+(defn apply-op!
+  "Applies one op of the answers file; ops other than answer (0.10's addOption
+  and revise) are skipped."
+  [op k inserted]
+  (when (= "answer" (:op op))
+    (apply-answer! op k (< (:rev op) (:rev @core/state)) inserted)))
 
 (defn answers-file? [f]
   (and f (js/Number.isInteger (.-version f)) (js/Array.isArray (.-ops f))
@@ -551,16 +493,39 @@
   []
   (.add (.-classList js/document.documentElement) "hc-asks-closed"))
 
+;; anchor -> {:text :open}: what the reader was typing in each fold and whether
+;; it was open, kept by before-morph! for after-morph!
+(def kept-folds (atom {}))
+
+(defn before-morph!
+  "Keeps, per anchor, what the reader is typing in its fold and whether it is
+  open: the morph takes the folds away."
+  []
+  (reset! kept-folds
+          (into {} (for [[anchor {:keys [panel]}] (js/Array.from (.entries folds))
+                         :let [text (some-> (.querySelector panel ".hc-ask-text") .-value)]]
+                     [anchor {:text text :open (not (.-hidden panel))}]))))
+
 (defn ^:async after-morph!
   "Puts the folds back on a morphed page and applies the answers file to them
   again, as a load of the new revision would: the morph took the old folds away.
-  The new revision isn't Done yet, so the folds take asks again."
+  A fold whose anchor is still on the page gets back what the reader was typing
+  in it and whether it was open (before-morph!). The new revision isn't Done
+  yet, so the folds take asks again."
   []
   (when-not (:share? @state)
     (.clear folds)
     (.clear labels)
     (.remove (.-classList js/document.documentElement) "hc-asks-closed")
     (add-folds-within! js/document.body)
+    (doseq [[anchor {:keys [text open]}] @kept-folds
+            :let [fold (.get folds anchor)]
+            :when fold]
+      (when-let [t (.querySelector (:panel fold) ".hc-ask-text")] (set! (.-value t) (or text "")))
+      (when open
+        (set! (.-hidden (:panel fold)) false)
+        (some-> (:toggle fold) (.setAttribute "aria-expanded" "true"))))
+    (reset! kept-folds {})
     (when-let [f (:file @state)]
       (swap! state assoc :shown 0)
       (js-await (apply-file! f)))

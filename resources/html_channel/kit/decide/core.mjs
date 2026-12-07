@@ -93,11 +93,11 @@ return [];
 };
 var report_error_BANG_ = function (kind, message, source) {
 const temp__23255__auto___1 = (() => {
-const G__40_2 = window;
-const G__40_3 = (((G__40_2 == null)) ? (null) : (G__40_2.htmlChannel));
-if ((G__40_3 == null)) {
+const G__42_2 = window;
+const G__42_3 = (((G__42_2 == null)) ? (null) : (G__42_2.htmlChannel));
+if ((G__42_3 == null)) {
 return null} else {
-return G__40_3.reportError};
+return G__42_3.reportError};
 
 })();
 if (squint_core.truth_(temp__23255__auto___1)) {
@@ -132,8 +132,8 @@ return mark_BANG_(id_9, s);
 };
 
 });
-const G__41_11 = outcome_7;
-switch (G__41_11) {case "saved":
+const G__43_11 = outcome_7;
+switch (G__43_11) {case "saved":
 settled_BANG__10("saved");
 continue;
 
@@ -165,10 +165,10 @@ return p_3;
 
 };
 var remove_clear_button_BANG_ = function () {
-const G__42_1 = document.getElementById("decide-clear-carried");
-if ((G__42_1 == null)) {
+const G__44_1 = document.getElementById("decide-clear-carried");
+if ((G__44_1 == null)) {
 return null} else {
-return G__42_1.remove()};
+return G__44_1.remove()};
 
 };
 var uncarry_BANG_ = function (id) {
@@ -190,7 +190,7 @@ return squint_core.swap_BANG_(answer_listeners, squint_core.conj, f);
 
 };
 var call_listener_BANG_ = /* @__PURE__ */ (() => {
-const impl46_1 = (function (f, args) {
+const impl48_1 = (function (f, args) {
 try{
 return squint_core.apply(f, args);
 }
@@ -206,13 +206,13 @@ return e_2};
 ;
 
 });
-const f43 = (function (arg44, ...rest45) {
+const f45 = (function (arg46, ...rest47) {
 const self__23546__auto___5 = this;
-return impl46_1.call(self__23546__auto___5, arg44, (((rest45.length === 0)) ? (null) : (rest45)));
+return impl48_1.call(self__23546__auto___5, arg46, (((rest47.length === 0)) ? (null) : (rest47)));
 
 });
-(f43["squint$lang$variadic"] = impl46_1);
-return f43;
+(f45["squint$lang$variadic"] = impl48_1);
+return f45;
 
 })();
 var answers_shown_BANG_ = function () {
@@ -251,8 +251,8 @@ return squint_core.swap_BANG_(done_report_reads, squint_core.conj, [id, read]);
 
 };
 var done_reports = function () {
-return squint_core.reduce((function (m, p__47) {
-const vec___1_4 = p__47;
+return squint_core.reduce((function (m, p__49) {
+const vec___1_4 = p__49;
 const id_5 = squint_core.nth(vec___1_4, 0, null);
 const read_6 = squint_core.nth(vec___1_4, 1, null);
 const v_7 = read_6();
@@ -527,10 +527,10 @@ return answers_shown_BANG_();
 var claim_lock_hold_ms = 250;
 var claim_orphaned_queues_once_BANG_ = async function () {
 const temp__23255__auto___1 = (await (async () => {
-const G__48_2 = navigator;
-if ((G__48_2 == null)) {
+const G__50_2 = navigator;
+if ((G__50_2 == null)) {
 return null} else {
-return G__48_2.locks};
+return G__50_2.locks};
 
 })());
 if (squint_core.truth_(temp__23255__auto___1)) {

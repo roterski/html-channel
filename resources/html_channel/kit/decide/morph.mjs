@@ -1,7 +1,7 @@
 import * as squint_core from '../squint-core.js';
 import * as core from './core.mjs';
 import * as decide_DOT_core from './core.mjs';
-var state = squint_core.atom(({"after-morph!": null, "applying": false, "waiting": null, "close": null}));
+var state = squint_core.atom(({"before-morph!": null, "after-morph!": null, "applying": false, "waiting": null, "close": null}));
 var idiomorph_promise = squint_core.atom(null);
 var idiomorph_BANG_ = function () {
 const or_1_2 = squint_core.deref(idiomorph_promise);
@@ -81,6 +81,7 @@ if (("morph" === squint_core.get(ev, "mode"))) {
 (await core.flush_BANG_());
 const Idiomorph_1 = (await idiomorph_BANG_());
 const p_2 = place();
+squint_core.get(squint_core.deref(state), "before-morph!")();
 morph_BANG_(Idiomorph_1, squint_core.get(ev, "html"));
 core.set_revision_BANG_(squint_core.get(ev, "rev"));
 core.show_answers_BANG_();
@@ -179,11 +180,12 @@ return follow_BANG_()} else {
 return window.addEventListener("load", follow_BANG_, ({"once": true}))};
 
 };
-var start_BANG_ = function (p__95) {
-const map___1_3 = p__95;
+var start_BANG_ = function (p__97) {
+const map___1_3 = p__97;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
-const after_morph_BANG__5 = squint_core.get(map___1_4, "after-morph!");
-squint_core.swap_BANG_(state, squint_core.assoc, "after-morph!", after_morph_BANG__5);
+const before_morph_BANG__5 = squint_core.get(map___1_4, "before-morph!");
+const after_morph_BANG__6 = squint_core.get(map___1_4, "after-morph!");
+squint_core.swap_BANG_(state, squint_core.assoc, "before-morph!", before_morph_BANG__5, "after-morph!", after_morph_BANG__6);
 if (squint_core.truth_(checking_QMARK_())) {
 return null} else {
 return core.on_loaded_BANG_(subscribe_after_load_BANG_);

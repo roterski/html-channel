@@ -163,9 +163,19 @@ def main():
             hunk_state = page.evaluate("document.querySelector('[data-decision^=\"fix.\"].chosen').dataset.state")
             if hunk_state != "saved":
                 fail("the unchanged question's hunk answer shows %r, not saved" % hunk_state)
-            # 3.6: nothing the restore missed
+            # 3.6: nothing the restore missed; a control left showing the wrong answer is reported, once
             if errors(root, s, "review", "morph"):
                 fail("morph errors: %s" % errors(root, s, "review", "morph"))
+            page.evaluate("""async () => {
+              const note = document.querySelector('[data-decision="evict-note"]');
+              note.value = 'tampered';
+              (await import('/_kit/decide/morph.mjs')).report_mismatches_BANG_();
+              note.value = 'keep it';
+            }""")
+            wait_for(lambda: errors(root, s, "review", "morph"), 5, "a wrong control wasn't reported")
+            got = errors(root, s, "review", "morph")
+            if len(got) != 1 or "evict-note" not in got[0]["message"]:
+                fail("morph errors for one wrong control: %s" % got)
 
             # a second rewrite: answers given since the first morph come along too
             page.fill('[data-decision="size"]', "2GB")

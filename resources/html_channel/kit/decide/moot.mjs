@@ -128,10 +128,10 @@ const error_15 = squint_core.get(map___10_13, "error");
 const reason_16 = ((squint_core.truth_(((squint_core.string_QMARK_(entry.reason)) && (squint_core.seq(entry.reason.trim()))))) ? (entry.reason.trim()) : (null));
 if (squint_core.truth_(error_15)) {
 return ({"problem": `${where_4??''}${": "}${error_15??''}`})} else {
-const G__84_17 = ({"link": ({"key": key, "id": id_8, "value": value_9, "terms": terms_14, "reason": reason_16})});
+const G__86_17 = ({"link": ({"key": key, "id": id_8, "value": value_9, "terms": terms_14, "reason": reason_16})});
 if ((reason_16 == null)) {
-return ({...G__84_17,["problem"]:`${where_4??''}${" has no \"reason\", so the kit writes one"}`})} else {
-return G__84_17};
+return ({...G__86_17,["problem"]:`${where_4??''}${" has no \"reason\", so the kit writes one"}`})} else {
+return G__86_17};
 };
 };
 
@@ -143,8 +143,8 @@ return or_1_2} else {
 return el.matches("input, select, textarea, button, option")};
 
 };
-var resolve_place = function (p__85) {
-const map___1_3 = p__85;
+var resolve_place = function (p__87) {
+const map___1_3 = p__87;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const key_5 = squint_core.get(map___1_4, "key");
 const id_6 = squint_core.get(map___1_4, "id");
@@ -309,8 +309,8 @@ const parsed_6 = squint_core.nth(vec___1_4, 0, null);
 const parse_error_7 = squint_core.nth(vec___1_4, 1, null);
 if (squint_core.not(plain_object_QMARK_(parsed_6))) {
 return ({"problems": [`${"the link list isn't a JSON object"}${((squint_core.truth_(parse_error_7)) ? (`${": "}${parse_error_7??''}`) : (null))??''}`]})} else {
-const read_14 = squint_core.map((function (p__86) {
-const vec___15_18 = p__86;
+const read_14 = squint_core.map((function (p__88) {
+const vec___15_18 = p__88;
 const k_19 = squint_core.nth(vec___15_18, 0, null);
 const v_20 = squint_core.nth(vec___15_18, 1, null);
 return read_link(k_19, v_20);
@@ -336,10 +336,10 @@ return ({"links": ({"questions": ordered_29, "options": squint_core.vec(squint_c
 return !(squint_core.get(_PERCENT_1, "value") == null);
 
 }), usable_21))}), "problems": (() => {
-const G__87_31 = squint_core.vec(squint_core.keep("problem", read_14));
+const G__89_31 = squint_core.vec(squint_core.keep("problem", read_14));
 if (squint_core.truth_(squint_core.seq(members_26))) {
-return squint_core.conj(G__87_31, cycle_problem(members_26))} else {
-return G__87_31};
+return squint_core.conj(G__89_31, cycle_problem(members_26))} else {
+return G__89_31};
 
 })()});
 };
@@ -455,11 +455,11 @@ return v};
 var written_reason = function (id, v) {
 const c_1 = document.querySelector(`${"[data-question=\""}${CSS.escape(id)??''}${"\"]"}`);
 const heading_text_2 = (() => {
-const G__88_3 = c_1;
-const G__88_4 = (((G__88_3 == null)) ? (null) : (first_heading(G__88_3)));
-if ((G__88_4 == null)) {
+const G__90_3 = c_1;
+const G__90_4 = (((G__90_3 == null)) ? (null) : (first_heading(G__90_3)));
+if ((G__90_4 == null)) {
 return null} else {
-return text_of(G__88_4)};
+return text_of(G__90_4)};
 
 })();
 const h_5 = ((squint_core.truth_(squint_core.seq(heading_text_2))) ? (heading_text_2) : (id));
@@ -468,8 +468,8 @@ return `${"“"}${h_5??''}${"” is unanswered"}`} else {
 return `${"“"}${h_5??''}${"” is “"}${answer_label(id, v)??''}${"”"}`};
 
 };
-var evaluate = function (p__89) {
-const map___1_3 = p__89;
+var evaluate = function (p__91) {
+const map___1_3 = p__91;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const questions_5 = squint_core.get(map___1_4, "questions");
 const options_6 = squint_core.get(map___1_4, "options");
@@ -538,8 +538,8 @@ span_3.append(n_2)
 return null;
 
 };
-var show_question_BANG_ = function (p__90, reason) {
-const map___1_3 = p__90;
+var show_question_BANG_ = function (p__92, reason) {
+const map___1_3 = p__92;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const container_5 = squint_core.get(map___1_4, "container");
 const bar_6 = (() => {
@@ -586,8 +586,8 @@ return bar_11;
 return bar_6.querySelector(".hc-moot-reason").textContent = `${"Moot: "}${reason??''}`;
 
 };
-var unshow_question_BANG_ = function (p__91) {
-const map___1_3 = p__91;
+var unshow_question_BANG_ = function (p__93) {
+const map___1_3 = p__93;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const container_5 = squint_core.get(map___1_4, "container");
 const temp__23314__auto___6 = bar_of(container_5);
@@ -595,11 +595,11 @@ if (squint_core.truth_(temp__23314__auto___6)) {
 const bar_7 = temp__23314__auto___6;
 bar_7.remove();
 container_5.classList.remove("hc-moot", "hc-moot-open");
-const G__92_8 = head_child(container_5);
-const G__92_9 = (((G__92_8 == null)) ? (null) : (G__92_8.classList));
-if ((G__92_9 == null)) {
+const G__94_8 = head_child(container_5);
+const G__94_9 = (((G__94_8 == null)) ? (null) : (G__94_8.classList));
+if ((G__94_9 == null)) {
 return null} else {
-return G__92_9.remove("hc-moot-head")};
+return G__94_9.remove("hc-moot-head")};
 };
 
 };
@@ -610,8 +610,8 @@ return n_1;
 };
 
 };
-var show_option_BANG_ = function (p__93, reason) {
-const map___1_3 = p__93;
+var show_option_BANG_ = function (p__95, reason) {
+const map___1_3 = p__95;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const target_5 = squint_core.get(map___1_4, "target");
 const r_6 = (() => {
@@ -629,8 +629,8 @@ return r_9;
 return r_6.textContent = `${"Moot: "}${reason??''}`;
 
 };
-var unshow_option_BANG_ = function (p__94) {
-const map___1_3 = p__94;
+var unshow_option_BANG_ = function (p__96) {
+const map___1_3 = p__96;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const target_5 = squint_core.get(map___1_4, "target");
 const temp__23314__auto___6 = option_reason_of(target_5);

@@ -61,8 +61,8 @@ return null;
 ;
 
 };
-var events = function (url, rev, p__80) {
-const map___1_3 = p__80;
+var events = function (url, rev, p__82) {
+const map___1_3 = p__82;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const page_5 = squint_core.get(map___1_4, "page");
 const open_6 = squint_core.get(map___1_4, "open");

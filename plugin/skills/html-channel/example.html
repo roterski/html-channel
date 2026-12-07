@@ -118,8 +118,12 @@ Mermaid and Vega-Lite blocks are drawn by the kit's own adapters. Everything els
       <button data-decision="eviction" data-choice="ttl">TTL (15 min)</button>
       <button data-decision="eviction" data-choice="neither">Neither, discuss</button>
     </div>
+    <p class="use" data-show-when="eviction=ttl">TTL evicts by age alone: pick how long under Tuning. <span class="tag">data-show-when</span></p>
   </div>
 </section>
+<aside id="estimate" data-live="eviction">
+  <p>Hit rate for the strategy you pick: the agent rewrites this as you choose. <span class="tag">data-live</span></p>
+</aside>
 
 <!-- 2. mermaid + deeper -->
 <section id="mermaid">
@@ -214,6 +218,7 @@ sequenceDiagram
         <input data-decision="memory-budget" placeholder="e.g. 4 GB" size="10">
         <span class="tag">input</span>
       </label></div>
+      <p>Your picks: <b data-text-of="eviction"></b> eviction, entries kept <b data-text-of="ttl-minutes"></b>. <span class="tag">data-text-of</span></p>
     </div>
   </div>
 </section>

@@ -116,27 +116,13 @@
       (is (thrown-with-msg? clojure.lang.ExceptionInfo #"no page at"
                             (asks/answer! root "s1" "nope" [{:op "answer"}]))))))
 
-(deftest options-and-revisions
+(deftest removed-ops-are-refused
   (let [root (fresh)]
-    (testing "addOption: one control of the question, with a new value"
-      (is (= [] (or (refused root [{:op "addOption" :question "evict"
-                                    :body "<label><input type=\"radio\" data-decision=\"evict\" value=\"arc\"> ARC</label>"}])
-                    [])))
-      (is (re-find #"already has an option arc"
-                   (first (refused root [{:op "addOption" :question "evict"
-                                          :body "<label><input type=\"radio\" data-decision=\"evict\" value=\"arc\"></label>"}]))))
-      (is (re-find #"exactly one data-decision control"
-                   (first (refused root [{:op "addOption" :question "cache" :body "<p>none</p>"}]))))
-      (is (re-find #"answers \"evict\", not cache"
-                   (first (refused root [{:op "addOption" :question "cache"
-                                          :body "<button data-decision=\"evict\" data-choice=\"x\">X</button>"}]))))
-      (testing "an added option is an anchor from then on"
-        (is (= 2 (:version (asks/answer! root "s1" "p" [{:op "answer" :anchor "evict=arc" :body "<p>ARC adapts.</p>"}]))))))
-    (testing "revise: a part of the question, never controls, option optional"
-      (is (= 3 (:version (asks/answer! root "s1" "p" [{:op "revise" :question "evict" :part "why" :option "lru"
-                                                       :body "<p>LRU is simple and good enough.</p>"}]))))
-      (is (re-find #"appears 0 times" (first (refused root [{:op "revise" :question "evict" :part "nope" :body "<p>x</p>"}]))))
-      (is (re-find #"has no option \"zzz\"" (first (refused root [{:op "revise" :question "evict" :part "why" :option "zzz" :body "<p>x</p>"}])))))))
+    (doseq [op [{:op "addOption" :question "evict" :body "<label><input type=\"radio\" data-decision=\"evict\" value=\"arc\"> ARC</label>"}
+                {:op "revise" :question "evict" :part "why" :body "<p>x</p>"}]]
+      (is (re-find #"was removed in 1.0: change the page by rewriting it" (first (refused root [op])))
+          (:op op)))
+    (is (= 0 (:version (store/read-answers root "s1" "p"))) "nothing was written")))
 
 (deftest concurrent-answers-from-two-processes-both-land
   (let [root (fresh)
@@ -213,20 +199,6 @@
       (is (= [1 []] [(:version r) (:asks r)])))
     (is (= "waiting" (:status (mcp/ask-human (assoc ctx :max-wait-s 0) {:session "s1" :page "p"} (fn [& _])))))
     (is (some #(= "answer_asks" (:name %)) mcp/tools))))
-
-(deftest options-added-in-place-belong-to-their-revision
-  (let [root (fresh)
-        arc "<label><input type=\"radio\" data-decision=\"evict\" value=\"arc\"> ARC</label>"]
-    (asks/answer! root "s1" "p" [{:op "addOption" :question "evict" :body arc}])
-    (is (= 2 (:version (asks/answer! root "s1" "p" [{:op "answer" :anchor "evict=arc" :body "<p>x</p>"}])))
-        "at the revision it was added in, the option is an anchor")
-    (write-page! root "s1" "p" (str page-html "<p>rewritten without arc</p>"))
-    (store/current-rev! root "s1" "p")
-    (is (re-find #"no button or radio option arc"
-                 (first (refused root [{:op "answer" :anchor "evict=arc" :body "<p>x</p>"}])))
-        "after a rewrite the page no longer has it, and neither does the check")
-    (is (= 3 (:version (asks/answer! root "s1" "p" [{:op "addOption" :question "evict" :body arc}])))
-        "so it can be added again")))
 
 (deftest a-broken-answers-file-reads-as-empty-for-readers-only
   (let [root (fresh)]

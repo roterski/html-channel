@@ -6,6 +6,8 @@
   A revision comes as {rev mode html}. mode \"reload\" (the page runs script of
   its own, or has statecharts or explorable controls, which a morph would break)
   reloads once the queue is sent. mode \"morph\":
+    0. the kit keeps what the reader made that the morph would take (`before-morph!`:
+       what they were typing in an ask's fold, and which folds were open);
     1. idiomorph morphs <head> and <body> to the new markup, keeping the nodes
        the kit marks data-hc-kit (the code-links bar, Download, the depth switch,
        Clear carried answers) and the answer states it set (data-state); every
@@ -30,11 +32,12 @@
   (decide.core/check!) nor changes the online banner."
   (:require [decide.core :as core]))
 
+;; :before-morph! (fn []), from start!
 ;; :after-morph!  (fn []) -> Promise, from start!
 ;; :applying      true while a revision is being applied
 ;; :waiting       the newest event that arrived meanwhile, else nil
 ;; :close         closes the open stream, else nil
-(def state (atom {:after-morph! nil :applying false :waiting nil :close nil}))
+(def state (atom {:before-morph! nil :after-morph! nil :applying false :waiting nil :close nil}))
 
 (def idiomorph-promise (atom nil))
 
@@ -105,6 +108,7 @@
     (do (js-await (core/flush!))
         (let [Idiomorph (js-await (idiomorph!))
               p (place)]
+          ((:before-morph! @state))
           (morph! Idiomorph (:html ev))
           (core/set-revision! (:rev ev))
           (core/show-answers!)
@@ -177,10 +181,11 @@
 
 (defn start!
   "Follows the page's revisions once its answers are loaded and the page has
-  loaded; never during a headless check. `after-morph!` is (fn []) -> Promise:
-  the kit renders the morphed page again.
+  loaded; never during a headless check. `before-morph!` is (fn []): the kit
+  keeps what a morph would take that the reader made; `after-morph!` is
+  (fn []) -> Promise: the kit renders the morphed page again.
   Pre: decide.core has started."
-  [{:keys [after-morph!]}]
-  (swap! state assoc :after-morph! after-morph!)
+  [{:keys [before-morph! after-morph!]}]
+  (swap! state assoc :before-morph! before-morph! :after-morph! after-morph!)
   (when-not (checking?)
     (core/on-loaded! subscribe-after-load!)))
