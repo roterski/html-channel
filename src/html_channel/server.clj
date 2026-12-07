@@ -5,8 +5,9 @@
     GET  /_health                        {ok, owner_pid, mounts}
     GET  /_kit/<file>                    runtime files from the classpath
     GET  /                               index of pages
-    GET  /<mount>/<session>/<file>       static file; a page gets its rev checked first and is
-                                         served with ids on its controls (compose/stamp-ids)
+    GET  /<mount>/<session>/<file>       static file; a page is served as the snapshot of its
+                                         current rev, with ids on its controls and its rev
+                                         stamped (compose/served-page)
     GET  /<mount>/<session>/<page>       302 to <page>.html when that page exists and no
                                          file is named <page>; agents sometimes drop the .html
     GET  /<mount>/<session>/_rev?page=   {rev asks}: the page's revision and its answers
@@ -181,17 +182,20 @@
           (json-resp {:ok true}))
 
       (= request-method :get)
-      (do (when-let [[_ page] (re-matches #"([a-z0-9][a-z0-9-]*)\.html" rest)]
-            (store/current-rev! root session page))
-          (let [dir (store/session-dir root session)]
-            (if-let [f (file-under dir rest)]
-              (if (re-matches #"[a-z0-9][a-z0-9-]*\.html" rest)
-                (respond 200 (content-type rest) (compose/stamp-ids (slurp (fs/file f))))
-                (respond 200 (content-type rest) (fs/file f)))
-              (if (and (re-matches #"[a-z0-9][a-z0-9-]*" rest) (file-under dir (str rest ".html")))
-                ;; `uri` is the raw request path, so mount and session stay as sent
-                (redirect (str uri ".html" (when (seq query-string) (str "?" query-string))))
-                (not-found)))))
+      (let [page (second (re-matches #"([a-z0-9][a-z0-9-]*)\.html" rest))
+            rev (when page (store/current-rev! root session page))
+            dir (store/session-dir root session)]
+        (if-let [f (file-under dir rest)]
+          (if (and page (pos? rev))
+            ;; the revision just snapshotted, not the file, which may change meanwhile;
+            ;; the page says which revision it is (compose/served-page)
+            (respond 200 (content-type rest)
+                     (compose/served-page (slurp (fs/file (store/snapshot-file root session page rev))) rev))
+            (respond 200 (content-type rest) (fs/file f)))
+          (if (and (re-matches #"[a-z0-9][a-z0-9-]*" rest) (file-under dir (str rest ".html")))
+            ;; `uri` is the raw request path, so mount and session stay as sent
+            (redirect (str uri ".html" (when (seq query-string) (str "?" query-string))))
+            (not-found))))
 
       :else (not-found))))
 

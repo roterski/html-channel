@@ -269,3 +269,19 @@
       (let [ds (:decisions (store/effective root "s1" "p"))]
         (is (= 1 (get-in ds ["a" :rev])) "a changed since revision 1")
         (is (= 1 (get-in ds ["b" :rev])) "b changed since revision 1, though not since 2")))))
+
+(deftest the-questions-cache-is-bounded
+  (let [root (temp-dir)
+        page (fn [v] (str "<p>" v "</p><section data-question=\"q\"><input data-decision=\"q\"></section>"))]
+    (with-redefs [store/questions-memo-size 2]
+      (reset! store/questions-memo {:qs {} :order []})
+      (write-page! root "s1" "p" (page "a"))
+      (store/append-entry! root "s1" {:page "p" :id "q" :value "x"})
+      ;; each rewrite outside q's container compares revision 1 with the new one
+      (doseq [v ["b" "c" "d"]]
+        (write-page! root "s1" "p" (page v))
+        (is (= (store/current-rev! root "s1" "p") (get-in (store/effective root "s1" "p") [:decisions "q" :rev]))
+            "q's container is unchanged: q counts at the new revision"))
+      (let [{:keys [qs order]} @store/questions-memo]
+        (is (= 2 (count qs) (count order)) "only the newest two snapshots are kept")
+        (is (= (set (keys qs)) (set order)))))))

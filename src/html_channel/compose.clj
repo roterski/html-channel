@@ -197,3 +197,23 @@
   [html]
   (into #{} (mapcat #(some-> (attr (:attrs %) "data-live") str/trim not-empty (str/split #"\s+")))
         (start-tags html)))
+
+;; ---- the revision a page shows --------------------------------------------------------
+
+(defn stamp-revision
+  "`html` with <meta name=\"hc-rev\" content=\"`rev`\"> first in its <head>, else
+  after its <html> or doctype tag, else first: the page tells the kit which
+  revision it is, since the file may change between serving it and the kit's
+  first load of its answers."
+  [html rev]
+  (let [meta (str "<meta name=\"hc-rev\" content=\"" rev "\">")]
+    (if-let [m (some #(re-find % html) [#"(?i)<head\b[^>]*>" #"(?i)<html\b[^>]*>" #"(?i)<!doctype[^>]*>"])]
+      (let [i (+ (str/index-of html m) (count m))]
+        (str (subs html 0 i) meta (subs html i)))
+      (str meta html))))
+
+(defn served-page
+  "Revision `rev` of a page, `html`, as the server sends it: an id on every
+  answer control and the revision stamped. Pre: `html` is that revision's snapshot."
+  [html rev]
+  (stamp-revision (stamp-ids html) rev))

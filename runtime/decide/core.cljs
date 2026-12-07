@@ -16,6 +16,8 @@
   A transport is {:page id
                   :session id
                   :mode  \"served\" | \"share\"   ; share: an offline copy, answers kept in the browser
+                  :page-rev n | nil   ; served only: the revision the page's markup is
+                                      ; (its hc-rev meta, stamped by the server)
                   :events (fn [rev handlers]) -> close fn   ; served only: the page's newer
                                                        ; revisions (decide.morph); handlers
                                                        ; {:page (fn [event]) :open (fn []) :error (fn [])}
@@ -30,10 +32,10 @@
   Kit modules that start once the answers are loaded (decide.morph) register
   with on-loaded!.
 
-  Online: with a transport that has :events, the page is online while its event
-  stream is open (decide.morph calls set-online!); otherwise while polls reach
-  the server. A newer revision arrives by the event stream; only when the stream
-  isn't open does a poll that sees one reload the page.
+  Online: the page is online while polls reach the server. A newer revision
+  arrives by the event stream (decide.morph); only when the stream isn't open
+  does a poll that sees one reload the page. The stream never sets the online
+  state: it opens only after the page has loaded, and a proxy may hold it up.
 
   Kit modules that follow answers (decide.moot) register with on-answers-shown!:
   they run after every recorded answer and every restore, once the controls show it.
@@ -464,10 +466,15 @@
   [f]
   (swap! loaded-listeners conj f))
 
-(defn ^:async load! []
+(defn ^:async load!
+  "Loads the page's answers and shows them. The page shows the revision its
+  markup is (the transport's :page-rev), which the server may already have
+  passed: the event stream then brings the newer one."
+  []
   (when-let [eff (js-await ((:load @transport)))]
-    (swap! state assoc :rev (:rev eff) :done (true? (:done eff)) :open-asks (or (:asks eff) []))
-    (restore! (:decisions eff) (:rev eff))
+    (let [rev (or (:page-rev @transport) (:rev eff))]
+      (swap! state assoc :rev rev :done (true? (:done eff)) :open-asks (or (:asks eff) []))
+      (restore! (:decisions eff) rev))
     (show-deeper! (:deeper eff))
     (doseq [f @loaded-listeners] (call-listener! f))))
 
@@ -496,15 +503,15 @@
 
 (defn ^:async check!
   "Health and revision poll: once the page has loaded its answers, claims closed
-  tabs' unsent answers; refreshes this tab's mirror, toggles the banner (without
-  an event stream), flushes the queue, loads the page's answers once, and reloads
+  tabs' unsent answers; refreshes this tab's mirror, toggles the banner, flushes
+  the queue, loads the page's answers once, and reloads
   when the page has a newer revision that no open event stream brings."
   []
   (when (some? (:rev @state)) (js-await (claim-orphaned-queues-once!)))
   (when (seq (:queue @state)) (mirror-queue!))
   (let [poll (js-await ((:poll @transport)))
         rev (:rev poll)]
-    (when-not (:events @transport) (set-online! (some? rev)))
+    (set-online! (some? rev))
     (when (some? rev)
       (let [drained (if (seq (:queue @state)) (js-await (flush!)) true)
             loaded (:rev @state)]

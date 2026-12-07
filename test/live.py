@@ -29,12 +29,13 @@ PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <section data-question="ttl" data-show-when="cache=redis" id="ttl-q"><h2>TTL</h2>
   <input data-decision="ttl" id="ttl">
 </section>
+<p data-tier="1" data-show-when="cache=redis" id="deep">Redis tuning detail.</p>
 <section data-question="extra"><h2>Extras</h2>
   <label data-value="15"><input type="checkbox" data-decision="metrics"> Metrics</label>
   <input data-decision="seats">
 </section>
 <p id="summary">Cache: <b id="cache-text" data-text-of="cache"></b>,
-  cost <b id="cost" data-sum="cache metrics seats"></b>,
+  cost <b id="cost" data-sum="cache metrics seats"></b>, <i id="metrics-text" data-text-of="metrics"></i>,
   <span id="flag" data-class-when="ttl= : warn">no TTL yet</span></p>
 <section id="estimate" data-live="cache">%s</section>
 <p data-show-when="cache=" id="bad-1" data-text-of="ghost">x</p>
@@ -50,7 +51,7 @@ def page_html(estimate="<p>Pick a cache for an estimate.</p>"):
 
 def snap(page):
     return page.evaluate("""() => ({
-      ttl_hidden: document.getElementById('ttl-q').hidden,
+      ttl_hidden: document.getElementById('ttl-q').classList.contains('hc-hidden-by-answer'),
       cache_text: document.getElementById('cache-text').textContent,
       cost: document.getElementById('cost').textContent,
       warn: document.getElementById('flag').classList.contains('warn'),
@@ -63,7 +64,7 @@ def bindings(page, label):
     if s0 != {"ttl_hidden": True, "cache_text": "", "cost": "0", "warn": True}:
         fail("%s, at start: %s" % (label, s0))
     page.click("button[data-choice=redis]")
-    s1 = page.evaluate("""() => { return {ttl_hidden: document.getElementById('ttl-q').hidden,
+    s1 = page.evaluate("""() => { return {ttl_hidden: document.getElementById('ttl-q').classList.contains('hc-hidden-by-answer'),
                                          cost: document.getElementById('cost').textContent}; }""")
     if s1 != {"ttl_hidden": False, "cost": "40"}:
         fail("%s, right after choosing Redis: %s" % (label, s1))
@@ -75,6 +76,11 @@ def bindings(page, label):
     s2 = snap(page)
     if s2 != {"ttl_hidden": False, "cache_text": "Redis", "cost": "57.5", "warn": False}:
         fail("%s, answered: %s" % (label, s2))
+    if page.locator("#metrics-text").text_content() != "Metrics":
+        fail("%s: a ticked checkbox's text-of is %r" % (label, page.locator("#metrics-text").text_content()))
+    # review 3: data-show-when composes with the depth switch: a deeper tier stays hidden until found
+    if page.locator("#deep").get_attribute("hidden") != "until-found":
+        fail("%s: data-show-when unhid a deeper tier" % label)
     page.click("button[data-choice=redis]")  # clicking the chosen option again clears it
     s3 = snap(page)
     if (s3["ttl_hidden"], s3["cache_text"], s3["cost"]) != (True, "", "17.5"):

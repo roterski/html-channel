@@ -228,17 +228,33 @@
   [es page answers]
   (filterv #(not (contains? (:resolved answers) (keyword (:ask %)))) (asks-in es page)))
 
-;; [root session page n] -> compose/questions of snapshot n; snapshots never change
-(def ^:private questions-memo (atom {}))
+;; compose/questions of recent snapshots, which never change: {:qs {[root session
+;; page n] questions} :order [key …]}, oldest first, at most `questions-memo-size`
+(def questions-memo (atom {:qs {} :order []}))
+
+(def questions-memo-size
+  "How many snapshots' questions are kept: enough for every page a reader has
+  open, bounded so a server that runs for days doesn't grow without end."
+  256)
+
+(defn- remember-questions!
+  "Keeps `qs` for key `k`, forgetting the oldest kept when there are too many."
+  [k qs]
+  (swap! questions-memo
+         (fn [{:keys [order] :as m}]
+           (let [order (conj order k)
+                 drop-n (max 0 (- (count order) questions-memo-size))]
+             {:qs (apply dissoc (assoc (:qs m) k qs) (take drop-n order))
+              :order (vec (drop drop-n order))}))))
 
 (defn- questions-at
   "compose/questions of revision `n`'s snapshot; {} when it doesn't exist."
   [root session page n]
   (let [k [root session page n]]
-    (or (get @questions-memo k)
+    (or (get-in @questions-memo [:qs k])
         (let [f (snapshot-file root session page n)
               qs (if (fs/regular-file? f) (compose/questions (slurp (fs/file f))) {})]
-          (swap! questions-memo assoc k qs)
+          (remember-questions! k qs)
           qs))))
 
 (defn- current-since?

@@ -28,8 +28,8 @@
   A hidden tab closes its stream, and opens it again when shown: a browser keeps
   at most six connections to the server, and every open stream holds one, so a
   reader's background tabs would otherwise keep new pages from loading. Shown
-  again, the tab gets the revision it missed. While hidden it neither reloads
-  (decide.core/check!) nor changes the online banner."
+  again, the tab gets the revision it missed. While hidden it doesn't reload
+  (decide.core/check!)."
   (:require [decide.core :as core]))
 
 ;; :before-morph! (fn []), from start!
@@ -143,8 +143,8 @@
     (swap! state assoc :close
            (events (:rev @core/state)
                    {:page on-page!
-                    :open (fn [] (swap! core/state assoc :stream-open true) (core/set-online! true))
-                    :error (fn [] (swap! core/state assoc :stream-open false) (core/set-online! false))}))))
+                    :open (fn [] (swap! core/state assoc :stream-open true))
+                    :error (fn [] (swap! core/state assoc :stream-open false))}))))
 
 (defn on-visibility!
   "Closes the stream while the tab is hidden; opens it again when shown."

@@ -134,12 +134,10 @@ const temp__23314__auto___1 = squint_core.get(squint_core.deref(core.transport),
 if (squint_core.truth_(temp__23314__auto___1)) {
 const events_2 = temp__23314__auto___1;
 return squint_core.swap_BANG_(state, squint_core.assoc, "close", events_2(squint_core.get(squint_core.deref(core.state), "rev"), ({"page": on_page_BANG_, "open": (function () {
-squint_core.swap_BANG_(core.state, squint_core.assoc, "stream-open", true);
-return core.set_online_BANG_(true);
+return squint_core.swap_BANG_(core.state, squint_core.assoc, "stream-open", true);
 
 }), "error": (function () {
-squint_core.swap_BANG_(core.state, squint_core.assoc, "stream-open", false);
-return core.set_online_BANG_(false);
+return squint_core.swap_BANG_(core.state, squint_core.assoc, "stream-open", false);
 
 })})));
 };
@@ -180,8 +178,8 @@ return follow_BANG_()} else {
 return window.addEventListener("load", follow_BANG_, ({"once": true}))};
 
 };
-var start_BANG_ = function (p__97) {
-const map___1_3 = p__97;
+var start_BANG_ = function (p__98) {
+const map___1_3 = p__98;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const before_morph_BANG__5 = squint_core.get(map___1_4, "before-morph!");
 const after_morph_BANG__6 = squint_core.get(map___1_4, "after-morph!");

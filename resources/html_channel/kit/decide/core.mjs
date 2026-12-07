@@ -564,18 +564,25 @@ var load_BANG_ = async function () {
 const temp__23314__auto___1 = (await squint_core.get(squint_core.deref(transport), "load")());
 if (squint_core.truth_(temp__23314__auto___1)) {
 const eff_2 = temp__23314__auto___1;
-squint_core.swap_BANG_(state, squint_core.assoc, "rev", squint_core.get(eff_2, "rev"), "done", squint_core.true_QMARK_(squint_core.get(eff_2, "done")), "open-asks", (await (async () => {
-const or_3_4 = squint_core.get(eff_2, "asks");
-if (squint_core.truth_(or_3_4)) {
-return or_3_4} else {
+const rev_3 = (await (async () => {
+const or_4_5 = squint_core.get(squint_core.deref(transport), "page-rev");
+if (squint_core.truth_(or_4_5)) {
+return or_4_5} else {
+return squint_core.get(eff_2, "rev")};
+
+})());
+squint_core.swap_BANG_(state, squint_core.assoc, "rev", rev_3, "done", squint_core.true_QMARK_(squint_core.get(eff_2, "done")), "open-asks", (await (async () => {
+const or_6_7 = squint_core.get(eff_2, "asks");
+if (squint_core.truth_(or_6_7)) {
+return or_6_7} else {
 return []};
 
 })()));
-restore_BANG_(squint_core.get(eff_2, "decisions"), squint_core.get(eff_2, "rev"));
+restore_BANG_(squint_core.get(eff_2, "decisions"), rev_3);
 show_deeper_BANG_(squint_core.get(eff_2, "deeper"));
-for (let G__5 of squint_core.iterable(squint_core.deref(loaded_listeners))) {
-const f_6 = G__5;
-call_listener_BANG_(f_6)
+for (let G__8 of squint_core.iterable(squint_core.deref(loaded_listeners))) {
+const f_9 = G__8;
+call_listener_BANG_(f_9)
 }
 return null;
 };
@@ -614,9 +621,7 @@ if (squint_core.truth_(squint_core.seq(squint_core.get(squint_core.deref(state),
 mirror_queue_BANG_()};
 const poll_1 = (await squint_core.get(squint_core.deref(transport), "poll")());
 const rev_2 = squint_core.get(poll_1, "rev");
-if (squint_core.truth_(squint_core.get(squint_core.deref(transport), "events"))) {
-} else {
-set_online_BANG_(!(rev_2 == null))};
+set_online_BANG_(!(rev_2 == null));
 if (!(rev_2 == null)) {
 const drained_3 = ((squint_core.truth_(squint_core.seq(squint_core.get(squint_core.deref(state), "queue")))) ? ((await flush_BANG_())) : (true));
 const loaded_4 = squint_core.get(squint_core.deref(state), "rev");

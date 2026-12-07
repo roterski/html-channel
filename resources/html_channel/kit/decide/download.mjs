@@ -139,9 +139,9 @@ return b_2.append(s_3);
 
 };
 var after_morph_BANG_ = function () {
-const temp__23314__auto___1 = done_button();
-if (squint_core.truth_(temp__23314__auto___1)) {
-const done_2 = temp__23314__auto___1;
+const temp__23255__auto___1 = done_button();
+if (squint_core.truth_(temp__23255__auto___1)) {
+const done_2 = temp__23255__auto___1;
 if (squint_core.truth_(document.querySelector(".hc-download"))) {
 } else {
 done_2.after(controls())};
@@ -149,7 +149,12 @@ if (squint_core.truth_(document.querySelector(".hc-download-hint"))) {
 return null} else {
 return add_banner_hint_BANG_();
 };
-};
+} else {
+for (let G__3 of squint_core.iterable(document.querySelectorAll(".hc-download, .hc-download-hint"))) {
+const el_4 = G__3;
+el_4.remove()
+}
+return null};
 
 };
 var start_BANG_ = function () {

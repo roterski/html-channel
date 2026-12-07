@@ -56,12 +56,19 @@
     (.addEventListener es "page" (fn [e] (page (js/JSON.parse (.-data e)))))
     (fn [] (.close es))))
 
+(defn page-rev
+  "The revision the page's markup is: its hc-rev meta, which the server stamps
+  on every page it serves; nil when it has none."
+  []
+  (some-> (js/document.querySelector "meta[name=hc-rev]") (.getAttribute "content") (js/parseInt 10)))
+
 (defn transport []
   (let [{:keys [base session page]} (page-context)
         q (str "?page=" (js/encodeURIComponent page))]
     {:page page
      :session session
      :mode "served"
+     :page-rev (page-rev)
      :send! (fn [entry] (post-entry (str base "/_decisions") entry))
      :load (fn [] (get-json (str base "/_decisions" q)))
      :poll (fn [] (get-json (str base "/_rev" q)))

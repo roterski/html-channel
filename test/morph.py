@@ -7,7 +7,7 @@ morphs it in: no reload, the reader's answers, place and the kit's own furniture
 kept, everything the kit renders rendered again. A page that runs script of its
 own still reloads. The stream also drives the offline banner.
 """
-import json, re, time
+import http.server, json, re, threading, time
 from playwright.sync_api import sync_playwright, expect
 from support import Sandbox, entries, fail, run, stop, wait_for, write_page, REPO
 
@@ -59,6 +59,17 @@ def page_html(rev2=False, style=""):
 SCRIPTED = HEAD % "" + """<h1>%s</h1><div id="chart"></div>
 <script>document.getElementById("chart").textContent = "drawn";</script>
 <button data-decision="status" data-choice="done">Done</button></body></html>"""
+
+
+class SlowImage(http.server.BaseHTTPRequestHandler):
+    """An image that takes 4 s: the page's load event waits for it."""
+    def do_GET(self):
+        time.sleep(4)
+        self.send_response(404)
+        self.end_headers()
+
+    def log_message(self, *args):
+        pass
 
 
 def errors(root, s, page, kind=None):
@@ -203,7 +214,7 @@ def main():
             if page.evaluate("window.__marker") != "kept":
                 fail("a tab shown again reloaded instead of morphing")
 
-            # 1.3: the stream drives the banner; a restart brings no reload
+            # 1.3: the banner shows when the server goes away and hides when it's back; no reload
             stop(server)
             expect(page.locator("#decide-offline")).to_be_visible(timeout=2500)
             server = sb.serve(root)
@@ -212,6 +223,41 @@ def main():
                 fail("the page reloaded when the server came back")
             write_page(root, s, "review", page_html(rev2=True).replace("Cache review, rev 2", "Cache review, rev 4"))
             page.wait_for_selector("text=Cache review, rev 4", timeout=5000)
+
+            # review 4: a rewrite that drops Done drops Download with it
+            write_page(root, s, "review", page_html(rev2=True).replace("Cache review, rev 2", "Cache review, report")
+                       .replace('<button data-decision="status" data-choice="done">Done</button>', ""))
+            page.wait_for_selector("text=Cache review, report", timeout=3000)
+            page.wait_for_function("!document.querySelector('.hc-download') && !document.querySelector('.hc-download-hint')",
+                                   timeout=3000)
+
+            # review 1: a page still loading (a slow image) shows the server as up, from the first poll
+            slow = http.server.ThreadingHTTPServer(("127.0.0.1", PORT + 50), SlowImage)
+            threading.Thread(target=slow.serve_forever, daemon=True).start()
+            write_page(root, s, "slow", page_html().replace("<h1>", '<img src="http://127.0.0.1:%d/pic.png"><h1>' % (PORT + 50)))
+            t0 = time.time()
+            slow_page = browser.new_page()
+            slow_page.goto(sb.url(root, s, "slow"), wait_until="commit")
+            expect(slow_page.locator("#decide-offline")).to_be_hidden(timeout=2500)
+            if time.time() - t0 > 2.5 or slow_page.evaluate("document.readyState") == "complete":
+                fail("the banner hid only once the page had loaded")
+            slow_page.close()
+            slow.shutdown()
+
+            # review 2: a rewrite between serving the page and its first load still reaches the tab
+            write_page(root, s, "race", page_html())
+            race = browser.new_page()
+            raced = []
+            def rewrite_first(route):
+                if not raced and route.request.method == "GET":
+                    raced.append(True)
+                    write_page(root, s, "race", page_html().replace("Cache review", "Cache review, raced"))
+                    time.sleep(0.6)  # the server's watcher snapshots it meanwhile
+                route.continue_()
+            race.route("**/_decisions?page=race", rewrite_first)
+            race.goto(sb.url(root, s, "race"))
+            race.wait_for_selector("text=Cache review, raced", timeout=5000)
+            race.close()
 
             # a page that runs script of its own still reloads
             page.goto(sb.url(root, s, "scripted"))

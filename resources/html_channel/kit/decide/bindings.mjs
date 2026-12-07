@@ -62,11 +62,32 @@ const n_1 = squint_core.reduce(squint_core._PLUS_, 0, squint_core.keep(option_va
 return `${(Math.round((n_1 * 100)) / 100)}`;
 
 };
+var hidden_class = "hc-hidden-by-answer";
 var text_of_answer = function (id) {
-const v_1 = moot.answer_of(id);
-if (squint_core._EQ_("", v_1)) {
+const temp__23255__auto___1 = squint_core.some((function (_PERCENT_1) {
+if (("checkbox" === _PERCENT_1.type)) {
+return _PERCENT_1;
+};
+
+}), moot.controls(id));
+if (squint_core.truth_(temp__23255__auto___1)) {
+const box_2 = temp__23255__auto___1;
+const label_3 = moot.radio_label(box_2);
+if (squint_core.truth_((() => {
+const and_4_5 = box_2.checked;
+if (squint_core.truth_(and_4_5)) {
+return !squint_core._EQ_(label_3, box_2)} else {
+return and_4_5};
+
+})())) {
+return moot.text_of(label_3)} else {
+return ""};
+} else {
+const v_6 = moot.answer_of(id);
+if (squint_core._EQ_("", v_6)) {
 return ""} else {
-return moot.answer_label(id, v_1)};
+return moot.answer_label(id, v_6)};
+};
 
 };
 var update_BANG_ = function () {
@@ -79,7 +100,7 @@ const map___5_7 = moot.parse_terms(w_4);
 const map___5_8 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___5_7))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___5_7))) ? (map___5_7) : (squint_core.seq_to_map_for_destructuring(map___5_7)))) : (map___5_7));
 const terms_9 = squint_core.get(map___5_8, "terms");
 if (squint_core.truth_(terms_9)) {
-el_2.hidden = squint_core.not(holds_QMARK_(terms_9))}};
+el_2.classList.toggle(hidden_class, squint_core.not(holds_QMARK_(terms_9)))}};
 const temp__23314__auto___10 = el_2.getAttribute("data-class-when");
 if (squint_core.truth_(temp__23314__auto___10)) {
 const w_11 = temp__23314__auto___10;
@@ -216,4 +237,4 @@ return report_later_BANG_(report_BANG_);
 
 };
 
-export { sum_of, update_BANG_, after_morph_BANG_, parse_class_when, report_later_BANG_, option_value, words, report_problems_BANG_, problems, unanswered_ids, start_BANG_, settle_ms, holds_QMARK_, answered_QMARK_, text_of_answer, selector }
+export { sum_of, update_BANG_, after_morph_BANG_, parse_class_when, report_later_BANG_, option_value, words, report_problems_BANG_, problems, unanswered_ids, start_BANG_, settle_ms, hidden_class, holds_QMARK_, answered_QMARK_, text_of_answer, selector }

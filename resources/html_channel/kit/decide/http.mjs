@@ -86,6 +86,14 @@ return es_8.close();
 };
 
 };
+var page_rev = function () {
+const G__83_1 = document.querySelector("meta[name=hc-rev]");
+const G__83_2 = (((G__83_1 == null)) ? (null) : (G__83_1.getAttribute("content")));
+if ((G__83_2 == null)) {
+return null} else {
+return parseInt(G__83_2, 10)};
+
+};
 var transport = function () {
 const map___1_3 = page_context();
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
@@ -93,23 +101,23 @@ const base_5 = squint_core.get(map___1_4, "base");
 const session_6 = squint_core.get(map___1_4, "session");
 const page_7 = squint_core.get(map___1_4, "page");
 const q_8 = `${"?page="}${encodeURIComponent(page_7)??''}`;
-return ({"page": page_7, "session": session_6, "mode": "served", "send!": (function (entry) {
-return post_entry(`${base_5??''}${"/_decisions"}`, entry);
-
-}), "load": (function () {
+return ({"load": (function () {
 return get_json(`${base_5??''}${"/_decisions"}${q_8}`);
 
-}), "poll": (function () {
-return get_json(`${base_5??''}${"/_rev"}${q_8}`);
+}), "send!": (function (entry) {
+return post_entry(`${base_5??''}${"/_decisions"}`, entry);
 
 }), "events": (function (rev, handlers) {
 return events(`${base_5??''}${"/_events"}${q_8}`, rev, handlers);
 
+}), "mode": "served", "page": page_7, "poll": (function () {
+return get_json(`${base_5??''}${"/_rev"}${q_8}`);
+
 }), "answers": (function () {
 return get_answers(`${base_5??''}${"/"}${encodeURIComponent(page_7)??''}${".asks.json"}`);
 
-})});
+}), "page-rev": page_rev(), "session": session_6});
 
 };
 
-export { page_context, get_json, post_entry, get_answers, events, transport }
+export { page_context, get_json, post_entry, get_answers, events, page_rev, transport }

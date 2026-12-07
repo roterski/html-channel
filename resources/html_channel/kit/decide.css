@@ -207,6 +207,9 @@ html.decide-share .hc-ask-form, html.decide-share .hc-ask-toggle { display: none
 .hc-ask-closed-note { display: none; font-size: .85em; color: var(--hc-muted); }
 html.hc-asks-closed .hc-ask-form { display: none; }
 html.hc-asks-closed .hc-ask-closed-note { display: block; margin-top: .4rem; }
+/* data-show-when whose terms don't hold (decide.bindings): a class, so it composes with the depth switch's hidden. */
+.hc-hidden-by-answer { display: none !important; }
+
 /* An answer, until it has been seen. */
 [data-ask-badge] { outline: 2px solid var(--hc-accent); outline-offset: 3px; border-radius: 2px; }
 [data-ask-badge]::before {

@@ -111,7 +111,7 @@
     (testing "the page GET checks the rev, so it snapshots"
       (let [r (req :get (str base "p.html"))]
         (is (= 200 (:status r)))
-        (is (= "<p>v1</p>" (:body r)))
+        (is (= "<meta name=\"hc-rev\" content=\"1\"><p>v1</p>" (:body r)))
         (is (fs/exists? (fs/path root "s1" "p@1.html")))))
     (is (= {:rev 1 :asks 0} (body-json (req :get (str base "_rev") "page=p" nil))))
     (is (= 200 (:status (req :post (str base "_decisions") nil "{\"page\":\"p\",\"id\":\"a\",\"value\":\"x\"}"))))
@@ -176,7 +176,7 @@
         (testing "a page URL without .html follows the redirect to the page"
           (let [r (hc/get (str "http://127.0.0.1:" port base "p") {:throw false})]
             (is (= 200 (:status r)))
-            (is (= "<p>v1</p>" (:body r))))))
+            (is (= "<meta name=\"hc-rev\" content=\"1\"><p>v1</p>" (:body r))))))
       (testing "a second bind on the same port fails, so only one owner"
         (is (nil? (server/try-bind port))))
       (finally (http-kit-stop stop)))))

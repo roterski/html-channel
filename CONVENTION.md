@@ -327,9 +327,9 @@ These attributes show answers and follow them, with no page script.
 
 | Attribute | Does |
 |---|---|
-| `data-show-when="TERMS"` | the element shows while `TERMS` hold, and is hidden otherwise |
+| `data-show-when="TERMS"` | the element shows while `TERMS` hold, and is hidden otherwise; it combines with `data-tier` on the same element |
 | `data-class-when="TERMS : CLASS …"` | the classes are on the element while `TERMS` hold |
-| `data-text-of="ID"` | the element's text is the answer as the reader sees it: the chosen button's text, the checked radio's label, the select option's text, the field's text; empty while unanswered |
+| `data-text-of="ID"` | the element's text is the answer as the reader sees it: the chosen button's text, the checked radio's label, the select option's text, the field's text, a ticked checkbox's label; empty while unanswered or unticked |
 | `data-sum="ID …"` | the element's text is the sum of the `data-value` of each chosen button, checked radio or ticked checkbox (on the control or its `<label>`), and of the number in each field |
 
 ```html

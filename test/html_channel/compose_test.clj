@@ -45,3 +45,14 @@
   (is (not (compose/morph-safe? "<input data-scrub=\"x\">")))
   (is (not (compose/morph-safe? "<meta name=\"hc-kind\" content=\"explorable\">")))
   (is (compose/morph-safe? "<a data-settings=\"1\">") "only data-set itself counts"))
+
+(deftest stamp-revision
+  (testing "first in <head>, else after <html> or the doctype, else first"
+    (is (= "<!doctype html><html><head lang=\"en\"><meta name=\"hc-rev\" content=\"3\"><title>t</title></head>"
+           (compose/stamp-revision "<!doctype html><html><head lang=\"en\"><title>t</title></head>" 3)))
+    (is (= "<html><meta name=\"hc-rev\" content=\"3\"><body>" (compose/stamp-revision "<html><body>" 3)))
+    (is (= "<!DOCTYPE html><meta name=\"hc-rev\" content=\"3\"><p>x</p>" (compose/stamp-revision "<!DOCTYPE html><p>x</p>" 3)))
+    (is (= "<meta name=\"hc-rev\" content=\"3\"><p>x</p>" (compose/stamp-revision "<p>x</p>" 3))))
+  (testing "served-page: ids and the revision"
+    (is (= "<meta name=\"hc-rev\" content=\"2\"><input id=\"a\" data-decision=\"a\">"
+           (compose/served-page "<input data-decision=\"a\">" 2)))))

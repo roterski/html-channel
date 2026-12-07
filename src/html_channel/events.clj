@@ -10,7 +10,7 @@
         event: page
         data: {\"rev\": n, \"mode\": \"morph\"|\"reload\", \"html\": \"…\"}
       sent whenever the page has a revision newer than the tab's. html is the
-      page as served (html-channel.compose/stamp-ids); mode is reload unless both
+      page as served (html-channel.compose/served-page); mode is reload unless both
       the tab's revision and the new one are compose/morph-safe?.
 
   Watching: the process that owns the port polls, every `poll-ms`, the page file
@@ -62,7 +62,7 @@
         old (when (pos? from) (snapshot-html page-key from))]
     {:rev rev
      :mode (if (and old (compose/morph-safe? old) (compose/morph-safe? html)) "morph" "reload")
-     :html (compose/stamp-ids html)}))
+     :html (compose/served-page html rev)}))
 
 (defn- send-event!
   "Sends `ev` on `ch` and records the tab's new revision. False when the stream is closed."

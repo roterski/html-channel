@@ -118,14 +118,16 @@
       (.append b s))))
 
 (defn after-morph!
-  "Gives a morphed page the Download it lacks: Done is new in the rewrite, or the
-  banner is. Download kept through the morph stays as it is."
+  "Gives a morphed page the Download it lacks (Done is new in the rewrite, or the
+  banner is), or takes it away from one the rewrite made report-only."
   []
-  (when-let [done (done-button)]
-    (when-not (js/document.querySelector ".hc-download")
-      (.after done (controls)))
-    (when-not (js/document.querySelector ".hc-download-hint")
-      (add-banner-hint!))))
+  (if-let [done (done-button)]
+    (do (when-not (js/document.querySelector ".hc-download")
+          (.after done (controls)))
+        (when-not (js/document.querySelector ".hc-download-hint")
+          (add-banner-hint!)))
+    (doseq [el (js/document.querySelectorAll ".hc-download, .hc-download-hint")]
+      (.remove el))))
 
 (defn start!
   "Adds Download next to Done; a page without Done (report-only) gets nothing.

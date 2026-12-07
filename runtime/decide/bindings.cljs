@@ -2,11 +2,13 @@
   "Kit attributes that show answers and follow them, without page script
   (CONVENTION, Kit attributes). TERMS is moot's grammar: ID=VALUE, ID=V1|V2,
   ID= for unanswered, separated by spaces, holding when any term holds.
-    data-show-when=\"TERMS\"            the element shows while TERMS hold, else is hidden
+    data-show-when=\"TERMS\"            the element shows while TERMS hold, else is hidden by
+                                      the kit class hc-hidden-by-answer, not the hidden
+                                      attribute, which the depth switch (decide.tiers) uses
     data-class-when=\"TERMS : CLASS…\"  the classes are on the element while TERMS hold
     data-text-of=\"ID\"                 the element's text is the answer as the reader sees
-                                      it: a chosen option's label, a field's text; empty
-                                      while unanswered
+                                      it: a chosen option's label, a field's text, a ticked
+                                      checkbox's label; empty while unanswered or unticked
     data-sum=\"ID …\"                   the element's text is the sum of the chosen options'
                                       data-value and the fields' numbers; others count 0
   They are evaluated in the browser, offline copies included, after every
@@ -64,9 +66,17 @@
   (let [n (reduce + 0 (keep option-value (mapcat moot/controls ids)))]
     (str (/ (js/Math.round (* n 100)) 100))))
 
-(defn text-of-answer [id]
-  (let [v (moot/answer-of id)]
-    (if (= "" v) "" (moot/answer-label id v))))
+(def hidden-class "hc-hidden-by-answer")
+
+(defn text-of-answer
+  "Answer `id` as the reader sees it: a ticked checkbox's label (empty unticked,
+  or with no label), an option's label, a field's text; empty while unanswered."
+  [id]
+  (if-let [box (some #(when (= "checkbox" (.-type %)) %) (moot/controls id))]
+    (let [label (moot/radio-label box)]
+      (if (and (.-checked box) (not= label box)) (moot/text-of label) ""))
+    (let [v (moot/answer-of id)]
+      (if (= "" v) "" (moot/answer-label id v)))))
 
 (defn update!
   "Shows every binding's answer now."
@@ -74,7 +84,7 @@
   (doseq [el (js/Array.from (js/document.querySelectorAll selector))]
     (when-let [w (.getAttribute el "data-show-when")]
       (let [{:keys [terms]} (moot/parse-terms w)]
-        (when terms (set! (.-hidden el) (not (holds? terms))))))
+        (when terms (.toggle (.-classList el) hidden-class (not (holds? terms))))))
     (when-let [w (.getAttribute el "data-class-when")]
       (let [{:keys [terms classes]} (parse-class-when w)]
         (when terms
