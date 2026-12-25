@@ -1,19 +1,19 @@
 import * as squint_core from '../squint-core.js';
 var declared_libs = function () {
-const G__147_1 = document.querySelector("meta[name=hc-libs]");
-const G__147_2 = (((G__147_1 == null)) ? (null) : (G__147_1.getAttribute("content")));
-const G__147_3 = (((G__147_2 == null)) ? (null) : (G__147_2.split(/[\s,]+/)));
-if ((G__147_3 == null)) {
+const G__150_1 = document.querySelector("meta[name=hc-libs]");
+const G__150_2 = (((G__150_1 == null)) ? (null) : (G__150_1.getAttribute("content")));
+const G__150_3 = (((G__150_2 == null)) ? (null) : (G__150_2.split(/[\s,]+/)));
+if ((G__150_3 == null)) {
 return null} else {
-return G__147_3.filter((function (_PERCENT_1) {
+return G__150_3.filter((function (_PERCENT_1) {
 return (_PERCENT_1.length > 0);
 
 }))};
 
 };
 var import_adapter = function (lib) {
-const G__148_1 = lib;
-switch (G__148_1) {case "mermaid":
+const G__151_1 = lib;
+switch (G__151_1) {case "mermaid":
 return import("../viz/mermaid.mjs");
 
 break;

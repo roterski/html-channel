@@ -56,3 +56,18 @@
   (testing "served-page: ids and the revision"
     (is (= "<meta name=\"hc-rev\" content=\"2\"><input id=\"a\" data-decision=\"a\">"
            (compose/served-page "<input data-decision=\"a\">" 2)))))
+
+(def several
+  (str "<section data-question=\"s\"><input type=\"checkbox\" data-decision=\"s\" value=\"a\">"
+       "<INPUT data-decision=s TYPE=checkbox value='b c'><input type=checkbox data-decision=s></section>"
+       "<input type=\"checkbox\" data-decision=\"lone\" value=\"yes\">"))
+
+(deftest several-answers
+  (testing "checkboxes sharing an id are a multi-choice; a lone one isn't, whatever its value"
+    (is (= {"s" ["a" "b c"]} (compose/multi-choice-values several))))
+  (testing "each box of a multi-choice gets an id of its own; a lone box keeps its question's"
+    (let [out (compose/stamp-ids several)]
+      (is (str/includes? out "id=\"s--a\""))
+      (is (str/includes? out "id=\"s--b_c\""))
+      (is (str/includes? out "id=\"s\""))
+      (is (str/includes? out "id=\"lone\"")))))

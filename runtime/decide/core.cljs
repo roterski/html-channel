@@ -4,7 +4,9 @@
   Pages carry only markup:
     <button data-decision=\"x\" data-choice=\"a\">     one choice per decision id
     <input|textarea|select data-decision=\"y\">       free-form value, saved on change
-    <input type=checkbox data-decision=\"z\">         saved as true/false
+    <input type=checkbox data-decision=\"z\">         saved as true/false; two or more
+                                                    sharing an ID are a multi-choice,
+                                                    saved as a list (decide.picks)
     <button data-deeper=\"target\">                  a request to go deeper, saved as id \"deeper\"
   The kit's asks (decide.asks) are requests too, saved as id \"ask\".
     <div id=\"decide-offline\">…</div>                visible until the server answers
@@ -45,7 +47,8 @@
 
   Element states: data-state=\"pending\" until the transport confirms, then
   \"saved\"; \"rejected\" when the server refused the answer itself (reported
-  as a page error); \"carried\" for an answer restored from an earlier revision.")
+  as a page error); \"carried\" for an answer restored from an earlier revision."
+  (:require [decide.picks :as picks]))
 
 (def transport (atom nil))
 
@@ -250,15 +253,25 @@
 
 ;; ---- element values ----------------------------------------------------------
 
-(defn el-value [el]
+(defn el-value
+  "The answer control `el` alone gives. Pre: `el` isn't a box of a multi-choice,
+  whose answer takes all its boxes (record-control!)."
+  [el]
   (if (= "checkbox" (.-type el)) (.-checked el) (.-value el)))
+
+(defn checked-by?
+  "Whether answer `v` ticks checkbox `el`: a multi-choice's box when it is among
+  the picks; a yes/no box when true. A list on a yes/no box is from before a
+  revision left it alone on its ID: it ticks the box it picks."
+  [el v]
+  (if (or (array? v) (picks/pick-box? el)) (picks/picked? el v) (boolean v)))
 
 (defn show-value!
   "Shows `v` on `el`; nil empties it."
   [el v]
   (cond
     (= "BUTTON" (.-tagName el)) (.toggle (.-classList el) "chosen" (= v (.. el -dataset -choice)))
-    (= "checkbox" (.-type el)) (set! (.-checked el) (boolean v))
+    (= "checkbox" (.-type el)) (set! (.-checked el) (checked-by? el v))
     (= "radio" (.-type el)) (set! (.-checked el) (= v (.-value el)))
     :else (set! (.-value el) (if (nil? v) "" v))))
 
@@ -360,7 +373,7 @@
                                  (cond
                                    (= "BUTTON" (.-tagName el)) (not= (.contains (.-classList el) "chosen")
                                                                      (= v (.. el -dataset -choice)))
-                                   (= "checkbox" (.-type el)) (not= (.-checked el) (boolean v))
+                                   (= "checkbox" (.-type el)) (not= (.-checked el) (checked-by? el v))
                                    (= "radio" (.-type el)) (not= (.-checked el) (= v (.-value el)))
                                    :else (not= (.-value el) (if (nil? v) "" (str v)))))
                                (remove being-typed-in? (js/Array.from (els-for id))))]
@@ -411,10 +424,20 @@
           (.add (.-classList btn) "chosen")
           (record! "deeper" (.. btn -dataset -deeper)))))))
 
+(defn record-control!
+  "Records the answer control `el` now gives. A box of a multi-choice gives its
+  question's whole list; one that can't be ticked records nothing."
+  [el]
+  (let [id (.. el -dataset -decision)]
+    (if (picks/pick-box? el)
+      (when-let [taken (picks/take-change! el (:value (get @answers id)))]
+        (record! id (:answer taken)))
+      (record! id (el-value el)))))
+
 (defn on-change [e]
   (let [el (.-target e)]
     (when (and (.. el -dataset -decision) (not= "BUTTON" (.-tagName el)))
-      (record! (.. el -dataset -decision) (el-value el)))))
+      (record-control! el))))
 
 ;; ---- closed tabs' queues -------------------------------------------------
 
@@ -556,7 +579,7 @@
     (set! (.-early js/window.htmlChannel) nil)
     (doseq [a early]
       (if-let [el (.-el a)]
-        (record! (.. el -dataset -decision) (el-value el))
+        (record-control! el)
         (record-from-page! (.-id a) (.-value a))))))
 
 (defn start! [t]

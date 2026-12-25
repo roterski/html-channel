@@ -4,12 +4,12 @@
   answer lands in that question without a reload or a new revision.
 
   Anchors use the Moot key grammar: ID for a question (its data-question
-  container), ID=VALUE for one of its button or radio options.
+  container), ID=VALUE for one of a question's button, radio or multi-choice options.
 
   The page gets a fold, folded behind a \"more…\" toggle, on every data-question
   container and every option, except under [data-ask=off], in diffs, on Done and
   in offline copies. A question's fold goes at the end of its container; an
-  option's toggle right after it (after its label, for a radio), and its panel after the nearest block holding
+  option's toggle right after it (after its label, for a radio or box), and its panel after the nearest block holding
   the option, or in [data-ask-slot=\"ID=VALUE\"] when the page has one.
 
   An ask is recorded through the answer queue as id \"ask\" with the value
@@ -37,7 +37,8 @@
   Problems are errors of kind \"ask\": an answer whose anchor isn't on the page,
   a malformed answers file, and, once the page settles, a question with no
   data-question container (it gets no fold)."
-  (:require [decide.core :as core]))
+  (:require [decide.core :as core]
+            [decide.picks :as picks]))
 
 ;; :report! :rescan!  from start!
 ;; :share?            an offline copy: answers shown read-only, no folds to ask in
@@ -123,10 +124,12 @@
         (js/document.querySelector (str "label[for=\"" (js/CSS.escape (.-id input)) "\"]")))
       input))
 
-(defn option-sel [] "button[data-decision][data-choice], input[type=radio][data-decision]")
+(defn option-sel []
+  "button[data-decision][data-choice], input[type=radio][data-decision], input[type=checkbox][data-decision][value]")
 
 (defn option? [el]
   (and (.matches el (option-sel))
+       (or (not= "checkbox" (.-type el)) (picks/pick-box? el))
        (not= "status" (.. el -dataset -decision))
        (not (off? el))))
 
@@ -146,7 +149,7 @@
       (.querySelector container "h1, h2, h3, h4, h5, h6")))
 
 (defn label-of
-  "How the reader sees `anchor`: an option's button text or radio label, a
+  "How the reader sees `anchor`: an option's button text or label, a
   question's heading, else the anchor itself."
   [anchor]
   (or (.get labels anchor)
@@ -218,8 +221,8 @@
 
 (defn add-fold!
   "Adds the fold for `anchor`. A question's (`option` nil) goes at the end of
-  its `container`; an option's toggle right after it (inside its label for a
-  radio), its panel after its line (after-option-line) or in its slot.
+  its `container`; an option's toggle right after it (after its label for a
+  radio or box), its panel after its line (after-option-line) or in its slot.
   In share mode: the panel alone, visible, without a form."
   [anchor container option]
   (when-not (.has folds anchor)
@@ -237,7 +240,7 @@
       (if-not option
         (do (when toggle (.append container (el! "div" {"class" "hc-ask-bar"} toggle)))
             (.append container panel))
-        (let [host (if (= "radio" (.-type option)) (radio-label option) option)]
+        (let [host (if (= "BUTTON" (.-tagName option)) option (radio-label option))]
           ;; after the label, never inside it: the label's text is the option's name (moot, context-of)
           (when toggle (.after host toggle))
           (if slot

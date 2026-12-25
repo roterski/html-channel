@@ -1,6 +1,8 @@
 import * as squint_core from '../squint-core.js';
 import * as core from './core.mjs';
 import * as decide_DOT_core from './core.mjs';
+import * as picks from './picks.mjs';
+import * as decide_DOT_picks from './picks.mjs';
 var state = squint_core.atom(({"shown": 0, "file": null, "syncing": false, "started": false}));
 var folds = (new Map());
 var labels = (new Map());
@@ -128,15 +130,19 @@ return input};
 
 };
 var option_sel = function () {
-return "button[data-decision][data-choice], input[type=radio][data-decision]";
+return "button[data-decision][data-choice], input[type=radio][data-decision], input[type=checkbox][data-decision][value]";
 
 };
 var option_QMARK_ = function (el) {
 const and_1_2 = el.matches(option_sel());
 if (squint_core.truth_(and_1_2)) {
+const and_3_4 = ((!("checkbox" === el.type)) || (picks.pick_box_QMARK_(el)));
+if (squint_core.truth_(and_3_4)) {
 if (!("status" === el.dataset.decision)) {
 return squint_core.not(off_QMARK_(el))} else {
 return false}} else {
+return and_3_4};
+} else {
 return and_1_2};
 
 };
@@ -322,7 +328,7 @@ if (squint_core.not(option)) {
 if (squint_core.truth_(toggle_4)) {
 container.append(el_BANG_("div", ({"class": "hc-ask-bar"}), toggle_4))};
 container.append(panel_3)} else {
-const host_6 = ((("radio" === option.type)) ? (radio_label(option)) : (option));
+const host_6 = ((("BUTTON" === option.tagName)) ? (option) : (radio_label(option)));
 if (squint_core.truth_(toggle_4)) {
 host_6.after(toggle_4)};
 if (squint_core.truth_(slot_5)) {

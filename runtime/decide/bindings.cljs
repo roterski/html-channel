@@ -7,8 +7,8 @@
                                       attribute, which the depth switch (decide.tiers) uses
     data-class-when=\"TERMS : CLASS…\"  the classes are on the element while TERMS hold
     data-text-of=\"ID\"                 the element's text is the answer as the reader sees
-                                      it: a chosen option's label, a field's text, a ticked
-                                      checkbox's label; empty while unanswered or unticked
+                                      it: a chosen option's label, a multi-choice's labels,
+                                      a field's text, a ticked checkbox's label; empty while unanswered or unticked
     data-sum=\"ID …\"                   the element's text is the sum of the chosen options'
                                       data-value and the fields' numbers; others count 0
   They are evaluated in the browser, offline copies included, after every
@@ -21,7 +21,8 @@
   attr, a binding or a live region naming an ID no control answers one of kind
   attr or live; each once per element and cause."
   (:require [decide.core :as core]
-            [decide.moot :as moot]))
+            [decide.moot :as moot]
+            [decide.picks :as picks]))
 
 (def selector "[data-show-when], [data-class-when], [data-text-of], [data-sum]")
 
@@ -44,7 +45,7 @@
           (empty? classes) {:error "names no class after its \":\""}
           :else {:terms terms :classes classes})))))
 
-(defn holds? [terms] (some #(moot/term-matches? % (moot/answer-of (:id %))) terms))
+(defn holds? [terms] (some #(moot/term-holds? % (moot/answer-values (:id %))) terms))
 
 (defn option-value
   "The number a chosen option or a field adds to a sum: data-value on a chosen
@@ -70,13 +71,20 @@
 
 (defn text-of-answer
   "Answer `id` as the reader sees it: a ticked checkbox's label (empty unticked,
-  or with no label), an option's label, a field's text; empty while unanswered."
+  or with no label), a multi-choice's labels, numbered for a ranking, an option's
+  label, a field's text; empty while unanswered."
   [id]
-  (if-let [box (some #(when (= "checkbox" (.-type %)) %) (moot/controls id))]
-    (let [label (moot/radio-label box)]
-      (if (and (.-checked box) (not= label box)) (moot/text-of label) ""))
-    (let [v (moot/answer-of id)]
-      (if (= "" v) "" (moot/answer-label id v)))))
+  (if (picks/multi? id)
+    (let [labels (map #(moot/answer-label id %) (picks/in-order id (:value (get @core/answers id))))]
+      (.join (into-array (if (picks/ranking? id)
+                           (map-indexed (fn [i l] (str (inc i) ". " l)) labels)
+                           labels))
+             ", "))
+    (if-let [box (some #(when (= "checkbox" (.-type %)) %) (moot/controls id))]
+      (let [label (moot/radio-label box)]
+        (if (and (.-checked box) (not= label box)) (moot/text-of label) ""))
+      (let [v (moot/answer-of id)]
+        (if (= "" v) "" (moot/answer-label id v))))))
 
 (defn update!
   "Shows every binding's answer now."

@@ -26,6 +26,7 @@
   (:require [babashka.fs :as fs]
             [cheshire.core :as json]
             [clojure.string :as str]
+            [html-channel.compose :as compose]
             [html-channel.store :as store])
   (:import [java.nio.file FileAlreadyExistsException]))
 
@@ -47,9 +48,10 @@
 (defn- question-container? [html id] (some #(has-attr? % "data-question" id) (tags html)))
 
 (defn- option-values
-  "The values of question `id`'s button and radio options in `html`."
+  "The values of question `id`'s button, radio and multi-choice options in `html`."
   [html id]
-  (set (for [t (tags html)
+  (into (set (get (compose/multi-choice-values html) id))
+       (for [t (tags html)
              :when (has-attr? t "data-decision" id)
              :let [v (or (attr t "data-choice")
                          (when (re-find #"(?i)\stype\s*=\s*[\"']?radio\b" t) (attr t "value")))]
@@ -72,7 +74,8 @@
   (if-let [[id value] (store/anchor-parts anchor)]
     (if value
       (when-not (contains? (option-values html id) value)
-        (str "anchor " anchor ": question " id " has no button or radio option " value))
+        (str "anchor " anchor ": question " id " has no "
+             (if (contains? (compose/multi-choice-values html) id) "box" "button or radio option") " " value))
       (when-not (question-container? html id)
         (str "anchor " anchor ": no data-question=\"" id "\" container holds that question")))
     (str "anchor " (pr-str anchor) " is not ID or ID=VALUE")))

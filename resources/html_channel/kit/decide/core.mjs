@@ -1,4 +1,6 @@
 import * as squint_core from '../squint-core.js';
+import * as picks from './picks.mjs';
+import * as decide_DOT_picks from './picks.mjs';
 var transport = squint_core.atom(null);
 var state = squint_core.atom(({"online": null, "queue": [], "flushing": null, "rev": null, "carried": []}));
 var answers = squint_core.atom(({}));
@@ -279,11 +281,17 @@ return el.checked} else {
 return el.value};
 
 };
+var checked_by_QMARK_ = function (el, v) {
+if (squint_core.truth_(((squint_core.array_QMARK_(v)) || (picks.pick_box_QMARK_(el))))) {
+return picks.picked_QMARK_(el, v)} else {
+return squint_core.boolean$(v)};
+
+};
 var show_value_BANG_ = function (el, v) {
 if (("BUTTON" === el.tagName)) {
 return el.classList.toggle("chosen", squint_core._EQ_(v, el.dataset.choice))} else {
 if (("checkbox" === el.type)) {
-return el.checked = squint_core.boolean$(v)} else {
+return el.checked = checked_by_QMARK_(el, v)} else {
 if (("radio" === el.type)) {
 return el.checked = squint_core._EQ_(v, el.value)} else {
 if ("else") {
@@ -406,7 +414,7 @@ const wrong_9 = squint_core.some((function (el) {
 if (("BUTTON" === el.tagName)) {
 return !(el.classList.contains("chosen") === squint_core._EQ_(v_8, el.dataset.choice))} else {
 if (("checkbox" === el.type)) {
-return !(el.checked === squint_core.boolean$(v_8))} else {
+return !squint_core._EQ_(el.checked, checked_by_QMARK_(el, v_8))} else {
 if (("radio" === el.type)) {
 return !(el.checked === squint_core._EQ_(v_8, el.value))} else {
 if ("else") {
@@ -499,6 +507,18 @@ return record_BANG_("deeper", btn_12.dataset.deeper);
 };
 
 };
+var record_control_BANG_ = function (el) {
+const id_1 = el.dataset.decision;
+if (squint_core.truth_(picks.pick_box_QMARK_(el))) {
+const temp__23314__auto___2 = picks.take_change_BANG_(el, squint_core.get(squint_core.get(squint_core.deref(answers), id_1), "value"));
+if (squint_core.truth_(temp__23314__auto___2)) {
+const taken_3 = temp__23314__auto___2;
+return record_BANG_(id_1, squint_core.get(taken_3, "answer"));
+};
+} else {
+return record_BANG_(id_1, el_value(el))};
+
+};
 var on_change = function (e) {
 const el_1 = e.target;
 if (squint_core.truth_((() => {
@@ -508,7 +528,7 @@ return !("BUTTON" === el_1.tagName)} else {
 return and_2_3};
 
 })())) {
-return record_BANG_(el_1.dataset.decision, el_value(el_1));
+return record_control_BANG_(el_1);
 };
 
 };
@@ -671,7 +691,7 @@ const a_4 = G__3;
 const temp__23255__auto___5 = a_4.el;
 if (squint_core.truth_(temp__23255__auto___5)) {
 const el_6 = temp__23255__auto___5;
-record_BANG_(el_6.dataset.decision, el_value(el_6))} else {
+record_control_BANG_(el_6)} else {
 record_from_page_BANG_(a_4.id, a_4.value)}
 }
 return null;
@@ -697,4 +717,4 @@ return setInterval(check_BANG_, poll_ms);
 
 };
 
-export { restore_BANG_, orphaned_entries_BANG_, restore_within_BANG_, transport, check_BANG_, done_reports, call_listener_BANG_, poll_ms, tab_id, show_value_BANG_, els_for, claim_lock_hold_ms, answers_shown_BANG_, uncarry_BANG_, mark_BANG_, clear_BANG_, save_early_answers_BANG_, report_on_done_BANG_, on_click, record_done_reports_BANG_, el_value, being_typed_in_QMARK_, insert_clear_button_BANG_, record_listeners, on_record_BANG_, report_error_BANG_, answers, poll_listeners, orphan_after_ms, start_BANG_, queue_key_prefix, report_only_ids, done_report_reads, reload_answers_BANG_, set_revision_BANG_, show_online_BANG_, on_poll_BANG_, set_online_BANG_, claim_orphaned_queues_BANG_, request_ids, record_BANG_, state, loaded_listeners, on_loaded_BANG_, on_change, remove_clear_button_BANG_, queue_key, flush_BANG_, typed_input_types, clear_carried_BANG_, mirror_queue_BANG_, show_answers_BANG_, show_entry_BANG_, answer_listeners, on_answers_shown_BANG_, shown_mismatches, record_from_page_BANG_, load_BANG_, claim_orphaned_queues_once_BANG_, show_deeper_BANG_, send_queue_BANG_ }
+export { restore_BANG_, orphaned_entries_BANG_, restore_within_BANG_, transport, check_BANG_, done_reports, call_listener_BANG_, poll_ms, tab_id, show_value_BANG_, record_control_BANG_, els_for, claim_lock_hold_ms, answers_shown_BANG_, uncarry_BANG_, mark_BANG_, clear_BANG_, save_early_answers_BANG_, report_on_done_BANG_, on_click, record_done_reports_BANG_, el_value, being_typed_in_QMARK_, insert_clear_button_BANG_, record_listeners, on_record_BANG_, report_error_BANG_, answers, poll_listeners, orphan_after_ms, start_BANG_, queue_key_prefix, report_only_ids, done_report_reads, reload_answers_BANG_, set_revision_BANG_, show_online_BANG_, on_poll_BANG_, set_online_BANG_, claim_orphaned_queues_BANG_, request_ids, record_BANG_, state, loaded_listeners, on_loaded_BANG_, on_change, remove_clear_button_BANG_, queue_key, flush_BANG_, typed_input_types, clear_carried_BANG_, mirror_queue_BANG_, checked_by_QMARK_, show_answers_BANG_, show_entry_BANG_, answer_listeners, on_answers_shown_BANG_, shown_mismatches, record_from_page_BANG_, load_BANG_, claim_orphaned_queues_once_BANG_, show_deeper_BANG_, send_queue_BANG_ }

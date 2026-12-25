@@ -56,15 +56,29 @@
 
 (def ^:private control-tags #{"button" "input" "textarea" "select"})
 
+(defn- checkbox? [{:keys [name attrs]}]
+  (and (= "input" name) (= "checkbox" (some-> (attr attrs "type") str/lower-case))))
+
+(defn multi-choice-values
+  "{question-id [value …]} for the multi-choice questions of `html`: IDs that two
+  or more checkboxes share, as the kit's decide.picks reads them. A box without a
+  value adds none."
+  [html]
+  (into {} (for [[id boxes] (group-by #(attr (:attrs %) "data-decision") (filter checkbox? (start-tags html)))
+                 :when (and (not-empty id) (next boxes))]
+             [id (vec (keep #(not-empty (attr (:attrs %) "value")) boxes))])))
+
 (defn control-id
   "The id a control gets, or nil for a tag that isn't an answer control:
-  ID--VALUE for a button with data-choice or a radio, ID for any other control.
+  ID--VALUE for a button with data-choice, a radio, or a box of a multi-choice
+  (its ID is in `multi`), ID for any other control.
   Whitespace in VALUE becomes _, since an id holds none."
-  [{:keys [name attrs]}]
+  [{:keys [name attrs] :as tag} multi]
   (when-let [id (and (control-tags name) (not-empty (attr attrs "data-decision")))]
     (let [value (cond
                   (= "button" name) (attr attrs "data-choice")
-                  (= "radio" (some-> (attr attrs "type") str/lower-case)) (attr attrs "value"))]
+                  (= "radio" (some-> (attr attrs "type") str/lower-case)) (attr attrs "value")
+                  (and (checkbox? tag) (contains? multi id)) (attr attrs "value"))]
       (if (some? value)
         (str id "--" (str/replace value #"\s+" "_"))
         id))))
@@ -81,9 +95,10 @@
   Idempotent: every control a first pass stamps has an id the second pass sees."
   [html]
   (let [used (volatile! (existing-ids html))
+        multi (multi-choice-values html)
         stamp (fn [[whole name attrs]]
                 (let [tag {:name (str/lower-case name) :attrs attrs}
-                      id (control-id tag)]
+                      id (control-id tag multi)]
                   (if (and id (nil? (attr attrs "id")) (not (contains? @used id)))
                     (do (vswap! used conj id)
                         (str "<" name " id=\"" (str/replace id "\"" "&quot;") "\"" attrs ">"))
@@ -155,7 +170,7 @@
             (if (zero? depth) (.end m) (recur depth))))))))
 
 (defn questions
-  "{question-id {:source text :answers #{id} :diffs #{diff-id}}} for every
+  "{question-id {:source text :answers #{id} :keyed #{id}}} for every
   data-question container in `html`: its markup from start tag to end tag, the
   answer ids of the controls inside it, and the ids of the diffs inside it whose
   hunks get choices (their answers are DIFF-ID.KEY). A question id given twice

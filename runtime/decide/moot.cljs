@@ -8,10 +8,10 @@
     <section data-question=\"evict\">…the question…</section>
 
   A key names what goes moot: a question, whose data-question container folds to
-  the child holding its title and greys, or one option of it (ID=VALUE), whose button or
-  radio label greys and is struck through. `when` holds terms separated by spaces,
+  the child holding its title and greys, or one option of it (ID=VALUE), whose button,
+  or radio or multi-choice label, greys and is struck through. `when` holds terms separated by spaces,
   moot when any one matches; a term is ID=V1|V2. ID= matches an unanswered question
-  or an empty field, an answered checkbox reads true or false (one never answered
+  or an empty field, a multi-choice matches each of its picks, an answered checkbox reads true or false (one never answered
   matches ID= and what it shows), and a moot question reads as unanswered, so
   chains settle: question links are evaluated in dependency order.
 
@@ -27,7 +27,8 @@
   except one missing its reason, which gets a written one. Display problems,
   links that still can't show or show only partly settle-ms after the load event,
   are reported then, once."
-  (:require [decide.core :as core]))
+  (:require [decide.core :as core]
+            [decide.picks :as picks]))
 
 ;; {:questions [link] in dependency order, :options [link]}
 ;; link: {:key :id :value (options only) :terms [{:id :values}] :reason (or nil)}
@@ -63,7 +64,12 @@
 (defn plain-object? [x] (= "[object Object]" (.call js/Object.prototype.toString x)))
 
 (defn choice-control? [el]
-  (or (= "BUTTON" (.-tagName el)) (= "radio" (.-type el))))
+  (or (= "BUTTON" (.-tagName el)) (= "radio" (.-type el)) (picks/pick-box? el)))
+
+(defn option-value
+  "The value choice control `el` stands for: a button's choice, else its value."
+  [el]
+  (if (= "BUTTON" (.-tagName el)) (.. el -dataset -choice) (.-value el)))
 
 (defn control-kind [el]
   (cond
@@ -97,16 +103,14 @@
 
 (defn option-target
   "{:target el} greyed for option `value` of question `id`: the button, or the
-  radio's label. {:error message} when the question has no such option."
+  label of the radio or multi-choice box. {:error message} when the question has no such option."
   [id value]
   (let [els (controls id)
-        match (some (fn [el] (when (or (and (= "BUTTON" (.-tagName el)) (= value (.. el -dataset -choice)))
-                                       (and (= "radio" (.-type el)) (= value (.-value el))))
-                               el))
-                    els)]
+        match (some (fn [el] (when (and (choice-control? el) (= value (option-value el))) el)) els)]
     (cond
-      match {:target (if (= "radio" (.-type match)) (radio-label match) match)}
-      (some choice-control? els) {:error (str "question \"" id "\" has no button or radio with the value \"" value "\"")}
+      match {:target (if (= "BUTTON" (.-tagName match)) match (radio-label match))}
+      (some choice-control? els) {:error (str "question \"" id "\" has no "
+                                              (if (picks/multi? id) "box" "button or radio") " with the value \"" value "\"")}
       :else {:error (str "\"" id "\" is a " (control-kind (first els))
                          ": only button and radio options can be moot")})))
 
@@ -149,7 +153,9 @@
         (cond
           error {:problem (str where ": " error)}
           (= "INPUT" (.-tagName target)) {:target target
-                                          :warning (str where ": the radio \"" value "\" has no <label>, so only the radio greys; wrap it and its text in a <label>")}
+                                          :warning (let [kind (if (= "radio" (.-type target)) "radio" "box")]
+                                                     (str where ": the " kind " \"" value "\" has no <label>, so only the " kind
+                                                          " greys; wrap it and its text in a <label>"))}
           :else {:target target}))
       :else
       (let [cs (js/Array.from (js/document.querySelectorAll (str "[data-question=\"" (js/CSS.escape id) "\"]")))
@@ -237,19 +243,31 @@
             (controls id))
       ""))
 
+(defn answer-values
+  "Every value `id`'s answer holds now: a multi-choice's picks or ranked items,
+  else the one answer (answer-of); [\"\"] when unanswered."
+  [id]
+  (if (picks/multi? id)
+    (let [vs (picks/shown id)] (if (seq vs) vs [""]))
+    [(answer-of id)]))
+
 (defn checkbox-shows
   "\"true\" or \"false\" for how question `id`'s checkbox shows now; nil when its
   controls hold no checkbox."
   [id]
   (some #(when (= "checkbox" (.-type %)) (str (.-checked %))) (controls id)))
 
-(defn term-matches?
-  "Term `t` holds for answer `v`. A checkbox with no answer reads \"\" and also
-  matches what it shows: false when unticked, true when ticked in the markup."
-  [t v]
-  (or (.includes (:values t) v)
-      (and (= "" v)
-           (when-let [shown (checkbox-shows (:id t))] (.includes (:values t) shown)))))
+(defn matching-value
+  "The first of the answer's values `vs` that term `t` holds for, or nil. A
+  yes/no checkbox with no answer reads \"\" and also matches what it shows: false
+  when unticked, true when ticked in the markup."
+  [t vs]
+  (or (first (filter #(.includes (:values t) %) vs))
+           (when (and (= "" (first vs)) (not (picks/multi? (:id t))))
+             (when-let [shown (checkbox-shows (:id t))]
+               (when (.includes (:values t) shown) "")))))
+
+(defn term-holds? [t vs] (some? (matching-value t vs)))
 
 (defn details? [el] (= "DETAILS" (.-tagName el)))
 
@@ -271,35 +289,36 @@
 (defn text-of [el] (.trim (.replace (.-textContent el) #"\s+" " ")))
 
 (defn answer-label
-  "How the reader sees answer `v` of question `id`: its button text, radio label or
-  select option text, else `v`."
+  "How the reader sees answer `v` of question `id`: its button text, radio or box
+  label, or select option text, else `v`."
   [id v]
   (or (some (fn [el]
               (cond
                 (and (= "BUTTON" (.-tagName el)) (= v (.. el -dataset -choice))) (text-of el)
-                (and (= "radio" (.-type el)) (= v (.-value el))) (let [l (radio-label el)] (when (not= l el) (text-of l)))
+                (and (not= "BUTTON" (.-tagName el)) (choice-control? el) (= v (.-value el))) (let [l (radio-label el)] (when (not= l el) (text-of l)))
                 (= "SELECT" (.-tagName el)) (some #(when (= v (.-value %)) (text-of %)) (js/Array.from (.-options el)))))
             (controls id))
       v))
 
 (defn written-reason
-  "“Heading” is “Label” for the term `id` = `v` that made a link hold."
+  "“Heading” is “Label” for the term `id` = `v` that made a link hold; a
+  multi-choice “includes” it."
   [id v]
   (let [c (js/document.querySelector (str "[data-question=\"" (js/CSS.escape id) "\"]"))
         heading-text (some-> c first-heading text-of)
         h (if (seq heading-text) heading-text id)]
     (if (= "" v)
       (str "“" h "” is unanswered")
-      (str "“" h "” is “" (answer-label id v) "”"))))
+      (str "“" h "” " (if (picks/multi? id) "includes" "is") " “" (answer-label id v) "”"))))
 
 (defn evaluate
   "{key reason} of the links that hold now. A question made moot reads as
   unanswered to the links after it. Pre: `questions` is in dependency order."
   [{:keys [questions options]}]
   (let [moot-ids (js/Set.)
-        value-of (fn [id] (if (.has moot-ids id) "" (answer-of id)))
-        holding-term (fn [link] (some (fn [t] (let [v (value-of (:id t))]
-                                                (when (term-matches? t v) [(:id t) v])))
+        values-of (fn [t] (if (.has moot-ids (:id t)) [""] (answer-values (:id t))))
+        holding-term (fn [link] (some (fn [t] (let [v (matching-value t (values-of t))]
+                                                (when (some? v) [(:id t) v])))
                                       (:terms link)))]
     (reduce (fn [acc link]
               (if-let [[id v] (holding-term link)]

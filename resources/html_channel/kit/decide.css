@@ -148,6 +148,19 @@ html.decide-share #decide-offline { display: none !important; }
 .hc-download-name { width: 14rem; max-width: 100%; font: inherit; padding: .35rem .6rem; }
 html:not(.decide-is-offline):not(.decide-share) .hc-download-name { display: none; }
 
+/* ---- multi-choice (decide.picks) -------------------------------------------- */
+
+.hc-picks-line { font-size: .9em; color: var(--hc-muted); margin: .4rem 0; }
+.hc-picks-line:empty { display: none; }
+label:has(> input[data-hc-blocked]) { opacity: .5; }
+/* A ranked box shows its place where the tick would be. */
+input[data-hc-place] {
+  appearance: none; display: inline-grid; place-content: center; vertical-align: text-bottom;
+  min-width: 1.35em; height: 1.35em; margin: 0 .2em 0 0; padding: 0 .2em; box-sizing: border-box; border-radius: 4px;
+  font: 700 .85em/1 system-ui, sans-serif; background: var(--hc-accent); color: var(--hc-on-accent);
+}
+input[data-hc-place]::before { content: attr(data-hc-place); }
+
 /* ---- moot (decide.moot) ---------------------------------------------------- */
 
 /* A moot question folds to the child holding its title and the reason bar; opened, it stays

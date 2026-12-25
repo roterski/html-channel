@@ -1,7 +1,7 @@
 (ns decide
   "Entry point loaded by pages: the core runtime over the http transport (over
-  browser storage on an offline copy), then Download, the links between questions
-  (moot), the kit attributes that follow answers (bindings), the depth switch, the visualization adapters, the statecharts, the explorable
+  browser storage on an offline copy), then Download, the
+  links between questions (moot), what multi-choice questions show (picks), the kit attributes that follow answers (bindings), the depth switch, the visualization adapters, the statecharts, the explorable
   controls, code links, diffs and syntax highlighting, then asking in place, which
   renders what an answer inserts with those same renderers, and the reserved-id check;
   last, revisions without a reload (decide.morph), which render a morphed page
@@ -23,6 +23,7 @@
             [decide.moot :as moot]
             [decide.morph :as morph]
             [decide.offline :as offline]
+            [decide.picks :as picks]
             [decide.probe :as probe]
             [decide.reserved :as reserved]
             [decide.statechart :as statechart]
@@ -32,6 +33,10 @@
 (core/start! (if-let [copy (offline/share-meta)] (offline/transport copy) (http/transport)))
 (download/start!)
 (moot/start! core/report-error!)
+(picks/start! {:answer-of (fn [id] (:value (get @core/answers id)))
+               :option-name moot/answer-label
+               :on-answers-shown! core/on-answers-shown!
+               :report! core/report-error!})
 (bindings/start! core/report-error!)
 (tiers/start!)
 (viz/start! core/report-error!)
@@ -62,6 +67,7 @@
   (tiers/after-morph!)
   (download/after-morph!)
   (moot/after-morph! core/report-error!)
+  (picks/report-later! core/report-error!)
   (bindings/after-morph! core/report-error!)
   (js-await (asks/after-morph!))
   (reserved/start! core/report-error!))
