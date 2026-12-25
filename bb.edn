@@ -30,7 +30,7 @@
          :task (let [kit "resources/html_channel/kit"]
                  (fs/delete-tree "build")
                  ;; sorted: squint's gensym counter runs across files, so compile order shows in the output,
-                 ;; and glob order differs by filesystem (CI diffs the committed build on macOS and Linux)
+                 ;; and glob order differs by filesystem (CI diffs the committed build)
                  (apply shell "npx squint compile --paths runtime --output-dir build"
                         (sort (map str (fs/glob "runtime" "**.cljs"))))
                  (fs/delete-tree kit)

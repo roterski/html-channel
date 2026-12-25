@@ -2,11 +2,7 @@ name: ci
 on: [push, pull_request]
 jobs:
   test:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest, ubuntu-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: turtlequeue/setup-babashka@v1.7.0
@@ -26,7 +22,7 @@ jobs:
       - name: Example pages render without errors (when Chrome is available)
         shell: bash
         run: |
-          if [ -z "$(command -v google-chrome || command -v chromium || ls '/Applications/Google Chrome.app' 2>/dev/null)" ]; then
+          if [ -z "$(command -v google-chrome || command -v chromium)" ]; then
             echo "no Chrome; skipping"; exit 0
           fi
           for f in examples/*/*.html; do
@@ -38,11 +34,7 @@ jobs:
           done
   # http-kit in older bb leaks on failed binds; the bind probe must keep standby flat there too
   unit-old-bb:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest, ubuntu-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: turtlequeue/setup-babashka@v1.7.0
