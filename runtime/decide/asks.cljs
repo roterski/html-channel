@@ -4,10 +4,11 @@
   answer lands in that question without a reload or a new revision.
 
   Anchors use the Moot key grammar: ID for a question (its data-question
-  container), ID=VALUE for one of a question's button, radio or multi-choice options.
+  container) or one item of a rating (ID.KEY), ID=VALUE for one of a question's
+  button, radio or multi-choice options.
 
   The page gets a fold, folded behind a \"more…\" toggle, on every data-question
-  container and every option, except under [data-ask=off], in diffs, on Done and
+  container and every option but a rating's scale, except under [data-ask=off], in diffs, on Done and
   in offline copies. A question's fold goes at the end of its container; an
   option's toggle right after it (after its label, for a radio or box), and its panel after the nearest block holding
   the option, or in [data-ask-slot=\"ID=VALUE\"] when the page has one.
@@ -38,7 +39,8 @@
   a malformed answers file, and, once the page settles, a question with no
   data-question container (it gets no fold)."
   (:require [decide.core :as core]
-            [decide.picks :as picks]))
+            [decide.picks :as picks]
+            [decide.rating :as rating]))
 
 ;; :report! :rescan!  from start!
 ;; :share?            an offline copy: answers shown read-only, no folds to ask in
@@ -130,6 +132,7 @@
 (defn option? [el]
   (and (.matches el (option-sel))
        (or (not= "checkbox" (.-type el)) (picks/pick-box? el))
+       (nil? (.closest el ".hc-rate-controls"))
        (not= "status" (.. el -dataset -decision))
        (not (off? el))))
 
@@ -150,13 +153,14 @@
 
 (defn label-of
   "How the reader sees `anchor`: an option's button text or label, a
-  question's heading, else the anchor itself."
+  question's heading, a rating's item, else the anchor itself."
   [anchor]
   (or (.get labels anchor)
       (let [[id value] (split-anchor anchor)
             el (if value (some-> (option-for id value) (#(if (= "BUTTON" (.-tagName %)) % (radio-label %))))
                    (some-> (container-for id) first-heading))
-            t (some-> el text-of)]
+            t (or (some-> el text-of not-empty)
+                  (when-not value (some-> (container-for id) (.getAttribute "aria-label"))))]
         (if (seq t) t anchor))))
 
 (defn context-of

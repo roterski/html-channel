@@ -35,7 +35,8 @@
   a notice and an error of kind \"diff\". Hunk choices without a page-unique ID
   are a diff error too; the diff then renders read-only. When Shiki or a grammar
   doesn't load, the diff renders plain and the problem is a \"highlight\" error."
-  (:require [decide.code-links :as code-links]
+  (:require [decide.choice-controls :refer [choice-controls choice-label]]
+            [decide.code-links :as code-links]
             [decide.core :as core]
             [decide.highlight :as highlight]))
 
@@ -335,15 +336,12 @@
          (:repo model) (el! "code" {"data-src" (str (:repo model) ":" path)} path)
          :else (el! "code" {"data-lang" "text"} path))))
 
-(defn choice-label [choice] (str (.toUpperCase (subs choice 0 1)) (subs choice 1)))
-
-(defn choice-controls [id choices]
-  (let [d (el! "div" {"class" "hc-hunk-choice"})]
-    (doseq [c choices]
-      (.append d (el! "button" {"type" "button" "data-decision" id "data-choice" c} (choice-label c))))
-    (.append d (el! "button" {"type" "button" "data-clear" id "class" "hc-hunk-clear"} "Clear"))
-    (.append d (el! "textarea" {"rows" "2" "data-decision" (str id "-note")
-                                "placeholder" "Another answer, or a comment"}))
+(defn hunk-controls
+  "The choice controls of hunk answer `id`, under the hunk class names pages may style."
+  [id choices]
+  (let [d (choice-controls id choices)]
+    (.add (.-classList d) "hc-hunk-choice")
+    (.add (.-classList (.querySelector d ".hc-item-clear")) "hc-hunk-clear")
     d))
 
 (defn gap
@@ -421,7 +419,7 @@
             (aset keyed k {:file path
                           :old (range-label (+ (:old-start h) (:old-offset model)) (:old-lines h))
                           :new (range-label (+ (:new-start h) (:new-offset model)) (:new-lines h))})
-            (.append section (choice-controls (str id "." k) choices))))))
+            (.append section (hunk-controls (str id "." k) choices))))))
     (when (and texts (seq hunks))
       (let [l (last hunks)]
         (some->> (gap model (+ (:old-start l) (:old-lines l)) old-count

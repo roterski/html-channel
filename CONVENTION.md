@@ -116,9 +116,32 @@ Two or more checkboxes that share an ID, each with its own `value`, are one ques
 - A checkbox alone on its ID is a yes/no box, `true` or `false`, even with a `value`. So a multi-choice you cut to one option changes what it saves.
 - When a revision lowers `data-max` below what the reader picked, their picks stay, marked carried, and the line says "3 picked, at most 2": the answer can then be longer than N.
 
+### Rate several items on one scale
+
+Write the items and the scale once; the kit gives each item its buttons, a Clear and a note.
+
+```html
+<section data-question="findings">
+  <h2>How much does each finding matter?</h2>
+  <table data-rate="findings" data-scale="must should skip">
+    <thead><tr><th>Finding</th></tr></thead>
+    <tbody>
+      <tr data-item="empty-input"><td>Crash on empty input</td></tr>
+      <tr data-item="help-typo"><td>Typo in the help text</td></tr>
+    </tbody>
+  </table>
+</section>
+```
+
+- Each item is a question of its own, saved as `ID.KEY` and `ID.KEY-note`: `"findings.empty-input": "must"`. An item left alone is unanswered by itself. `ID` has no answer.
+- `KEY` matches `[a-z0-9-]+` and doesn't end in `-note`. Keep it when the item means the same thing. `ID` is one no other rating, diff or control uses.
+- `data-scale` lists two or more values, separated by spaces; each button shows its value with a capital.
+- A `<tr data-item>` gets its controls in a last cell of its own, named after its first cell; the header row gets an empty one. Any other element, such as an `<li>`, gets them at its end.
+- Wrap the rating in a `data-question="ID"` container. Write no Clear, note or buttons for the items.
+
 ### Mistakes
 
-Each is an error of kind `choice`: boxes sharing an ID where one has no value or two have the same (those are disabled), another kind of control on a multi-choice's ID, a `data-max` that isn't a whole number above 0 (then there is no limit), two `data-none` boxes, and `data-max`, `data-rank` or `data-none` without a multi-choice.
+Each is an error of kind `choice`: boxes sharing an ID where one has no value or two have the same (those are disabled), another kind of control on a multi-choice's ID, a `data-max` that isn't a whole number above 0 (then there is no limit), two `data-none` boxes, `data-max`, `data-rank` or `data-none` without a multi-choice, and a rating that can't be answered as written, which then shows without controls.
 
 ## JavaScript
 
@@ -334,6 +357,11 @@ A moot option:
   A radio or box without a label greys alone, and is reported.
 - Options of a `<select>`, yes/no checkboxes and text fields can't be moot.
 
+In a rating:
+- `ID` makes the whole rating moot: it folds like any question, and links read its items as unanswered. Don't act on any of its items.
+- `ID.KEY` makes one item moot: it greys and shows the reason, without folding. `ID.KEY=VALUE` is one of its options.
+- A term reads an item as `ID.KEY=VALUE`.
+
 On Done the kit also records `moot`: each key whose link holds, with the reason the reader saw; `{}` when none does.
 
 ```json
@@ -404,12 +432,12 @@ The reader can ask about any question or option without leaving the page, and yo
 Asking isn't a step: Done still ends the page, and Deeper (see Page kinds) still asks for a rewrite.
 When an answer needs the page itself changed, an option added or a question revised, rewrite the page as well: an open tab takes the rewrite in place, without a reload (see Revising a page).
 
-The kit adds a fold, behind a "more…" toggle, to every `data-question` container and to every button, radio or multi-choice option. Write nothing for it.
+The kit adds a fold, behind a "more…" toggle, to every `data-question` container and to every button, radio or multi-choice option. In a rating, each item gets one and its buttons get none. Write nothing for it.
 A fold holds a field to ask in, a **More detail** button, and the thread of asks and answers.
 
 - Wrap every question in a `data-question="ID"` container holding its heading, evidence, controls, Clear and note (as for Moot).
   A question without one gets no fold of its own, and the page reports it as an error of kind `ask` once it settles.
-- An anchor names where an ask or an answer belongs: `ID` for a question, `ID=VALUE` for one of its options, as Moot keys do.
+- An anchor names where an ask or an answer belongs: `ID` for a question, `ID.KEY` for an item of a rating, `ID=VALUE` for one of a question's options, as Moot keys do.
 - `data-ask="off"` on an element removes the folds at and under it, for controls where asking makes no sense. Done, diffs and offline copies never get folds.
 - An option's panel opens after the line that holds the option. `<div data-ask-slot="ID=VALUE"></div>` places it there instead.
 
@@ -492,6 +520,7 @@ Pick the form that matches the content's shape. These are what the kit offers; a
 | Pick one value from a long or known list | `<select>` |
 | Pick any number of options, or at most N | checkboxes sharing an `ID`, each with a `value`; `data-max` (see Several answers) |
 | Put options in order, or name a top N | the same, with `data-rank` |
+| Judge several items on the same scale | `data-rate` and `data-scale` |
 | Yes or no; keep or drop; approve one item | checkbox |
 | A short value, such as a number, name or size | `<input>` |
 | Open feedback | one `<textarea>`, usually at the end |
@@ -621,7 +650,7 @@ Answers a reader downloaded instead come as a file (see Answering without the se
 ```
 
 In this example, `notes` has `rev` 1, which is lower than the page's `rev` 2. That means the answer was carried over and not re-confirmed: its question changed after it was given, or it sits in no `data-question` container.
-Error kinds are `load` (a script, stylesheet or image failed to load), `js` (an uncaught error), `viz` (a block didn't render), `undeclared`, `code-link` (a malformed repo meta or code reference), `statechart` (a statechart definition problem, see STATECHART.md), `highlight` (code with no or an unknown language, or the highlighter didn't load), `diff` (a diff that didn't render, or hunk choices without a unique ID), `moot` (a problem in the link list, see Moot), `ask` (a question without a container, an answer whose anchor isn't on the page, see Asking in place), `reserved-id` (a control using a reserved id, see Controls), `attr` (a malformed kit attribute, or one naming an ID no control answers, see Kit attributes), `live` (a live region naming an ID no control answers, see Live regions), `choice` (a mistake in a multi-choice or a ranking, see Several answers) and `morph` (a revision taken in place left a control showing the wrong answer, or didn't apply, see Revising a page).
+Error kinds are `load` (a script, stylesheet or image failed to load), `js` (an uncaught error), `viz` (a block didn't render), `undeclared`, `code-link` (a malformed repo meta or code reference), `statechart` (a statechart definition problem, see STATECHART.md), `highlight` (code with no or an unknown language, or the highlighter didn't load), `diff` (a diff that didn't render, or hunk choices without a unique ID), `moot` (a problem in the link list, see Moot), `ask` (a question without a container, an answer whose anchor isn't on the page, see Asking in place), `reserved-id` (a control using a reserved id, see Controls), `attr` (a malformed kit attribute, or one naming an ID no control answers, see Kit attributes), `live` (a live region naming an ID no control answers, see Live regions), `choice` (a mistake in a multi-choice, a ranking or a rating, see Several answers) and `morph` (a revision taken in place left a control showing the wrong answer, or didn't apply, see Revising a page).
 Explorable pages add `explorable`; explorable pages and pages with a statechart add `inert`, `unprobed` and `probe-cut-off` (see EXPLORABLE.md).
 During `check_page`, `dialog` means the page called `alert()`, `confirm()` or `prompt()`, which would interrupt the reader.
 `check_page` adds `no-reporter` when the page never loaded `/_kit/boot.js`: then no other error could have been seen.

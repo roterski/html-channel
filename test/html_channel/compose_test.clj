@@ -60,7 +60,9 @@
 (def several
   (str "<section data-question=\"s\"><input type=\"checkbox\" data-decision=\"s\" value=\"a\">"
        "<INPUT data-decision=s TYPE=checkbox value='b c'><input type=checkbox data-decision=s></section>"
-       "<input type=\"checkbox\" data-decision=\"lone\" value=\"yes\">"))
+       "<input type=\"checkbox\" data-decision=\"lone\" value=\"yes\">"
+       "<section data-question=\"r\"><ul data-rate=\"r\" data-scale=\"x y\"><li data-item=\"i1\">1<ul><li>in</li></ul></li><li data-item=i2>2</ul></section>"
+       "<p data-item=\"outside\"></p><script>\"<ul data-rate='js'><li data-item='k'>\"</script>"))
 
 (deftest several-answers
   (testing "checkboxes sharing an id are a multi-choice; a lone one isn't, whatever its value"
@@ -70,4 +72,9 @@
       (is (str/includes? out "id=\"s--a\""))
       (is (str/includes? out "id=\"s--b_c\""))
       (is (str/includes? out "id=\"s\""))
-      (is (str/includes? out "id=\"lone\"")))))
+      (is (str/includes? out "id=\"lone\""))))
+  (testing "a rating's items, and the question that holds their answers"
+    (is (= #{"r.i1" "r.i2"} (compose/rating-items several)))
+    (is (= "r" (compose/question-of (compose/questions several) "r.i1")))
+    (is (= "r" (compose/question-of (compose/questions several) "r.i1-note")))
+    (is (nil? (compose/question-of (compose/questions several) "lone")))))

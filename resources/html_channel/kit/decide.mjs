@@ -29,6 +29,8 @@ import * as picks from './decide/picks.mjs';
 import * as decide_DOT_picks from './decide/picks.mjs';
 import * as probe from './decide/probe.mjs';
 import * as decide_DOT_probe from './decide/probe.mjs';
+import * as rating from './decide/rating.mjs';
+import * as decide_DOT_rating from './decide/rating.mjs';
 import * as reserved from './decide/reserved.mjs';
 import * as decide_DOT_reserved from './decide/reserved.mjs';
 import * as statechart from './decide/statechart.mjs';
@@ -47,6 +49,7 @@ return http.transport()};
 
 })());
 download.start_BANG_();
+rating.render_BANG_(core.report_error_BANG_);
 moot.start_BANG_(core.report_error_BANG_);
 picks.start_BANG_(({"answer-of": (function (id) {
 return squint_core.get(squint_core.get(squint_core.deref(core.answers), id), "value");
@@ -69,6 +72,7 @@ return (await highlight.highlight_within_BANG_(core.report_error_BANG_, root));
 asks.start_BANG_(({"report!": core.report_error_BANG_, "rescan!": rescan_BANG_}));
 reserved.start_BANG_(core.report_error_BANG_);
 var after_morph_BANG_ = async function () {
+rating.render_BANG_(core.report_error_BANG_);
 (await rescan_BANG_(document.body));
 code_links.after_morph_BANG_();
 tiers.after_morph_BANG_();

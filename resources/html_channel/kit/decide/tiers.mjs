@@ -17,10 +17,10 @@ return `${"html-channel:tier:"}${location.pathname??''}`;
 };
 var saved_level = function () {
 try{
-const G__146_1 = localStorage.getItem(storage_key());
-if ((G__146_1 == null)) {
+const G__153_1 = localStorage.getItem(storage_key());
+if ((G__153_1 == null)) {
 return null} else {
-return parseInt(G__146_1, 10)};
+return parseInt(G__153_1, 10)};
 }
 catch(__2){
 return null;
@@ -51,16 +51,16 @@ return null;
 };
 var level_names = function (max_tier) {
 const named_1 = (() => {
-const G__147_2 = document.querySelector("meta[name=hc-tiers]");
-const G__147_3 = (((G__147_2 == null)) ? (null) : (G__147_2.getAttribute("content")));
-const G__147_4 = (((G__147_3 == null)) ? (null) : (G__147_3.split(",")));
-const G__147_5 = (((G__147_4 == null)) ? (null) : (G__147_4.map((function (_PERCENT_1) {
+const G__154_2 = document.querySelector("meta[name=hc-tiers]");
+const G__154_3 = (((G__154_2 == null)) ? (null) : (G__154_2.getAttribute("content")));
+const G__154_4 = (((G__154_3 == null)) ? (null) : (G__154_3.split(",")));
+const G__154_5 = (((G__154_4 == null)) ? (null) : (G__154_4.map((function (_PERCENT_1) {
 return _PERCENT_1.trim();
 
 }))));
-if ((G__147_5 == null)) {
+if ((G__154_5 == null)) {
 return null} else {
-return G__147_5.filter((function (_PERCENT_1) {
+return G__154_5.filter((function (_PERCENT_1) {
 return (_PERCENT_1.length > 0);
 
 }))};
@@ -121,11 +121,11 @@ var start_BANG_ = function () {
 build_bar_BANG_();
 return document.addEventListener("beforematch", (function (e) {
 const temp__23314__auto___1 = (() => {
-const G__148_2 = e.target;
-const G__148_3 = (((G__148_2 == null)) ? (null) : (G__148_2.closest("[data-tier]")));
-if ((G__148_3 == null)) {
+const G__155_2 = e.target;
+const G__155_3 = (((G__155_2 == null)) ? (null) : (G__155_2.closest("[data-tier]")));
+if ((G__155_3 == null)) {
 return null} else {
-return tier_of(G__148_3)};
+return tier_of(G__155_3)};
 
 })();
 if (squint_core.truth_(temp__23314__auto___1)) {
@@ -141,10 +141,10 @@ return set_level_BANG_(bar_6, squint_core.max(t_4, squint_core.deref(level)));
 
 };
 var after_morph_BANG_ = function () {
-const G__149_1 = current_bar();
-if ((G__149_1 == null)) {
+const G__156_1 = current_bar();
+if ((G__156_1 == null)) {
 } else {
-G__149_1.remove()};
+G__156_1.remove()};
 return build_bar_BANG_();
 
 };

@@ -170,10 +170,10 @@ const block_submit_3 = (function (e) {
 return e.preventDefault();
 
 });
-const G__106_4 = hc_1.reportProbe;
-if ((G__106_4 == null)) {
+const G__113_4 = hc_1.reportProbe;
+if ((G__113_4 == null)) {
 } else {
-G__106_4.call(hc_1, "started")};
+G__113_4.call(hc_1, "started")};
 document.addEventListener("submit", block_submit_3, true);
 if (squint_core.truth_(hc_1.setPaused)) {
 hc_1.setPaused(true)};
@@ -190,10 +190,10 @@ scrollTo(0, 0);
 if (squint_core.truth_(hc_1.setPaused)) {
 hc_1.setPaused(was_paused_2)};
 document.removeEventListener("submit", block_submit_3, true);
-const G__107_14 = hc_1.reportProbe;
-if ((G__107_14 == null)) {
+const G__114_14 = hc_1.reportProbe;
+if ((G__114_14 == null)) {
 return null} else {
-return G__107_14.call(hc_1, "done")};
+return G__114_14.call(hc_1, "done")};
 
 };
 var start_BANG_ = function (report_BANG_) {

@@ -9,7 +9,8 @@
 
   A key names what goes moot: a question, whose data-question container folds to
   the child holding its title and greys, or one option of it (ID=VALUE), whose button,
-  or radio or multi-choice label, greys and is struck through. `when` holds terms separated by spaces,
+  or radio or multi-choice label, greys and is struck through. One item of a rating
+  (ID.KEY, decide.rating) greys without folding; a moot rating's items are all moot. `when` holds terms separated by spaces,
   moot when any one matches; a term is ID=V1|V2. ID= matches an unanswered question
   or an empty field, a multi-choice matches each of its picks, an answered checkbox reads true or false (one never answered
   matches ID= and what it shows), and a moot question reads as unanswered, so
@@ -28,11 +29,13 @@
   links that still can't show or show only partly settle-ms after the load event,
   are reported then, once."
   (:require [decide.core :as core]
-            [decide.picks :as picks]))
+            [decide.picks :as picks]
+            [decide.rating :as rating]))
 
 ;; {:questions [link] in dependency order, :options [link]}
 ;; link: {:key :id :value (options only) :terms [{:id :values}] :reason (or nil)}
-;; A resolved link adds :container (questions) or :target (options), or :problem.
+;; A resolved link adds :container (questions), :item (a rating's item) or :target
+;; (options), or :problem.
 (def links (atom nil))
 
 ;; key -> the resolved link, for the links shown moot now
@@ -136,15 +139,18 @@
   (or (.hasAttribute el "data-decision") (.matches el "input, select, textarea, button, option")))
 
 (defn resolve-place
-  "Where link `l` shows now: {:container el} for a question, {:target el} for an
-  option, with a :warning when it shows only partly: a radio without a label
+  "Where link `l` shows now: {:container el} for a question, {:item el} for one
+  item of a rating (the element holding its controls), {:target el} for an option, with a :warning when it shows only partly: a radio without a label
   greys alone, and of several containers only the first folds. {:problem message}
   while it can't show: an ID no control answers, no container, a container that
   is a control or holds the controls its `when` reads (folding would hide them),
   or no such option."
   [{:keys [key id value terms]}]
   (let [where (link-name key)
-        missing (some #(when-not (seq (controls %)) %) (cons id (map :id terms)))]
+        unanswered (fn [i] (not (seq (controls i))))
+        ;; a rating is answered item by item: its own ID has no controls
+        missing (or (when (and (unanswered id) (not (and (nil? value) (rating/rating-el id)))) id)
+                    (some #(when (unanswered %) %) (map :id terms)))]
     (cond
       (= missing id) {:problem (str where " names \"" id "\", which no control on the page answers")}
       (some? missing) {:problem (str where ": its \"when\" reads \"" missing "\", which no control on the page answers")}
@@ -163,6 +169,7 @@
             inside (when c (some (fn [t] (when (some #(.contains c %) (controls (:id t))) (:id t))) terms))]
         (cond
           (nil? c) {:problem (str where ": no element has data-question=\"" id "\" to fold")}
+          (rating/item-controls? c) {:item c}
           (control? c) {:problem (str where ": data-question=\"" id "\" is on a control; put it on an element around the question")}
           (some? inside) {:problem (str where ": its data-question container holds the controls of \"" inside
                                         "\", which its \"when\" reads, so folding would hide them; move them out")}
@@ -170,14 +177,20 @@
                             :warning (str where ": " (count cs) " elements have data-question=\"" id "\"; only the first folds")}
           :else {:container c})))))
 
+(defn read-ids
+  "The questions whose going moot changes what term `t` reads: its own, and the
+  rating that one is an item of."
+  [t]
+  (keep identity [(:id t) (rating/rating-of (:id t))]))
+
 (defn dependency-order
   "[ordered stuck]: question links ordered so each comes after the question links
   its terms read, and the ones left over because they are on or depend on a cycle."
   [questions]
   (let [linked (js/Set. (map :id questions))]
     (loop [done (js/Set.) ordered [] left questions]
-      (let [ready (vec (filter (fn [l] (every? (fn [t] (or (not (.has linked (:id t))) (.has done (:id t))))
-                                               (:terms l)))
+      (let [ready (vec (filter (fn [l] (every? (fn [id] (or (not (.has linked id)) (.has done id)))
+                                               (mapcat read-ids (:terms l))))
                                left))]
         (if (empty? ready)
           [ordered left]
@@ -189,7 +202,7 @@
   following the questions its terms read. The rest of `stuck` only depend on one."
   [stuck]
   (let [by-id (js/Map. (map (fn [l] [(:id l) l]) stuck))
-        reads (fn [l] (keep #(.get by-id (:id %)) (:terms l)))
+        reads (fn [l] (keep #(.get by-id %) (mapcat read-ids (:terms l))))
         reaches-itself? (fn [start]
                           (loop [todo (vec (reads start)) seen (js/Set.)]
                             (if-let [l (first todo)]
@@ -306,7 +319,7 @@
   [id v]
   (let [c (js/document.querySelector (str "[data-question=\"" (js/CSS.escape id) "\"]"))
         heading-text (some-> c first-heading text-of)
-        h (if (seq heading-text) heading-text id)]
+        h (or (not-empty heading-text) (some-> c (.getAttribute "aria-label") not-empty) id)]
     (if (= "" v)
       (str "“" h "” is unanswered")
       (str "“" h "” " (if (picks/multi? id) "includes" "is") " “" (answer-label id v) "”"))))
@@ -316,7 +329,7 @@
   unanswered to the links after it. Pre: `questions` is in dependency order."
   [{:keys [questions options]}]
   (let [moot-ids (js/Set.)
-        values-of (fn [t] (if (.has moot-ids (:id t)) [""] (answer-values (:id t))))
+        values-of (fn [t] (if (some #(.has moot-ids %) (read-ids t)) [""] (answer-values (:id t))))
         holding-term (fn [link] (some (fn [t] (let [v (matching-value t (values-of t))]
                                                 (when (some? v) [(:id t) v])))
                                       (:terms link)))]
@@ -404,12 +417,33 @@
     (.remove r)
     (.remove (.-classList target) "hc-moot-option")))
 
-(defn show! [l reason] (if (:container l) (show-question! l reason) (show-option! l reason)))
+(defn show-item!
+  "Greys the item of a rating whose controls are in `item`, with `reason` among them."
+  [{:keys [item]} reason]
+  (let [r (or (.querySelector item ":scope > .hc-moot-item-reason")
+              (let [r (js/document.createElement "span")]
+                (set! (.-className r) "hc-moot-item-reason")
+                (.prepend item r)
+                r))]
+    (some-> (.closest item "[data-item]") .-classList (.add "hc-moot-item"))
+    (set! (.-textContent r) (str "Moot: " reason))))
 
-(defn unshow! [l] (if (:container l) (unshow-question! l) (unshow-option! l)))
+(defn unshow-item! [{:keys [item]}]
+  (some-> (.querySelector item ":scope > .hc-moot-item-reason") .remove)
+  (some-> (.closest item "[data-item]") .-classList (.remove "hc-moot-item")))
+
+(defn show! [l reason]
+  (cond (:container l) (show-question! l reason)
+        (:item l) (show-item! l reason)
+        :else (show-option! l reason)))
+
+(defn unshow! [l]
+  (cond (:container l) (unshow-question! l)
+        (:item l) (unshow-item! l)
+        :else (unshow-option! l)))
 
 (defn same-place? [a b]
-  (and (identical? (:container a) (:container b)) (identical? (:target a) (:target b))))
+  (and (identical? (:container a) (:container b)) (identical? (:item a) (:item b)) (identical? (:target a) (:target b))))
 
 (defn update!
   "Resolves where each link shows, evaluates the ones that resolved, and shows

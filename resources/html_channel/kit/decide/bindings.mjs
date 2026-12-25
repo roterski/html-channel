@@ -46,10 +46,10 @@ const raw_2 = ((!(chosen_QMARK__1 == null)) ? (((squint_core.truth_(chosen_QMARK
 const or_3_4 = el.getAttribute("data-value");
 if (squint_core.truth_(or_3_4)) {
 return or_3_4} else {
-const G__22_5 = el.closest("label");
-if ((G__22_5 == null)) {
+const G__23_5 = el.closest("label");
+if ((G__23_5 == null)) {
 return null} else {
-return G__22_5.getAttribute("data-value")};
+return G__23_5.getAttribute("data-value")};
 };
 
 })()) : (null))) : (el.value));
@@ -128,11 +128,11 @@ const c_20 = G__19;
 el_2.classList.toggle(c_20, on_QMARK__18)
 }}};
 const temp__23314__auto___21 = (() => {
-const G__23_22 = el_2.getAttribute("data-text-of");
-const G__23_23 = (((G__23_22 == null)) ? (null) : (G__23_22.trim()));
-if ((G__23_23 == null)) {
+const G__24_22 = el_2.getAttribute("data-text-of");
+const G__24_23 = (((G__24_22 == null)) ? (null) : (G__24_22.trim()));
+if ((G__24_23 == null)) {
 return null} else {
-return squint_core.not_empty(G__23_23)};
+return squint_core.not_empty(G__24_23)};
 
 })();
 if (squint_core.truth_(temp__23314__auto___21)) {
