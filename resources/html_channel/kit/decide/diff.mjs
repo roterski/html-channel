@@ -1,4 +1,6 @@
 import * as squint_core from '../squint-core.js';
+import { choice_controls, choice_label } from './choice_controls.mjs';
+import * as decide_DOT_choice_controls from './choice_controls.mjs';
 import * as code_links from './code_links.mjs';
 import * as decide_DOT_code_links from './code_links.mjs';
 import * as core from './core.mjs';
@@ -20,7 +22,7 @@ return squint_core.reset_BANG_(jsdiff_promise, import("../vendor/jsdiff.mjs"))};
 
 };
 var el_BANG_ = /* @__PURE__ */ (() => {
-const impl55_1 = (function (tag, attrs, children) {
+const impl56_1 = (function (tag, attrs, children) {
 const e_2 = document.createElement(tag);
 for (let G__3 of squint_core.iterable(Object.entries(((squint_core.truth_(attrs)) ? (attrs) : (({})))))) {
 const vec___4_7 = G__3;
@@ -36,13 +38,13 @@ e_2.append(c_11)}
 return e_2;
 
 });
-const f51 = (function (arg52, arg53, ...rest54) {
+const f52 = (function (arg53, arg54, ...rest55) {
 const self__23546__auto___12 = this;
-return impl55_1.call(self__23546__auto___12, arg52, arg53, (((rest54.length === 0)) ? (null) : (rest54)));
+return impl56_1.call(self__23546__auto___12, arg53, arg54, (((rest55.length === 0)) ? (null) : (rest55)));
 
 });
-(f51["squint$lang$variadic"] = impl55_1);
-return f51;
+(f52["squint$lang$variadic"] = impl56_1);
+return f52;
 
 })();
 var fnv1a = function (s) {
@@ -173,8 +175,8 @@ const temp__23255__auto___5 = squint_core.first(ls_1);
 if (squint_core.truth_(temp__23255__auto___5)) {
 const l_6 = temp__23255__auto___5;
 const text_7 = squint_core.subs(l_6, 1);
-const G__56_8 = squint_core.subs(l_6, 0, 1);
-switch (G__56_8) {case "-":
+const G__57_8 = squint_core.subs(l_6, 0, 1);
+switch (G__57_8) {case "-":
 let G__10 = squint_core.rest(ls_1);
 let G__11 = (o_2 + 1);
 let G__12 = n_3;
@@ -228,8 +230,8 @@ return squint_core.reset_BANG_(cur_2, null);
 });
 for (let G__4 of squint_core.iterable(rows)) {
 const r_5 = G__4;
-const G__57_6 = squint_core.get(r_5, "kind");
-switch (G__57_6) {case "ctx":
+const G__58_6 = squint_core.get(r_5, "kind");
+switch (G__58_6) {case "ctx":
 flush_BANG__3();
 out_1.push(({"ctx": r_5}));
 
@@ -376,16 +378,16 @@ var color_text_rows_BANG_ = function (ot, nt, rows) {
 for (let G__1 of squint_core.iterable(rows)) {
 const r_2 = G__1;
 (r_2["tokens"] = ((("del" === squint_core.get(r_2, "kind"))) ? ((() => {
-const G__58_3 = ot;
-if ((G__58_3 == null)) {
+const G__59_3 = ot;
+if ((G__59_3 == null)) {
 return null} else {
-return G__58_3[(squint_core.get(r_2, "old") - 1)]};
+return G__59_3[(squint_core.get(r_2, "old") - 1)]};
 
 })()) : ((() => {
-const G__59_4 = nt;
-if ((G__59_4 == null)) {
+const G__60_4 = nt;
+if ((G__60_4 == null)) {
 return null} else {
-return G__59_4[(squint_core.get(r_2, "new") - 1)]};
+return G__60_4[(squint_core.get(r_2, "new") - 1)]};
 
 })())))
 }
@@ -410,8 +412,8 @@ const vec___9_12 = G__8;
 const a_13 = squint_core.nth(vec___9_12, 0, null);
 const b_14 = squint_core.nth(vec___9_12, 1, null);
 const s_15 = highlight.token_span(t_4, squint_core.subs(t_4.content, (a_13 - start_5), (b_14 - start_5)));
-if (squint_core.truth_(squint_core.some((function (p__60) {
-const vec___16_19 = p__60;
+if (squint_core.truth_(squint_core.some((function (p__61) {
+const vec___16_19 = p__61;
 const ms_20 = squint_core.nth(vec___16_19, 0, null);
 const me_21 = squint_core.nth(vec___16_19, 1, null);
 if ((ms_20 <= a_13)) {
@@ -522,8 +524,8 @@ var range_label = function (start, count) {
 return `${(((count === 0)) ? ((start - 1)) : (start))??''}${","}${count??''}`;
 
 };
-var hunk_head = function (model, p__61, hunk) {
-const map___1_3 = p__61;
+var hunk_head = function (model, p__62, hunk) {
+const map___1_3 = p__62;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const path_5 = squint_core.get(map___1_4, "path");
 const deleted_QMARK__6 = squint_core.get(map___1_4, "deleted?");
@@ -543,26 +545,18 @@ return and_10_11};
 })())) ? (el_BANG_("code", ({"data-src": `${squint_core.get(model, "repo")??''}${":"}${path_5??''}${"#L"}${new_start_7}${(((nl_8 > 1)) ? (`-L${(new_start_7 + nl_8 + -1)}`) : (""))??''}`}), `${path_5??''}${":"}${new_start_7}`)) : (null)));
 
 };
-var file_head = function (model, p__62) {
-const map___1_3 = p__62;
+var file_head = function (model, p__63) {
+const map___1_3 = p__63;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const path_5 = squint_core.get(map___1_4, "path");
 const deleted_QMARK__6 = squint_core.get(map___1_4, "deleted?");
 return el_BANG_("div", ({"class": "hc-diff-file-head"}), ((squint_core.not(squint_core.seq(path_5))) ? (el_BANG_("code", ({"data-lang": "text"}), "(no file name)")) : (((squint_core.truth_(deleted_QMARK__6)) ? (el_BANG_("code", ({"data-lang": "text"}), `${path_5??''}${" (deleted)"}`)) : (((squint_core.truth_(squint_core.get(model, "repo"))) ? (el_BANG_("code", ({"data-src": `${squint_core.get(model, "repo")??''}${":"}${path_5??''}`}), path_5)) : ((("else") ? (el_BANG_("code", ({"data-lang": "text"}), path_5)) : (null)))))))));
 
 };
-var choice_label = function (choice) {
-return `${squint_core.subs(choice, 0, 1).toUpperCase()??''}${squint_core.subs(choice, 1)}`;
-
-};
-var choice_controls = function (id, choices) {
-const d_1 = el_BANG_("div", ({"class": "hc-hunk-choice"}));
-for (let G__2 of squint_core.iterable(choices)) {
-const c_3 = G__2;
-d_1.append(el_BANG_("button", ({"type": "button", "data-decision": id, "data-choice": c_3}), choice_label(c_3)))
-};
-d_1.append(el_BANG_("button", ({"type": "button", "data-clear": id, "class": "hc-hunk-clear"}), "Clear"));
-d_1.append(el_BANG_("textarea", ({"rows": "2", "data-decision": `${id??''}-note`, "placeholder": "Another answer, or a comment"})));
+var hunk_controls = function (id, choices) {
+const d_1 = choice_controls(id, choices);
+d_1.classList.add("hc-hunk-choice");
+d_1.querySelector(".hc-item-clear").classList.add("hc-hunk-clear");
 return d_1;
 
 };
@@ -582,10 +576,10 @@ if (squint_core.truth_(squint_core.deref(lines_6))) {
 } else {
 const rs_7 = squint_core.mapv((function (o) {
 return ({"kind": "ctx", "old": o, "new": (o + delta), "text": old_lines_3[(o - 1)], "tokens": (() => {
-const G__63_8 = ot;
-if ((G__63_8 == null)) {
+const G__64_8 = ot;
+if ((G__64_8 == null)) {
 return null} else {
-return G__63_8[(o - 1)]};
+return G__64_8[(o - 1)]};
 
 })()});
 
@@ -675,22 +669,22 @@ color_text_rows_BANG_(ot_6, nt_7, rs_21)} else {
 if (squint_core.truth_(texts_5)) {
 const prev_22 = squint_core.get(hunks_11, (i_19 - 1));
 const from_23 = ((squint_core.truth_(prev_22)) ? ((squint_core.get(prev_22, "old-start") + squint_core.get(prev_22, "old-lines"))) : (1));
-const G__64_24 = gap(model, from_23, (squint_core.get(h_20, "old-start") - 1), (squint_core.get(h_20, "new-start") - squint_core.get(h_20, "old-start")), ot_6);
-if ((G__64_24 == null)) {
+const G__65_24 = gap(model, from_23, (squint_core.get(h_20, "old-start") - 1), (squint_core.get(h_20, "new-start") - squint_core.get(h_20, "old-start")), ot_6);
+if ((G__65_24 == null)) {
 } else {
-section_9.append(G__64_24)}};
+section_9.append(G__65_24)}};
 section_9.append(hunk_head(model, file, h_20), body(rs_21, num_8));
 if (squint_core.truth_(id)) {
 const k_25 = squint_core.get(ks_12, i_19);
 (keyed_10[k_25] = ({"file": path_1, "old": range_label((squint_core.get(h_20, "old-start") + squint_core.get(model, "old-offset")), squint_core.get(h_20, "old-lines")), "new": range_label((squint_core.get(h_20, "new-start") + squint_core.get(model, "new-offset")), squint_core.get(h_20, "new-lines"))}));
-section_9.append(choice_controls(`${id??''}${"."}${k_25??''}`, choices))}
+section_9.append(hunk_controls(`${id??''}${"."}${k_25??''}`, choices))}
 };
 if (squint_core.truth_(((squint_core.truth_(texts_5)) ? (squint_core.seq(hunks_11)) : (texts_5)))) {
 const l_26 = squint_core.last(hunks_11);
-const G__65_27 = gap(model, (squint_core.get(l_26, "old-start") + squint_core.get(l_26, "old-lines")), old_count_13, ((squint_core.get(l_26, "new-start") + squint_core.get(l_26, "new-lines")) - (squint_core.get(l_26, "old-start") + squint_core.get(l_26, "old-lines"))), ot_6);
-if ((G__65_27 == null)) {
+const G__66_27 = gap(model, (squint_core.get(l_26, "old-start") + squint_core.get(l_26, "old-lines")), old_count_13, ((squint_core.get(l_26, "new-start") + squint_core.get(l_26, "new-lines")) - (squint_core.get(l_26, "old-start") + squint_core.get(l_26, "old-lines"))), ot_6);
+if ((G__66_27 == null)) {
 } else {
-section_9.append(G__65_27)}};
+section_9.append(G__66_27)}};
 return ({"node": section_9, "hunks": keyed_10, "problem": squint_core.deref(problem_4)});
 
 };
@@ -760,12 +754,12 @@ return `${"diff #"}${i??''}`};
 
 };
 var choices_of = function (src) {
-const G__66_1 = src.getAttribute("data-hunk-choices");
-const G__66_2 = (((G__66_1 == null)) ? (null) : (squint_core.re_seq(/\S+/, G__66_1)));
-const G__66_3 = (((G__66_2 == null)) ? (null) : (squint_core.vec(G__66_2)));
-if ((G__66_3 == null)) {
+const G__67_1 = src.getAttribute("data-hunk-choices");
+const G__67_2 = (((G__67_1 == null)) ? (null) : (squint_core.re_seq(/\S+/, G__67_1)));
+const G__67_3 = (((G__67_2 == null)) ? (null) : (squint_core.vec(G__67_2)));
+if ((G__67_3 == null)) {
 return null} else {
-return squint_core.not_empty(G__66_3)};
+return squint_core.not_empty(G__67_3)};
 
 };
 var render_diff_BANG_ = async function (jsdiff, src, i, id_counts, report_BANG_) {
@@ -894,4 +888,4 @@ return render_within_BANG_(report_BANG_, document);
 
 };
 
-export { signs, range_label, diff_label, gap, choice_label, hunk_map, body, file_section, split_row, unified_table, max_marked_line, jsdiff_promise, tokens_or_nil, build_shown_splits_BANG_, tokens_of_lines, side_cells, hunks_report, numeric_sort, sign_cell, reporting_hunks, layouts, blocks, jsdiff_BANG_, start_BANG_, color_text_rows_BANG_, render_within_BANG_, layout_bar, context_lines, min_similarity, choices_of, mark_words_BANG_, split_table, texts_model, render_diff_BANG_, stored_layout, el_BANG_, hunk_of, layout_key, ensure_newline, file_head, fnv1a, rows, choice_controls, line_nodes, hunk_head, language, patch_model, fail_BANG_, patch_path, hunk_keys, set_layout_BANG_, spoken, color_patch_rows_BANG_, file_name }
+export { signs, range_label, diff_label, gap, hunk_map, body, file_section, split_row, unified_table, max_marked_line, jsdiff_promise, tokens_or_nil, build_shown_splits_BANG_, tokens_of_lines, side_cells, hunks_report, numeric_sort, sign_cell, reporting_hunks, layouts, blocks, jsdiff_BANG_, start_BANG_, color_text_rows_BANG_, render_within_BANG_, layout_bar, hunk_controls, context_lines, min_similarity, choices_of, mark_words_BANG_, split_table, texts_model, render_diff_BANG_, stored_layout, el_BANG_, hunk_of, layout_key, ensure_newline, file_head, fnv1a, rows, line_nodes, hunk_head, language, patch_model, fail_BANG_, patch_path, hunk_keys, set_layout_BANG_, spoken, color_patch_rows_BANG_, file_name }

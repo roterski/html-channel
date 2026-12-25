@@ -161,6 +161,17 @@ input[data-hc-place] {
 }
 input[data-hc-place]::before { content: attr(data-hc-place); }
 
+/* ---- ratings (decide.rating) ------------------------------------------------- */
+
+.hc-rate-cell { min-width: 16rem; }
+.hc-rate-cell > .hc-rate-controls { border: 0; padding: 0; margin: 0; }
+.hc-rate-controls > .hc-ask-bar { margin: 0; }
+.hc-rate-controls > .hc-ask, .hc-moot-item-reason { flex: 1 1 100%; }
+/* A moot item greys and says why; it doesn't fold. */
+.hc-moot-item { color: var(--hc-muted); }
+.hc-moot-item .hc-rate-controls > :not(.hc-moot-item-reason) { opacity: .5; }
+.hc-moot-item-reason { color: var(--hc-warn); font-weight: 600; }
+
 /* ---- moot (decide.moot) ---------------------------------------------------- */
 
 /* A moot question folds to the child holding its title and the reason bar; opened, it stays
@@ -290,12 +301,12 @@ html.hc-asks-closed .hc-ask-closed-note { display: block; margin-top: .4rem; }
   font: 12px system-ui, sans-serif; padding: .1rem .5rem; cursor: pointer; border-radius: 5px;
   border: 1px solid var(--hc-line); background: var(--hc-bg); color: var(--hc-accent);
 }
-.hc-hunk-choice {
+.hc-item-choice {
   display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; padding: .5rem .6rem;
   border-top: 1px solid var(--hc-line); background: var(--hc-bg);
 }
-.hc-hunk-choice textarea { flex: 1 1 100%; min-height: 2.5rem; }
-.hc-hunk-clear { font: 13px system-ui, sans-serif; cursor: pointer; }
+.hc-item-choice textarea { flex: 1 1 100%; min-height: 2.5rem; }
+.hc-item-clear { font: 13px system-ui, sans-serif; cursor: pointer; }
 
 /* ---- depth switch (data-tier) -------------------------------------------- */
 

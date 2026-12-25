@@ -9,7 +9,8 @@
                                                that answer it; a note alone declines it.
                                                The resolved entry keeps the ask's anchor,
                                                kind and text
-  An anchor is ID (a question) or ID=VALUE (one of its options), as in Moot keys.
+  An anchor is ID (a question), ID.KEY (one item of a rating) or ID=VALUE (one of
+  a question's options), as in Moot keys.
   Anything else an answer changes on the page, an option added or a part
   revised, is a rewrite of the page, which an open tab takes without a reload
   (html-channel.events); 0.10's addOption and revise ops are refused with that.
@@ -45,7 +46,12 @@
 
 (defn- has-attr? [tag a v] (= v (attr tag a)))
 
-(defn- question-container? [html id] (some #(has-attr? % "data-question" id) (tags html)))
+(defn- question-container?
+  "True when a container on the page holds question `id`: its own data-question,
+  or a rating of which it is an item."
+  [html id]
+  (or (some #(has-attr? % "data-question" id) (tags html))
+      (contains? (compose/rating-items html) id)))
 
 (defn- option-values
   "The values of question `id`'s button, radio and multi-choice options in `html`."

@@ -1,6 +1,6 @@
 (ns decide
   "Entry point loaded by pages: the core runtime over the http transport (over
-  browser storage on an offline copy), then Download, the
+  browser storage on an offline copy), then Download, the ratings' controls, the
   links between questions (moot), what multi-choice questions show (picks), the kit attributes that follow answers (bindings), the depth switch, the visualization adapters, the statecharts, the explorable
   controls, code links, diffs and syntax highlighting, then asking in place, which
   renders what an answer inserts with those same renderers, and the reserved-id check;
@@ -25,6 +25,7 @@
             [decide.offline :as offline]
             [decide.picks :as picks]
             [decide.probe :as probe]
+            [decide.rating :as rating]
             [decide.reserved :as reserved]
             [decide.statechart :as statechart]
             [decide.tiers :as tiers]
@@ -32,6 +33,7 @@
 
 (core/start! (if-let [copy (offline/share-meta)] (offline/transport copy) (http/transport)))
 (download/start!)
+(rating/render! core/report-error!)
 (moot/start! core/report-error!)
 (picks/start! {:answer-of (fn [id] (:value (get @core/answers id)))
                :option-name moot/answer-label
@@ -59,9 +61,10 @@
 
 (defn ^:async after-morph!
   "Renders a morphed page again (decide.morph): the blocks the kit renders, the
-  code links, the depth switch, Download, the links between questions and the
+  code links, the depth switch, Download, the ratings, the links between questions and the
   asks' folds, then the reserved-id check at the new revision."
   []
+  (rating/render! core/report-error!)
   (js-await (rescan! js/document.body))
   (code-links/after-morph!)
   (tiers/after-morph!)

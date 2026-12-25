@@ -1,10 +1,11 @@
-"""Multi-choice questions, limits, "none" and rankings (CONVENTION, Several answers).
+"""Multi-choice questions, limits, "none", rankings and ratings (CONVENTION, Several answers).
 
   .venv/bin/python test/choices.py
 
 Checkboxes sharing an ID answer with the list of their values, the same after a
 reload, a revision taken in place, in an offline copy and in Download; links,
-kit attributes and folds read each pick; and every mistake in the markup is a `choice` error.
+kit attributes and folds read each pick; a rating's items are single choices of
+their own; and every mistake in the markup is a `choice` error.
 """
 import json, pathlib, subprocess
 from playwright.sync_api import sync_playwright, expect
@@ -58,6 +59,22 @@ def picks_page(sig=None, goals=GOALS):
     return HEAD + "<h1>Picks</h1>\n" + (sig or signals()) + goals + LINKS + DONE
 
 
+RATING = """<section data-question="findings"><h2>Findings</h2>
+<table data-rate="findings" data-scale="%s"><thead><tr><th>Finding</th></tr></thead><tbody>
+%s</tbody></table></section>
+<section data-question="chores"><h2>Chores</h2><ul data-rate="chores" data-scale="now later"><li data-item="c1">Tidy <b>up</b></li></ul></section>
+"""
+ITEMS = [("f1", "Crash on empty input"), ("f2", "Typo in the help text")]
+
+
+def rating_page(items=ITEMS, scale="must should skip", moot='{"findings.f2": {"when": "findings.f1=must", "reason": "f1 first"}}',
+                extra=""):
+    rows = "".join('<tr data-item="%s"><td>%s</td></tr>\n' % i for i in items)
+    return (HEAD + "<h1>Rating</h1>\n" + RATING % (scale, rows) + '<script type="application/json" id="hc-moot">%s</script>' % moot
+            + '<section data-question="fold"><h2>Fold</h2><button data-decision="fold" data-choice="y">Y</button></section>'
+            + '<i id="must" data-show-when="findings.f1=must">m</i>' + extra + DONE)
+
+
 def cb(page, id, value):
     return page.locator('input[data-decision="%s"][value="%s"]' % (id, value))
 
@@ -101,6 +118,7 @@ def main():
                     if e["kind"] == "choice"]
 
         write_page(root, S, "p", picks_page())
+        write_page(root, S, "r", rating_page())
         sb.serve(root)
         with sync_playwright() as pw:
             browser = pw.chromium.launch()
@@ -118,10 +136,14 @@ def main():
             asks(page, root, cli)
             page.close()
 
+            page = open_page("r")
+            rating(page, root, cli, expect_saved)
+            page.close()
+
             mistakes(open_page, root, errors)
-            if errors("p"):
-                fail("a sound page reports %s" % errors("p"))
-            print("ok: a sound page reports no choice error")
+            if errors("p") or errors("r"):
+                fail("sound pages report %s" % (errors("p") + errors("r")))
+            print("ok: sound pages report no choice error")
             browser.close()
     finally:
         sb.close()
@@ -309,8 +331,70 @@ def asks(page, root, cli):
     print("ok: a moot pick is in the answer and in moot")
 
 
+def rating(page, root, cli, expect_saved):
+    f1 = page.locator('[data-question="findings.f1"]')
+    f2 = page.locator('[data-question="findings.f2"]')
+    # 3.1: rows line up, buttons per value
+    eq(page.evaluate("[...document.querySelector('[data-rate=findings]').rows].map(r => r.cells.length)"), [2, 2, 2], "cells per row")
+    eq(f1.locator("button[data-choice]").all_text_contents(), ["Must", "Should", "Skip"], "an item's buttons")
+    # 3.4: one fold per item and one for the rating, none per button
+    eq(page.locator("[data-question=findings] .hc-ask-toggle").count(), 3, "folds in a rating of two")
+    # 3.1.1, 3.3, 3.3.1
+    f1.locator("[data-choice=must]").click()
+    expect_saved("findings.f1", "must", "r")
+    if not page.locator("#must").is_visible():
+        fail("data-show-when doesn't follow an item")
+    eq(f2.locator(".hc-moot-item-reason").text_content(), "Moot: f1 first", "a moot item's reason")
+    if not f2.locator("[data-choice=skip]").is_visible():
+        fail("a moot item folded")
+    f1.locator("[data-choice=must]").click()
+    expect_saved("findings.f1", None, "r")
+    eq(f2.locator(".hc-moot-item-reason").count(), 0, "reasons once the link stops holding")
+    f1.locator("[data-choice=must]").click()
+    f1.locator("textarea[data-decision$=-note]").fill("seen twice")
+    f1.locator("textarea[data-decision$=-note]").blur()
+    expect_saved("findings.f1-note", "seen twice", "r")
+    # 3.1.2: list items
+    page.locator('[data-question="chores.c1"] [data-choice=later]').click()
+    expect_saved("chores.c1", "later", "r")
+    a = ask(page, root, cli, "r", "findings.f1", "How often?")
+    eq(a["context"]["question"], "Crash on empty input", "an item's name in an ask")
+    eq(page.locator('[data-ask-panel="chores.c1"] .hc-ask-text').get_attribute("placeholder"), "Ask about Tidy up…", "a list item's name")
+    print("ok: a rating's items answer, take notes, asks and links one by one")
+
+    # 3.2: a revision elsewhere keeps the answers current, and an unsent note
+    f2.locator("textarea[data-decision$=-note]").press_sequentially("half a")
+    write_page(root, S, "r", rating_page(extra="<p id='new'>new</p>"))
+    page.wait_for_selector("#new", timeout=4000)
+    page.wait_for_timeout(600)
+    eq((f1.locator("[data-choice=must]").get_attribute("data-state"), f2.locator("textarea[data-decision$=-note]").input_value()),
+       ("saved", "half a"), "an unchanged rating after a revision")
+    eq(page.locator("[data-question=findings] .hc-ask-toggle").count(), 3, "folds after a revision")
+    expect(page.locator('[data-ask-panel="findings.f1"] .hc-ask-answer')).to_have_count(1)
+    # rows reordered, one added, the scale changed: answers follow their items, carried
+    write_page(root, S, "r", rating_page(items=[("f3", "New one")] + list(reversed(ITEMS)), scale="must skip"))
+    page.wait_for_selector('[data-question="findings.f3"]', timeout=4000)
+    chosen = "[...document.querySelectorAll('[data-rate=findings] .chosen')].map(b => [b.dataset.decision, b.dataset.choice, b.dataset.state])"
+    wait_for(lambda: page.evaluate(chosen) == [["findings.f1", "must", "carried"]], 4, "after reordering: %s" % page.evaluate(chosen))
+    eq(page.evaluate("[...document.querySelectorAll('tr[data-item]')].map(r => r.querySelector('.hc-rate-controls').dataset.question + ':' + r.cells.length + ':' + r.querySelectorAll('[data-choice]').length)"),
+       ["findings.f3:2:2", "findings.f2:2:2", "findings.f1:2:2"], "controls after reordering")
+    print("ok: answers stay with their items over revisions, current when the rating didn't change; an unsent note stays")
+
+    # 3.3.1: a moot rating folds whole, and its items count as unanswered
+    write_page(root, S, "r", rating_page(moot='{"findings": {"when": "fold=y", "reason": "skipped"}, "chores": {"when": "findings.f1=must", "reason": "f1"}}'))
+    page.wait_for_selector("[data-question=chores] .hc-moot-reason", timeout=4000)
+    page.click("[data-decision=fold]")
+    eq(page.locator("[data-question=findings] > .hc-moot-bar .hc-moot-reason").text_content(), "Moot: skipped", "a moot rating")
+    if f1.is_visible():
+        fail("a moot rating didn't fold")
+    eq(page.locator("[data-question=chores] .hc-moot-reason").count(), 0, "links that read a moot rating's item")
+    print("ok: a moot rating folds, and links read its items as unanswered")
+
+
 def mistakes(open_page, root, errors):
     two = lambda id, a="a", b="b": box(id, a, a) + box(id, b, b)
+    rate = lambda id, attrs, items, cid=None: question(cid or id, id, '<ul data-rate="%s" %s>%s</ul>' % (
+        id, attrs, "".join('<li data-item="%s">x</li>' % k for k in items)))
     cases = [
         ("no value", question("m1", "M", two("m1") + '<label><input type="checkbox" data-decision="m1"> c</label>'), "m1", "have no value"),
         ("a repeated value", question("m2", "M", two("m2", "a", "a") + box("m2", "b", "b")), "m2", 'more than one box has the value "a"'),
@@ -319,6 +403,13 @@ def mistakes(open_page, root, errors):
         ("data-rank without a multi-choice", question("m5", "M", '<input data-decision="m5">', "data-rank"), "m5", "only work on two or more"),
         ("data-none on a lone box", question("m6", "M", '<input type="checkbox" data-decision="m6" data-none>'), "m6", "data-none, which only"),
         ("two none boxes", question("m7", "M", two("m7").replace('value=', 'data-none value=')), "m7", "more than one box is marked data-none"),
+        ("a one-value scale", rate("r1", 'data-scale="a"', ["x"]), "r1", "two or more values"),
+        ("a repeated item", rate("r2", 'data-scale="a b"', ["x", "x"]), "r2", 'data-item repeats "x"'),
+        ("a malformed item", rate("r3", 'data-scale="a b"', ["x-note"]), "r3", 'data-item "x-note"'),
+        ("no items", rate("r4", 'data-scale="a b"', []), "r4", "nothing in it"),
+        ("no container", rate("r5", 'data-scale="a b"', ["x"], "other"), "r5", "sits in no data-question"),
+        ("an ID a diff uses", rate("r6", 'data-scale="a b"', ["x"]) + '<pre data-diff="r6">x</pre>', "r6", "another rating, diff or control"),
+        ("no ID", rate("", 'data-scale="a b"', ["x"], "r7"), "", "no ID"),
     ]
     write_page(root, S, "bad", HEAD + "".join(c[1] for c in cases) + DONE)
     page = open_page("bad")
@@ -329,6 +420,7 @@ def mistakes(open_page, root, errors):
         if len(hits) != 1:
             fail("%s: %d errors match, in %s" % (name, len(hits), got))
     eq(len(got), len(cases), "errors, one per mistake: %s" % got)
+    eq(page.locator(".hc-rate-controls").count(), 0, "controls in ratings that can't be answered")
     eq(page.evaluate("[...document.querySelectorAll('[data-decision=m1],[data-decision=m2]')].filter(e => e.type === 'checkbox').map(e => e.disabled)"),
        [False, False, True, True, True, False], "boxes that can't be told apart are disabled")
     cb(page, "m4", "a").check()

@@ -172,8 +172,8 @@
 (defn questions
   "{question-id {:source text :answers #{id} :keyed #{id}}} for every
   data-question container in `html`: its markup from start tag to end tag, the
-  answer ids of the controls inside it, and the ids of the diffs inside it whose
-  hunks get choices (their answers are DIFF-ID.KEY). A question id given twice
+  answer ids of the controls inside it, and the ids inside it whose answers are
+  ID.KEY, one per item: diffs whose hunks get choices, and ratings. A question id given twice
   keeps its first container, as the kit's moot does."
   [html]
   (let [ranges (raw-ranges html)
@@ -190,17 +190,34 @@
                   tags (start-tags source)]
               (recur (assoc out q {:source source
                                    :answers (into #{} (keep #(not-empty (attr (:attrs %) "data-decision"))) tags)
-                                   :diffs (into #{} (keep #(when (attr (:attrs %) "data-hunk-choices")
-                                                             (not-empty (attr (:attrs %) "data-diff"))))
+                                   :keyed (into #{} (keep #(or (when (attr (:attrs %) "data-hunk-choices")
+                                                                 (not-empty (attr (:attrs %) "data-diff")))
+                                                               (not-empty (attr (:attrs %) "data-rate"))))
                                                 tags)})))))))))
+
+(defn rating-items
+  "#{\"ID.KEY\"} for the items of the ratings in `html` (data-rate, data-item),
+  which the kit makes questions of their own."
+  [html]
+  (let [ranges (raw-ranges html)
+        m (re-matcher start-tag-re html)]
+    (loop [out #{}]
+      (if-not (.find m)
+        out
+        (let [id (not-empty (attr (.group m 2) "data-rate"))]
+          (recur (if (or (nil? id) (in-ranges? ranges (.start m)))
+                   out
+                   (let [end (element-end html ranges (str/lower-case (.group m 1)) (.end m))]
+                     (into out (keep #(when-let [k (not-empty (attr (:attrs %) "data-item"))] (str id "." k)))
+                           (start-tags (subs html (.start m) end)))))))))))
 
 (defn question-of
   "The id of the question in `qs` (from `questions`) whose container holds answer
   `id`, or nil when no container does."
   [qs id]
-  (some (fn [[q {:keys [answers diffs]}]]
+  (some (fn [[q {:keys [answers keyed]}]]
           (when (or (contains? answers id)
-                    (some #(str/starts-with? id (str % ".")) diffs))
+                    (some #(str/starts-with? id (str % ".")) keyed))
             q))
         qs))
 

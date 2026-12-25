@@ -309,10 +309,10 @@ sequenceDiagram
   </div>
 </section>
 
-<!-- 8. multi-choice, ranking -->
+<!-- 8. multi-choice, ranking, rating -->
 <section id="several">
-  <h2>8. Several answers <span class="tag">data-max</span> <span class="tag">data-rank</span></h2>
-  <p class="use">Checkboxes that share an ID, each with a <code>value</code>, are one question whose answer is a list.</p>
+  <h2>8. Several answers <span class="tag">data-max</span> <span class="tag">data-rank</span> <span class="tag">data-rate</span></h2>
+  <p class="use">Checkboxes that share an ID, each with a <code>value</code>, are one question whose answer is a list. A rating asks the same choice about each of its items.</p>
   <div class="ask" data-question="metrics" data-max="2">
     <h3>Which metrics should we alert on? Pick at most 2.</h3>
     <label><input type="checkbox" data-decision="metrics" value="hit-rate"> Hit rate</label><br>
@@ -325,6 +325,16 @@ sequenceDiagram
     <label><input type="checkbox" data-decision="priorities" value="latency"> Latency</label><br>
     <label><input type="checkbox" data-decision="priorities" value="memory"> Memory</label><br>
     <label><input type="checkbox" data-decision="priorities" value="simplicity"> Simplicity</label>
+  </div>
+  <div class="ask" data-question="risks">
+    <h3>How should we treat each risk?</h3>
+    <table data-rate="risks" data-scale="fix watch accept">
+      <thead><tr><th>Risk</th></tr></thead>
+      <tbody>
+        <tr data-item="stampede"><td>Many misses at once after a restart</td></tr>
+        <tr data-item="stale"><td>A stale session after a role change</td></tr>
+      </tbody>
+    </table>
   </div>
 </section>
 
