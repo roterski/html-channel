@@ -1,6 +1,8 @@
 import * as squint_core from '../squint-core.js';
 import * as core from './core.mjs';
 import * as decide_DOT_core from './core.mjs';
+import * as picks from './picks.mjs';
+import * as decide_DOT_picks from './picks.mjs';
 var links = squint_core.atom(null);
 var shown = (new Map());
 var display_problems = squint_core.atom(({}));
@@ -24,7 +26,15 @@ return ("[object Object]" === Object.prototype.toString.call(x));
 var choice_control_QMARK_ = function (el) {
 if (("BUTTON" === el.tagName)) {
 return true} else {
-return ("radio" === el.type)};
+if (("radio" === el.type)) {
+return true} else {
+return picks.pick_box_QMARK_(el)}};
+
+};
+var option_value = function (el) {
+if (("BUTTON" === el.tagName)) {
+return el.dataset.choice} else {
+return el.value};
 
 };
 var control_kind = function (el) {
@@ -90,15 +100,21 @@ return input};
 var option_target = function (id, value) {
 const els_1 = controls(id);
 const match_2 = squint_core.some((function (el) {
-if (((((("BUTTON" === el.tagName)) && (squint_core._EQ_(value, el.dataset.choice)))) || (((("radio" === el.type)) && (squint_core._EQ_(value, el.value)))))) {
+if (squint_core.truth_((() => {
+const and_3_4 = choice_control_QMARK_(el);
+if (squint_core.truth_(and_3_4)) {
+return squint_core._EQ_(value, option_value(el))} else {
+return and_3_4};
+
+})())) {
 return el;
 };
 
 }), els_1);
 if (squint_core.truth_(match_2)) {
-return ({"target": ((("radio" === match_2.type)) ? (radio_label(match_2)) : (match_2))})} else {
+return ({"target": ((("BUTTON" === match_2.tagName)) ? (match_2) : (radio_label(match_2)))})} else {
 if (squint_core.truth_(squint_core.some(choice_control_QMARK_, els_1))) {
-return ({"error": `${"question \""}${id??''}${"\" has no button or radio with the value \""}${value??''}${"\""}`})} else {
+return ({"error": `${"question \""}${id??''}${"\" has no "}${((squint_core.truth_(picks.multi_QMARK_(id))) ? ("box") : ("button or radio"))??''}${" with the value \""}${value??''}${"\""}`})} else {
 if ("else") {
 return ({"error": `${"\""}${id??''}${"\" is a "}${control_kind(squint_core.first(els_1))??''}${": only button and radio options can be moot"}`})} else {
 return null}}};
@@ -170,33 +186,37 @@ const error_16 = squint_core.get(map___11_14, "error");
 if (squint_core.truth_(error_16)) {
 return ({"problem": `${where_9??''}${": "}${error_16??''}`})} else {
 if (("INPUT" === target_15.tagName)) {
-return ({"target": target_15, "warning": `${where_9??''}${": the radio \""}${value_7??''}${"\" has no <label>, so only the radio greys; wrap it and its text in a <label>"}`})} else {
+return ({"target": target_15, "warning": (() => {
+const kind_17 = ((("radio" === target_15.type)) ? ("radio") : ("box"));
+return `${where_9??''}${": the "}${kind_17??''}${" \""}${value_7??''}${"\" has no <label>, so only the "}${kind_17??''}${" greys; wrap it and its text in a <label>"}`;
+
+})()})} else {
 if ("else") {
 return ({"target": target_15})} else {
 return null}}};
 } else {
 if ("else") {
-const cs_17 = Array.from(document.querySelectorAll(`${"[data-question=\""}${CSS.escape(id_6)??''}${"\"]"}`));
-const c_18 = squint_core.first(cs_17);
-const inside_19 = ((squint_core.truth_(c_18)) ? (squint_core.some((function (t) {
+const cs_18 = Array.from(document.querySelectorAll(`${"[data-question=\""}${CSS.escape(id_6)??''}${"\"]"}`));
+const c_19 = squint_core.first(cs_18);
+const inside_20 = ((squint_core.truth_(c_19)) ? (squint_core.some((function (t) {
 if (squint_core.truth_(squint_core.some((function (_PERCENT_1) {
-return c_18.contains(_PERCENT_1);
+return c_19.contains(_PERCENT_1);
 
 }), controls(squint_core.get(t, "id"))))) {
 return squint_core.get(t, "id");
 };
 
 }), terms_8)) : (null));
-if ((c_18 == null)) {
+if ((c_19 == null)) {
 return ({"problem": `${where_9??''}${": no element has data-question=\""}${id_6??''}${"\" to fold"}`})} else {
-if (squint_core.truth_(control_QMARK_(c_18))) {
+if (squint_core.truth_(control_QMARK_(c_19))) {
 return ({"problem": `${where_9??''}${": data-question=\""}${id_6??''}${"\" is on a control; put it on an element around the question"}`})} else {
-if (!(inside_19 == null)) {
-return ({"problem": `${where_9??''}${": its data-question container holds the controls of \""}${inside_19??''}${"\", which its \"when\" reads, so folding would hide them; move them out"}`})} else {
-if ((squint_core.count(cs_17) > 1)) {
-return ({"container": c_18, "warning": `${where_9??''}${": "}${squint_core.count(cs_17)??''}${" elements have data-question=\""}${id_6??''}${"\"; only the first folds"}`})} else {
+if (!(inside_20 == null)) {
+return ({"problem": `${where_9??''}${": its data-question container holds the controls of \""}${inside_20??''}${"\", which its \"when\" reads, so folding would hide them; move them out"}`})} else {
+if ((squint_core.count(cs_18) > 1)) {
+return ({"container": c_19, "warning": `${where_9??''}${": "}${squint_core.count(cs_18)??''}${" elements have data-question=\""}${id_6??''}${"\"; only the first folds"}`})} else {
 if ("else") {
-return ({"container": c_18})} else {
+return ({"container": c_19})} else {
 return null}}}}};
 } else {
 return null}}}};
@@ -371,6 +391,16 @@ return or_1_2} else {
 return ""};
 
 };
+var answer_values = function (id) {
+if (squint_core.truth_(picks.multi_QMARK_(id))) {
+const vs_1 = picks.shown(id);
+if (squint_core.truth_(squint_core.seq(vs_1))) {
+return vs_1} else {
+return [""]};
+} else {
+return [answer_of(id)]};
+
+};
 var checkbox_shows = function (id) {
 return squint_core.some((function (_PERCENT_1) {
 if (("checkbox" === _PERCENT_1.type)) {
@@ -380,18 +410,26 @@ return `${_PERCENT_1.checked??''}`;
 }), controls(id));
 
 };
-var term_matches_QMARK_ = function (t, v) {
-const or_1_2 = squint_core.get(t, "values").includes(v);
+var matching_value = function (t, vs) {
+const or_1_2 = squint_core.first(squint_core.filter((function (_PERCENT_1) {
+return squint_core.get(t, "values").includes(_PERCENT_1);
+
+}), vs));
 if (squint_core.truth_(or_1_2)) {
 return or_1_2} else {
-if (squint_core._EQ_("", v)) {
+if (((squint_core._EQ_("", squint_core.first(vs))) && (squint_core.not(picks.multi_QMARK_(squint_core.get(t, "id")))))) {
 const temp__23314__auto___3 = checkbox_shows(squint_core.get(t, "id"));
 if (squint_core.truth_(temp__23314__auto___3)) {
 const shown_4 = temp__23314__auto___3;
-return squint_core.get(t, "values").includes(shown_4);
+if (squint_core.truth_(squint_core.get(t, "values").includes(shown_4))) {
+return "";
 };
-} else {
-return false}};
+};
+}};
+
+};
+var term_holds_QMARK_ = function (t, vs) {
+return !(matching_value(t, vs) == null);
 
 };
 var details_QMARK_ = function (el) {
@@ -428,13 +466,19 @@ return el.textContent.replace(/\s+/, " ").trim();
 
 };
 var answer_label = function (id, v) {
-const or_2_3 = squint_core.some((function (el) {
+const or_4_5 = squint_core.some((function (el) {
 if (((("BUTTON" === el.tagName)) && (squint_core._EQ_(v, el.dataset.choice)))) {
 return text_of(el)} else {
-if (((("radio" === el.type)) && (squint_core._EQ_(v, el.value)))) {
-const l_1 = radio_label(el);
-if (!squint_core._EQ_(l_1, el)) {
-return text_of(l_1);
+if (squint_core.truth_(((!("BUTTON" === el.tagName)) && ((() => {
+const and_1_2 = choice_control_QMARK_(el);
+if (squint_core.truth_(and_1_2)) {
+return squint_core._EQ_(v, el.value)} else {
+return and_1_2};
+
+})())))) {
+const l_3 = radio_label(el);
+if (!squint_core._EQ_(l_3, el)) {
+return text_of(l_3);
 };
 } else {
 if (("SELECT" === el.tagName)) {
@@ -447,8 +491,8 @@ return text_of(_PERCENT_1);
 return null}}};
 
 }), controls(id));
-if (squint_core.truth_(or_2_3)) {
-return or_2_3} else {
+if (squint_core.truth_(or_4_5)) {
+return or_4_5} else {
 return v};
 
 };
@@ -465,7 +509,7 @@ return text_of(G__91_4)};
 const h_5 = ((squint_core.truth_(squint_core.seq(heading_text_2))) ? (heading_text_2) : (id));
 if (squint_core._EQ_("", v)) {
 return `${"“"}${h_5??''}${"” is unanswered"}`} else {
-return `${"“"}${h_5??''}${"” is “"}${answer_label(id, v)??''}${"”"}`};
+return `${"“"}${h_5??''}${"” "}${((squint_core.truth_(picks.multi_QMARK_(id))) ? ("includes") : ("is"))??''}${" “"}${answer_label(id, v)??''}${"”"}`};
 
 };
 var evaluate = function (p__92) {
@@ -474,16 +518,16 @@ const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))
 const questions_5 = squint_core.get(map___1_4, "questions");
 const options_6 = squint_core.get(map___1_4, "options");
 const moot_ids_7 = (new Set());
-const value_of_8 = (function (id) {
-if (squint_core.truth_(moot_ids_7.has(id))) {
-return ""} else {
-return answer_of(id)};
+const values_of_8 = (function (t) {
+if (squint_core.truth_(moot_ids_7.has(squint_core.get(t, "id")))) {
+return [""]} else {
+return answer_values(squint_core.get(t, "id"))};
 
 });
 const holding_term_9 = (function (link) {
 return squint_core.some((function (t) {
-const v_10 = value_of_8(squint_core.get(t, "id"));
-if (squint_core.truth_(term_matches_QMARK_(t, v_10))) {
+const v_10 = matching_value(t, values_of_8(t));
+if (!(v_10 == null)) {
 return [squint_core.get(t, "id"), v_10];
 };
 
@@ -802,4 +846,4 @@ return update_BANG_();
 
 };
 
-export { control_kind, split_at_eq, show_BANG_, display_problems, started, wrap_loose_text_BANG_, unshow_question_BANG_, moot_report, update_BANG_, cycle_problem, radio_label, written_reason, after_morph_BANG_, answer_markup_in_QMARK_, answer_markup, first_heading, link_name, option_target, unshow_option_BANG_, control_QMARK_, plain_object_QMARK_, show_option_BANG_, checkbox_shows, report_display_problems_BANG_, text_of, moot_now, shown, same_place_QMARK_, evaluate, parse_terms, start_BANG_, on_mutations, settle_ms, head_child, links, answer_of, option_reason_of, read_links, bar_of, dependency_order, answer_label, controls, term_matches_QMARK_, show_question_BANG_, toggle_BANG_, resolve_place, cycle_members, unshow_BANG_, choice_control_QMARK_, read_link, details_QMARK_ }
+export { matching_value, control_kind, split_at_eq, show_BANG_, display_problems, started, wrap_loose_text_BANG_, unshow_question_BANG_, moot_report, update_BANG_, cycle_problem, radio_label, written_reason, after_morph_BANG_, answer_markup_in_QMARK_, answer_markup, first_heading, link_name, option_target, unshow_option_BANG_, control_QMARK_, plain_object_QMARK_, show_option_BANG_, answer_values, checkbox_shows, option_value, report_display_problems_BANG_, text_of, moot_now, shown, same_place_QMARK_, evaluate, parse_terms, start_BANG_, on_mutations, settle_ms, head_child, links, answer_of, option_reason_of, read_links, bar_of, dependency_order, answer_label, controls, show_question_BANG_, toggle_BANG_, resolve_place, cycle_members, unshow_BANG_, term_holds_QMARK_, choice_control_QMARK_, read_link, details_QMARK_ }

@@ -89,6 +89,7 @@ Mermaid and Vega-Lite blocks are drawn by the kit's own adapters. Everything els
   <li><a href="#tiers">Depth tiers</a></li>
   <li><a href="#svg">Inline SVG</a></li>
   <li><a href="#cols">The change (diff)</a></li>
+  <li><a href="#several">Several answers</a></li>
   <li><a href="#tokens">Color tokens</a></li>
   <li><a href="#mind">Mind map (D3)</a></li>
   <li><a href="#finish">Notes + Done</a></li>
@@ -308,9 +309,28 @@ sequenceDiagram
   </div>
 </section>
 
-<!-- 8. tokens -->
+<!-- 8. multi-choice, ranking -->
+<section id="several">
+  <h2>8. Several answers <span class="tag">data-max</span> <span class="tag">data-rank</span></h2>
+  <p class="use">Checkboxes that share an ID, each with a <code>value</code>, are one question whose answer is a list.</p>
+  <div class="ask" data-question="metrics" data-max="2">
+    <h3>Which metrics should we alert on? Pick at most 2.</h3>
+    <label><input type="checkbox" data-decision="metrics" value="hit-rate"> Hit rate</label><br>
+    <label><input type="checkbox" data-decision="metrics" value="p95"> p95 latency</label><br>
+    <label><input type="checkbox" data-decision="metrics" value="evictions"> Evictions per minute</label><br>
+    <label><input type="checkbox" data-decision="metrics" value="none" data-none> None of these</label>
+  </div>
+  <div class="ask" data-question="priorities" data-rank>
+    <h3>What matters most? Tick in order.</h3>
+    <label><input type="checkbox" data-decision="priorities" value="latency"> Latency</label><br>
+    <label><input type="checkbox" data-decision="priorities" value="memory"> Memory</label><br>
+    <label><input type="checkbox" data-decision="priorities" value="simplicity"> Simplicity</label>
+  </div>
+</section>
+
+<!-- 9. tokens -->
 <section id="tokens">
-  <h2>8. Color tokens <span class="tag">--hc-*</span></h2>
+  <h2>9. Color tokens <span class="tag">--hc-*</span></h2>
   <p class="use">Every color in the kit comes from these tokens. Each one has a light and a dark value, and text pairs keep a contrast of at least 4.5:1.</p>
   <div class="swatches">
     <div class="sw"><i style="background:var(--hc-bg)"></i>--hc-bg</div>
@@ -326,9 +346,9 @@ sequenceDiagram
   </div>
 </section>
 
-<!-- 9. mind map: your own library + htmlChannel.record -->
+<!-- 10. mind map: your own library + htmlChannel.record -->
 <section id="mind" class="mind-wrap" data-question="flagged">
-  <h2>9. The whole review as a map <span class="tag">d3@7.9.0 + page JS</span></h2>
+  <h2>10. The whole review as a map <span class="tag">d3@7.9.0 + page JS</span></h2>
   <p class="use">For anything the kit doesn't cover, load a library from a CDN at an exact version and draw it with your own script.
   Click a node to open or close it and read its note. Drag to pan, scroll to zoom. Tab and Enter work too.</p>
   <div class="row mind-tools">
@@ -345,9 +365,9 @@ sequenceDiagram
   </div>
 </section>
 
-<!-- 10. textarea + done -->
+<!-- 11. textarea + done -->
 <section id="finish">
-  <h2>10. Notes for the agent <span class="tag">&lt;textarea&gt;</span></h2>
+  <h2>11. Notes for the agent <span class="tag">&lt;textarea&gt;</span></h2>
   <p class="use">Text is saved when the field loses focus. A saved field gets a green outline, and an answer still waiting for the server gets a dashed amber one. An answer carried over from an earlier revision gets a dotted purple outline.</p>
   <textarea data-decision="notes" placeholder="Anything else…"></textarea>
   <div class="row done">

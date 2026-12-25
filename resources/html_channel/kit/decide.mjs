@@ -25,6 +25,8 @@ import * as morph from './decide/morph.mjs';
 import * as decide_DOT_morph from './decide/morph.mjs';
 import * as offline from './decide/offline.mjs';
 import * as decide_DOT_offline from './decide/offline.mjs';
+import * as picks from './decide/picks.mjs';
+import * as decide_DOT_picks from './decide/picks.mjs';
 import * as probe from './decide/probe.mjs';
 import * as decide_DOT_probe from './decide/probe.mjs';
 import * as reserved from './decide/reserved.mjs';
@@ -46,6 +48,10 @@ return http.transport()};
 })());
 download.start_BANG_();
 moot.start_BANG_(core.report_error_BANG_);
+picks.start_BANG_(({"answer-of": (function (id) {
+return squint_core.get(squint_core.get(squint_core.deref(core.answers), id), "value");
+
+}), "option-name": moot.answer_label, "on-answers-shown!": core.on_answers_shown_BANG_, "report!": core.report_error_BANG_}));
 bindings.start_BANG_(core.report_error_BANG_);
 tiers.start_BANG_();
 viz.start_BANG_(core.report_error_BANG_);
@@ -68,6 +74,7 @@ code_links.after_morph_BANG_();
 tiers.after_morph_BANG_();
 download.after_morph_BANG_();
 moot.after_morph_BANG_(core.report_error_BANG_);
+picks.report_later_BANG_(core.report_error_BANG_);
 bindings.after_morph_BANG_(core.report_error_BANG_);
 (await asks.after_morph_BANG_());
 return reserved.start_BANG_(core.report_error_BANG_);

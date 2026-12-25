@@ -74,5 +74,5 @@
         ;; HTML_CHANNEL_HOME: a registry of the run's own, so no unit test registers a root in yours
         :task (do (shell {:extra-env {"HTML_CHANNEL_HOME" (str (fs/create-temp-dir {:prefix "html-channel-unit-"}))}}
                          "bb -cp src:resources:test -m html-channel.test-runner")
-                  (doseq [t ["test/e2e.py" "test/takeover.py" "test/mcp_e2e.py" "test/revisions.py" "test/rich.py" "test/explorable.py" "test/code_links.py" "test/statechart.py" "test/highlight.py" "test/diff.py" "test/answer_state.py" "test/moot.py" "test/offline.py" "test/asks.py" "test/morph.py" "test/live.py"]]
+                  (doseq [t ["test/e2e.py" "test/takeover.py" "test/mcp_e2e.py" "test/revisions.py" "test/rich.py" "test/explorable.py" "test/code_links.py" "test/statechart.py" "test/highlight.py" "test/diff.py" "test/answer_state.py" "test/moot.py" "test/offline.py" "test/asks.py" "test/morph.py" "test/live.py" "test/choices.py"]]
                     (shell ".venv/bin/python" t)))}}}

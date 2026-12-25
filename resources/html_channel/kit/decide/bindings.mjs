@@ -3,6 +3,8 @@ import * as core from './core.mjs';
 import * as decide_DOT_core from './core.mjs';
 import * as moot from './moot.mjs';
 import * as decide_DOT_moot from './moot.mjs';
+import * as picks from './picks.mjs';
+import * as decide_DOT_picks from './picks.mjs';
 var selector = "[data-show-when], [data-class-when], [data-text-of], [data-sum]";
 var settle_ms = 1500;
 var words = function (s) {
@@ -33,7 +35,7 @@ return null}}};
 };
 var holds_QMARK_ = function (terms) {
 return squint_core.some((function (_PERCENT_1) {
-return moot.term_matches_QMARK_(_PERCENT_1, moot.answer_of(squint_core.get(_PERCENT_1, "id")));
+return moot.term_holds_QMARK_(_PERCENT_1, moot.answer_values(squint_core.get(_PERCENT_1, "id")));
 
 }), terms);
 
@@ -64,29 +66,40 @@ return `${(Math.round((n_1 * 100)) / 100)}`;
 };
 var hidden_class = "hc-hidden-by-answer";
 var text_of_answer = function (id) {
-const temp__23255__auto___1 = squint_core.some((function (_PERCENT_1) {
+if (squint_core.truth_(picks.multi_QMARK_(id))) {
+const labels_1 = squint_core.map((function (_PERCENT_1) {
+return moot.answer_label(id, _PERCENT_1);
+
+}), picks.in_order(id, squint_core.get(squint_core.get(squint_core.deref(core.answers), id), "value")));
+return squint_core.into_array(((squint_core.truth_(picks.ranking_QMARK_(id))) ? (squint_core.map_indexed((function (i, l) {
+return `${(i + 1)}${". "}${l??''}`;
+
+}), labels_1)) : (labels_1))).join(", ");
+} else {
+const temp__23255__auto___2 = squint_core.some((function (_PERCENT_1) {
 if (("checkbox" === _PERCENT_1.type)) {
 return _PERCENT_1;
 };
 
 }), moot.controls(id));
-if (squint_core.truth_(temp__23255__auto___1)) {
-const box_2 = temp__23255__auto___1;
-const label_3 = moot.radio_label(box_2);
+if (squint_core.truth_(temp__23255__auto___2)) {
+const box_3 = temp__23255__auto___2;
+const label_4 = moot.radio_label(box_3);
 if (squint_core.truth_((() => {
-const and_4_5 = box_2.checked;
-if (squint_core.truth_(and_4_5)) {
-return !squint_core._EQ_(label_3, box_2)} else {
-return and_4_5};
+const and_5_6 = box_3.checked;
+if (squint_core.truth_(and_5_6)) {
+return !squint_core._EQ_(label_4, box_3)} else {
+return and_5_6};
 
 })())) {
-return moot.text_of(label_3)} else {
+return moot.text_of(label_4)} else {
 return ""};
 } else {
-const v_6 = moot.answer_of(id);
-if (squint_core._EQ_("", v_6)) {
+const v_7 = moot.answer_of(id);
+if (squint_core._EQ_("", v_7)) {
 return ""} else {
-return moot.answer_label(id, v_6)};
+return moot.answer_label(id, v_7)};
+};
 };
 
 };

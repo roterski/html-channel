@@ -8,7 +8,7 @@
   (:require [babashka.http-client :as hc]
             [cheshire.core :as json]))
 
-(def current "1.0.0")
+(def current "1.1.0")
 
 (defn parse
   "[major minor patch] of version string `s`; nil when it has no three numbers."
