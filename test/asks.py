@@ -158,7 +158,8 @@ def ask_and_answer(sb, root, s, page):
     expect(panel.locator(".hc-ask-answer")).to_have_count(1, timeout=3000)
     page.wait_for_timeout(300)
     after = page.evaluate(place)
-    if after != before or page.evaluate("window.__marker") != "no reload":
+    # scrolling lands on whole pixels, so the field may shift by less than one
+    if abs(after[0] - before[0]) > 1 or after[1:] != before[1:] or page.evaluate("window.__marker") != "no reload":
         fail("the answer moved the reader: %r -> %r" % (before, after))
     if any(e["id"] == "notes" for e in entries(root, s)):
         fail("unsent typing was saved by the answer's arrival")
