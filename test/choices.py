@@ -139,6 +139,7 @@ def main():
             page = open_page("r")
             rating(page, root, cli, expect_saved)
             page.close()
+            rating_offline(browser, root, cli)
 
             mistakes(open_page, root, errors)
             if errors("p") or errors("r"):
@@ -389,6 +390,34 @@ def rating(page, root, cli, expect_saved):
         fail("a moot rating didn't fold")
     eq(page.locator("[data-question=chores] .hc-moot-reason").count(), 0, "links that read a moot rating's item")
     print("ok: a moot rating folds, and links read its items as unanswered")
+
+
+def rating_offline(browser, root, cli):
+    # 3.3: one value of an item's scale can go moot; 3.5: offline and Download
+    write_page(root, S, "o", rating_page(moot='{"findings.f2=skip": {"when": "findings.f1=must", "reason": "f1 stays"}}'))
+    r = cli("export", "%s/o" % S)
+    if r.returncode != 0:
+        fail("export failed: %s" % r.stderr)
+    ctx = browser.new_context(accept_downloads=True)
+    ctx.route("http*://**/*", lambda route: route.abort())
+    page = ctx.new_page()
+    page.goto(pathlib.Path(json.loads(r.stdout)["path"]).as_uri())
+    expect(page.locator(".hc-download-button")).to_be_visible(timeout=WAIT_MS)
+    page.locator('[data-question="findings.f1"] [data-choice=must]').click()
+    page.locator('[data-question="findings.f1"] textarea[data-decision$=-note]').fill("offline note")
+    page.locator('[data-question="findings.f1"] textarea[data-decision$=-note]').blur()
+    eq(page.locator("button.hc-moot-option").all_text_contents(), ["Skip"], "the moot scale value")
+    page.locator('[data-question="findings.f2"] [data-choice=skip]').click()
+    page.reload()
+    expect(page.locator(".hc-download-button")).to_be_visible(timeout=WAIT_MS)
+    chosen = "[...document.querySelectorAll('.hc-rate-controls .chosen')].map(b => b.dataset.decision + '=' + b.dataset.choice)"
+    wait_for(lambda: page.evaluate(chosen) == ["findings.f1=must", "findings.f2=skip"], 4, "offline rating: %s" % page.evaluate(chosen))
+    with page.expect_download() as d:
+        page.click(".hc-download-button")
+    got = {k: v["value"] for k, v in json.loads(cli("decisions", "--file", str(d.value.path())).stdout)["decisions"].items()}
+    eq([got.get(k) for k in ("findings.f1", "findings.f1-note", "findings.f2")], ["must", "offline note", "skip"], "the downloaded rating")
+    ctx.close()
+    print("ok: a rating works offline and in Download; one value of an item can go moot")
 
 
 def mistakes(open_page, root, errors):
