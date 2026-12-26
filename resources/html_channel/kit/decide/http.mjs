@@ -61,8 +61,8 @@ return null;
 ;
 
 };
-var events = function (url, rev, p__83) {
-const map___1_3 = p__83;
+var events = function (url, rev, p__84) {
+const map___1_3 = p__84;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const page_5 = squint_core.get(map___1_4, "page");
 const open_6 = squint_core.get(map___1_4, "open");
@@ -87,11 +87,11 @@ return es_8.close();
 
 };
 var page_rev = function () {
-const G__84_1 = document.querySelector("meta[name=hc-rev]");
-const G__84_2 = (((G__84_1 == null)) ? (null) : (G__84_1.getAttribute("content")));
-if ((G__84_2 == null)) {
+const G__85_1 = document.querySelector("meta[name=hc-rev]");
+const G__85_2 = (((G__85_1 == null)) ? (null) : (G__85_1.getAttribute("content")));
+if ((G__85_2 == null)) {
 return null} else {
-return parseInt(G__84_2, 10)};
+return parseInt(G__85_2, 10)};
 
 };
 var transport = function () {

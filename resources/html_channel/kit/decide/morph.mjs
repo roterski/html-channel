@@ -186,8 +186,8 @@ return follow_BANG_()} else {
 return window.addEventListener("load", follow_BANG_, ({"once": true}))};
 
 };
-var start_BANG_ = function (p__105) {
-const map___1_3 = p__105;
+var start_BANG_ = function (p__106) {
+const map___1_3 = p__106;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const before_morph_BANG__5 = squint_core.get(map___1_4, "before-morph!");
 const after_morph_BANG__6 = squint_core.get(map___1_4, "after-morph!");
