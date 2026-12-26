@@ -3,7 +3,7 @@
   .venv/bin/python test/asks.py
 
 The kit adds a folded "more…" fold to every data-question container and every
-option, except under data-ask="off", in diffs, on Done and in offline copies.
+option, except where the nearest data-ask is "off", in diffs, on Done and in offline copies.
 An ask is recorded as id "ask"; the agent answers with `html-channel answer`,
 and the page applies the answers file in place: no reload, no lost focus, caret,
 scroll or unsent typing. Anything else an answer changes is a rewrite, which
@@ -42,7 +42,10 @@ PAGE = HEAD + """<h1>%s</h1>
 </section>
 <section data-question="quiet" data-ask="off"><h2>Quiet</h2>
   <button data-decision="quiet" data-choice="yes">Yes</button>
+  <p data-ask="on"><button data-decision="quiet" data-choice="no">No</button>
+    <span data-ask="off"><button data-decision="quiet" data-choice="later">Later</button></span></p>
 </section>
+<p data-ask="off">How sure? <label><input type="radio" name="evict-confidence" data-decision="evict-confidence" value="low"> Low</label></p>
 <div style="height:1600px"></div>
 <label>Budget <input data-decision="budget"></label>
 <pre data-diff="d1" data-hunk-choices="accept reject">--- a/x.txt
@@ -95,13 +98,14 @@ def folds(sb, root, s, browser):
     page = browser.new_page()
     page.goto(sb.url(root, s, "p"))
     expect(page.locator("#decide-offline")).to_be_hidden(timeout=4500)
-    # questions evict, cache; options lru, lfu, redis, inproc; quiet is off; Done, Clear and hunk choices get none
-    expect(page.locator(".hc-ask-toggle")).to_have_count(6)
-    for anchor in ["evict", "evict=lru", "evict=lfu", "cache", "cache=redis", "cache=inproc"]:
+    # questions evict, cache; options lru, lfu, redis, inproc; quiet is off but for its option no;
+    # Done, Clear, hunk choices and evict's confidence get none
+    expect(page.locator(".hc-ask-toggle")).to_have_count(7)
+    for anchor in ["evict", "evict=lru", "evict=lfu", "cache", "cache=redis", "cache=inproc", "quiet=no"]:
         expect(page.locator('[data-ask-panel="%s"]' % anchor)).to_have_count(1)
         expect(page.locator('[data-ask-panel="%s"]' % anchor)).to_be_hidden()
-    if page.locator('.hc-diff .hc-ask-toggle, [data-question="quiet"] .hc-ask-toggle').count():
-        fail("a fold in a diff or under data-ask=off")
+    if page.locator('.hc-diff .hc-ask-toggle, [data-ask-panel="quiet"], [data-ask-panel="quiet=yes"], [data-ask-panel="quiet=later"], [data-ask-panel^="evict-confidence"]').count():
+        fail("a fold in a diff or where the nearest data-ask is off")
     # placement: a radio's panel after its option card, a button row's after the row, a slot's in the slot
     if not page.evaluate("""() => {
         const lru = document.querySelector('[value=lru]').closest('.opt');
@@ -111,7 +115,7 @@ def folds(sb, root, s, browser):
             && document.querySelector('[data-ask-slot] > [data-ask-panel="cache=inproc"]') !== null
             && document.querySelector('[data-question=evict] > [data-ask-panel=evict]') !== null; }"""):
         fail("folds are not where they belong")
-    print("ok: folds on every question and option, none under data-ask=off, in diffs or on Done; placed by line and slot")
+    print("ok: folds on every question and option, none where the nearest data-ask is off, in diffs or on Done; placed by line and slot")
     return page
 
 
@@ -292,6 +296,10 @@ def reported(sb, root, s, browser):
     bare = errors_of(sb, root, s, "p", "ask")
     if not any('question "budget" has no data-question container' in m for m in bare):
         fail("a bare question wasn't reported: %r" % bare)
+    if not any('data-ask="off"' in m for m in bare):
+        fail("the report doesn't say how to turn asking off: %r" % bare)
+    if any('"evict-confidence"' in m for m in bare):
+        fail("a control with asking off reported as a bare question: %r" % bare)
     if any('"notes"' in m or '"d1.' in m for m in bare):
         fail("notes or hunk choices reported as bare questions: %r" % bare)
     write_page(root, s, "r", RESERVED)

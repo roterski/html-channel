@@ -111,9 +111,17 @@ return or_2_3} else {
 return ("list-item" === d_1)};
 
 };
-var off_sel = "[data-ask=off], .hc-diff, .hc-ask, .hc-ask-earlier";
+var never_asked_sel = ".hc-diff, .hc-ask, .hc-ask-earlier";
 var off_QMARK_ = function (el) {
-return !(el.closest(off_sel) == null);
+if (!(el.closest(never_asked_sel) == null)) {
+return true} else {
+return ("off" === (() => {
+const G__8_1 = el.closest("[data-ask=off], [data-ask=on]");
+if ((G__8_1 == null)) {
+return null} else {
+return G__8_1.getAttribute("data-ask")};
+
+})())};
 
 };
 var container_for = function (id) {
@@ -184,40 +192,40 @@ const vec___3_6 = split_anchor(anchor);
 const id_7 = squint_core.nth(vec___3_6, 0, null);
 const value_8 = squint_core.nth(vec___3_6, 1, null);
 const el_9 = ((squint_core.truth_(value_8)) ? ((() => {
-const G__8_10 = option_for(id_7, value_8);
-if ((G__8_10 == null)) {
+const G__9_10 = option_for(id_7, value_8);
+if ((G__9_10 == null)) {
 return null} else {
 return (function (_PERCENT_1) {
 if (("BUTTON" === _PERCENT_1.tagName)) {
 return _PERCENT_1} else {
 return radio_label(_PERCENT_1)};
 
-})(G__8_10)};
+})(G__9_10)};
 
 })()) : ((() => {
-const G__9_11 = container_for(id_7);
-if ((G__9_11 == null)) {
+const G__10_11 = container_for(id_7);
+if ((G__10_11 == null)) {
 return null} else {
-return first_heading(G__9_11)};
+return first_heading(G__10_11)};
 
 })()));
 const t_12 = (() => {
 const or_15_16 = (() => {
-const G__10_13 = el_9;
-const G__10_14 = (((G__10_13 == null)) ? (null) : (text_of(G__10_13)));
-if ((G__10_14 == null)) {
+const G__11_13 = el_9;
+const G__11_14 = (((G__11_13 == null)) ? (null) : (text_of(G__11_13)));
+if ((G__11_14 == null)) {
 return null} else {
-return squint_core.not_empty(G__10_14)};
+return squint_core.not_empty(G__11_14)};
 
 })();
 if (squint_core.truth_(or_15_16)) {
 return or_15_16} else {
 if (squint_core.truth_(value_8)) {
 return null} else {
-const G__11_17 = container_for(id_7);
-if ((G__11_17 == null)) {
+const G__12_17 = container_for(id_7);
+if ((G__12_17 == null)) {
 return null} else {
-return G__11_17.getAttribute("aria-label")};
+return G__12_17.getAttribute("aria-label")};
 }};
 
 })();
@@ -232,11 +240,11 @@ const vec___1_4 = split_anchor(anchor);
 const id_5 = squint_core.nth(vec___1_4, 0, null);
 const value_6 = squint_core.nth(vec___1_4, 1, null);
 const answer_7 = squint_core.get(squint_core.get(squint_core.deref(core.answers), id_5), "value");
-const G__12_8 = ({"question": label_of(id_5)});
-const G__12_9 = ((squint_core.truth_(value_6)) ? (({...G__12_8,["option"]:label_of(anchor)})) : (G__12_8));
+const G__13_8 = ({"question": label_of(id_5)});
+const G__13_9 = ((squint_core.truth_(value_6)) ? (({...G__13_8,["option"]:label_of(anchor)})) : (G__13_8));
 if (!(answer_7 == null)) {
-return squint_core.assoc(G__12_9, "answer", answer_7)} else {
-return G__12_9};
+return squint_core.assoc(G__13_9, "answer", answer_7)} else {
+return G__13_9};
 
 };
 var new_ask_id = function () {
@@ -269,10 +277,10 @@ panel_6.hidden = squint_core.not(open_QMARK_);
 if (squint_core.truth_(toggle_7)) {
 toggle_7.setAttribute("aria-expanded", `${open_QMARK_??''}`)};
 if (squint_core.truth_(open_QMARK_)) {
-const G__13_8 = panel_6.querySelector(".hc-ask-text");
-if ((G__13_8 == null)) {
+const G__14_8 = panel_6.querySelector(".hc-ask-text");
+if ((G__14_8 == null)) {
 return null} else {
-return G__13_8.focus()};
+return G__14_8.focus()};
 };
 };
 
@@ -358,7 +366,7 @@ return folds.get(anchor);
 };
 var add_folds_within_BANG_ = function (root) {
 const containers_1 = (() => {
-const G__14_2 = Array.from(root.querySelectorAll("[data-question]"));
+const G__15_2 = Array.from(root.querySelectorAll("[data-question]"));
 if (squint_core.truth_((() => {
 const and_3_4 = root.matches;
 if (squint_core.truth_(and_3_4)) {
@@ -366,8 +374,8 @@ return root.matches("[data-question]")} else {
 return and_3_4};
 
 })())) {
-return G__14_2.concat([root])} else {
-return G__14_2};
+return G__15_2.concat([root])} else {
+return G__15_2};
 
 })();
 for (let G__5 of squint_core.iterable(containers_1)) {
@@ -413,11 +421,11 @@ return add_fold_BANG_(anchor, c_12, null);
 
 };
 var resolved_of = function (id) {
-const G__15_1 = squint_core.get(squint_core.deref(state), "file");
-const G__15_2 = (((G__15_1 == null)) ? (null) : (G__15_1.resolved));
-if ((G__15_2 == null)) {
+const G__16_1 = squint_core.get(squint_core.deref(state), "file");
+const G__16_2 = (((G__16_1 == null)) ? (null) : (G__16_1.resolved));
+if ((G__16_2 == null)) {
 return null} else {
-return G__15_2[id]};
+return G__16_2[id]};
 
 };
 var queued_QMARK_ = function (id) {
@@ -530,10 +538,10 @@ seen_observer.unobserve(box_3);
 return mark_seen_BANG_(region_4);
 
 }), seen_ms))} else {
-const G__16_7 = visible_since.get(box_3);
-if ((G__16_7 == null)) {
+const G__17_7 = visible_since.get(box_3);
+if ((G__17_7 == null)) {
 } else {
-clearTimeout(G__16_7)};
+clearTimeout(G__17_7)};
 visible_since.delete(box_3)}
 }
 return null;
@@ -550,10 +558,10 @@ return stored_set("seen").has(k)};
 })())) {
 return null} else {
 region.setAttribute("data-ask-badge", kind);
-const G__17_3 = seen_observer;
-if ((G__17_3 == null)) {
+const G__18_3 = seen_observer;
+if ((G__18_3 == null)) {
 return null} else {
-return G__17_3.observe(box_of(region))};
+return G__18_3.observe(box_of(region))};
 };
 
 };
@@ -603,20 +611,20 @@ return a_1;
 };
 var apply_answer_BANG_ = function (op, k, earlier_QMARK_, inserted) {
 const ask_1 = (() => {
-const G__18_2 = squint_core.get(op, "ask");
-if ((G__18_2 == null)) {
+const G__19_2 = squint_core.get(op, "ask");
+if ((G__19_2 == null)) {
 return null} else {
-return asks.get(G__18_2)};
+return asks.get(G__19_2)};
 
 })();
 const fold_3 = fold_for(squint_core.get(op, "anchor"));
 const a_4 = answer_el(op, k, earlier_QMARK_);
 if (squint_core.truth_(fold_3)) {
 const temp__23255__auto___5 = (() => {
-const G__19_6 = ask_1;
-if ((G__19_6 == null)) {
+const G__20_6 = ask_1;
+if ((G__20_6 == null)) {
 return null} else {
-return ask_item(G__19_6)};
+return ask_item(G__20_6)};
 
 })();
 if (squint_core.truth_(temp__23255__auto___5)) {
@@ -790,7 +798,7 @@ return null;
 for (let G__5 of squint_core.iterable(ids_1)) {
 const id_6 = G__5;
 if ((container_for(id_6) == null)) {
-report_BANG_(`${"question \""}${id_6??''}${"\" has no data-question container, so it gets no \"more…\" fold: "}${"wrap its heading, evidence and controls in <section data-question=\""}${id_6??''}${"\">"}`, id_6)}
+report_BANG_(`${"question \""}${id_6??''}${"\" has no data-question container, so it gets no \"more…\" fold: "}${"wrap its heading, evidence and controls in <section data-question=\""}${id_6??''}${"\">, "}${"or, if it asks about an answer (such as how sure the reader is), put data-ask=\"off\" on it"}`, id_6)}
 }
 return null;
 
@@ -809,10 +817,10 @@ const map___5_9 = squint_core.nth(vec___2_7, 1, null);
 const map___5_10 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___5_9))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___5_9))) ? (map___5_9) : (squint_core.seq_to_map_for_destructuring(map___5_9)))) : (map___5_9));
 const panel_11 = squint_core.get(map___5_10, "panel");
 const text_12 = (yield* (function* () {
-const G__20_13 = panel_11.querySelector(".hc-ask-text");
-if ((G__20_13 == null)) {
+const G__21_13 = panel_11.querySelector(".hc-ask-text");
+if ((G__21_13 == null)) {
 return null} else {
-return G__20_13.value};
+return G__21_13.value};
 
 })());
 yield [anchor_8, ({"text": text_12, "open": squint_core.not(panel_11.hidden)})];
@@ -844,10 +852,10 @@ const t_15 = temp__23314__auto___14;
 t_15.value = ((squint_core.truth_(text_11)) ? (text_11) : (""))};
 if (squint_core.truth_(open_12)) {
 squint_core.get(fold_13, "panel").hidden = false;
-const G__21_16 = squint_core.get(fold_13, "toggle");
-if ((G__21_16 == null)) {
+const G__22_16 = squint_core.get(fold_13, "toggle");
+if ((G__22_16 == null)) {
 } else {
-G__21_16.setAttribute("aria-expanded", "true")}}}
+G__22_16.setAttribute("aria-expanded", "true")}}}
 };
 squint_core.reset_BANG_(kept_folds, ({}));
 const temp__23314__auto___17 = squint_core.get(squint_core.deref(state), "file");
@@ -859,8 +867,8 @@ return refresh_statuses_BANG_();
 };
 
 };
-var start_BANG_ = function (p__22) {
-const map___1_3 = p__22;
+var start_BANG_ = function (p__23) {
+const map___1_3 = p__23;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const report_BANG__5 = squint_core.get(map___1_4, "report!");
 const rescan_BANG__6 = squint_core.get(map___1_4, "rescan!");
@@ -886,4 +894,4 @@ return core.on_poll_BANG_(sync_BANG_);
 
 };
 
-export { context_of, container_for, set_open_BANG_, seen_observer, parse_html, close_asking_BANG_, answers_file_QMARK_, store_key, off_QMARK_, ask_item, kept_folds, sync_BANG_, ask_form, apply_op_BANG_, report_bare_questions_BANG_, radio_label, answer_el, after_morph_BANG_, asks, table_like_QMARK_, apply_answer_BANG_, first_heading, option_for, visible_since, off_sel, add_stored_BANG_, refresh_statuses_BANG_, split_anchor, option_anchor, add_fold_BANG_, badge_BANG_, apply_file_BANG_, text_of, queued_QMARK_, folds, fold_for, labels, start_BANG_, update_toggle_BANG_, mark_seen_BANG_, settle_ms, earlier_list, option_QMARK_, open_asks, report_BANG_, before_morph_BANG_, note_id_re, inline_QMARK_, state, seen_ms, el_BANG_, resolved_of, add_folds_within_BANG_, new_toggle, send_ask_BANG_, option_sel, status_text, stored_set, after_option_line, label_of, new_ask_id, box_of }
+export { context_of, container_for, set_open_BANG_, seen_observer, parse_html, close_asking_BANG_, answers_file_QMARK_, store_key, off_QMARK_, ask_item, kept_folds, sync_BANG_, ask_form, apply_op_BANG_, report_bare_questions_BANG_, radio_label, answer_el, after_morph_BANG_, asks, table_like_QMARK_, apply_answer_BANG_, first_heading, option_for, visible_since, never_asked_sel, add_stored_BANG_, refresh_statuses_BANG_, split_anchor, option_anchor, add_fold_BANG_, badge_BANG_, apply_file_BANG_, text_of, queued_QMARK_, folds, fold_for, labels, start_BANG_, update_toggle_BANG_, mark_seen_BANG_, settle_ms, earlier_list, option_QMARK_, open_asks, report_BANG_, before_morph_BANG_, note_id_re, inline_QMARK_, state, seen_ms, el_BANG_, resolved_of, add_folds_within_BANG_, new_toggle, send_ask_BANG_, option_sel, status_text, stored_set, after_option_line, label_of, new_ask_id, box_of }

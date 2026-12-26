@@ -8,7 +8,7 @@
   button, radio or multi-choice options.
 
   The page gets a fold, folded behind a \"more…\" toggle, on every data-question
-  container and every option but a rating's scale, except under [data-ask=off], in diffs, on Done and
+  container and every option but a rating's scale, except where asking is off (data-ask), in diffs, on Done and
   in offline copies. A question's fold goes at the end of its container; an
   option's toggle right after it (after its label, for a radio or box), and its panel after the nearest block holding
   the option, or in [data-ask-slot=\"ID=VALUE\"] when the page has one.
@@ -113,9 +113,15 @@
 
 ;; ---- anchors ---------------------------------------------------------------------
 
-(def off-sel "[data-ask=off], .hc-diff, .hc-ask, .hc-ask-earlier")
+;; nothing in these takes an ask, whatever data-ask says
+(def never-asked-sel ".hc-diff, .hc-ask, .hc-ask-earlier")
 
-(defn off? [el] (some? (.closest el off-sel)))
+(defn off?
+  "Whether `el` takes no ask: it is in a diff or a fold, or the nearest data-ask=off or data-ask=on at or
+  above it is off. Any other data-ask value counts as absent."
+  [el]
+  (or (some? (.closest el never-asked-sel))
+      (= "off" (some-> (.closest el "[data-ask=off], [data-ask=on]") (.getAttribute "data-ask")))))
 
 (defn container-for [id]
   (js/document.querySelector (str "[data-question=\"" (js/CSS.escape id) "\"]")))
@@ -491,7 +497,8 @@
     (doseq [id ids
             :when (nil? (container-for id))]
       (report! (str "question \"" id "\" has no data-question container, so it gets no \"more…\" fold: "
-                    "wrap its heading, evidence and controls in <section data-question=\"" id "\">")
+                    "wrap its heading, evidence and controls in <section data-question=\"" id "\">, "
+                    "or, if it asks about an answer (such as how sure the reader is), put data-ask=\"off\" on it")
                id))))
 
 (defn close-asking!

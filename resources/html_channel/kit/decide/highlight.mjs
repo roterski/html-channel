@@ -59,14 +59,14 @@ return squint_core.last(src.replace(/^[^:]*:/, "").replace(/#.*$/, "").split("/"
 
 };
 var class_language = function (el) {
-const G__74_1 = el.classList;
-const G__74_2 = (((G__74_1 == null)) ? (null) : (Array.from(G__74_1)));
-if ((G__74_2 == null)) {
+const G__75_1 = el.classList;
+const G__75_2 = (((G__75_1 == null)) ? (null) : (Array.from(G__75_1)));
+if ((G__75_2 == null)) {
 return null} else {
 return squint_core.some((function (_PERCENT_1) {
 return squint_core.second(squint_core.re_find(/^(?:language|lang)-(.+)$/, _PERCENT_1));
 
-}), G__74_2)};
+}), G__75_2)};
 
 };
 var declared = function (els) {
@@ -201,8 +201,8 @@ return null;
 return squint_core.vec(squint_core.concat(blocks_1, inline_9));
 
 };
-var request = function (p__75) {
-const map___1_3 = p__75;
+var request = function (p__76) {
+const map___1_3 = p__76;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const scope_5 = squint_core.get(map___1_4, "scope");
 const or_6_7 = declared(scope_5);
@@ -221,12 +221,12 @@ return `${"<"}${el.localName??''}${((squint_core.truth_(src_1)) ? (`${" data-src
 
 };
 var token_span = /* @__PURE__ */ (() => {
-let f76_1 = null;
-const impl79_2 = (function (t) {
+let f77_1 = null;
+const impl80_2 = (function (t) {
 return token_span(t, t.content);
 
 });
-const impl80_3 = (function (t, text) {
+const impl81_3 = (function (t, text) {
 const s_4 = document.createElement("span");
 const fs_5 = (() => {
 const or_6_7 = t.fontStyle;
@@ -245,22 +245,22 @@ s_4.style.fontWeight = "bold"};
 return s_4;
 
 });
-f76_1 = (function (...args77) {
-const self81_8 = this;
-const G__82_9 = args77.length;
-switch (G__82_9) {case 1:
-return impl79_2.call(self81_8, args77[0]);
+f77_1 = (function (...args78) {
+const self82_8 = this;
+const G__83_9 = args78.length;
+switch (G__83_9) {case 1:
+return impl80_2.call(self82_8, args78[0]);
 
 break;
 case 2:
-return impl80_3.call(self81_8, args77[0], args77[1]);
+return impl81_3.call(self82_8, args78[0], args78[1]);
 
 break;
 default:
-throw (new Error(`${"Invalid arity: "}${args77.length??''}`))};
+throw (new Error(`${"Invalid arity: "}${args78.length??''}`))};
 
 });
-return f76_1;
+return f77_1;
 
 })();
 var highlight_BANG_ = async function (host, lang) {

@@ -436,9 +436,10 @@ The kit adds a fold, behind a "more…" toggle, to every `data-question` contain
 A fold holds a field to ask in, a **More detail** button, and the thread of asks and answers.
 
 - Wrap every question in a `data-question="ID"` container holding its heading, evidence, controls, Clear and note (as for Moot).
-  A question without one gets no fold of its own, and the page reports it as an error of kind `ask` once it settles.
+  A question without one gets no fold of its own, and the page reports it as an error of kind `ask` once it settles, unless asking is off for it.
 - An anchor names where an ask or an answer belongs: `ID` for a question, `ID.KEY` for an item of a rating, `ID=VALUE` for one of a question's options, as Moot keys do.
-- `data-ask="off"` on an element removes the folds at and under it, for controls where asking makes no sense. Done, diffs and offline copies never get folds.
+- `data-ask="off"` on an element removes the folds at and under it, for controls where asking makes no sense. `data-ask="on"` inside it brings them back: the nearest one at or above a control or container decides. Done, diffs and offline copies never get folds.
+- Write `data-ask="off"` on controls about an answer rather than a question of their own, such as how sure the reader is of the answer above. With it, a control needs no `data-question` container either.
 - An option's panel opens after the line that holds the option. `<div data-ask-slot="ID=VALUE"></div>` places it there instead.
 
 ### Answering
