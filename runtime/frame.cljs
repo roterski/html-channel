@@ -44,18 +44,26 @@
           (doseq [type ["input" "change"]]
             (.dispatchEvent c (js/Event. type {:bubbles true})))))))
 
-(def pending (atom nil))
+;; the timer that spaces the reports out, and whether a change is waiting for it
+(def report-timer (atom nil))
+(def unreported? (atom false))
+
+(defn report-state! []
+  (reset! unreported? false)
+  (tell! "state" {:state {:controls (.map (controls) value-of) :own (or (.-ownState hc) nil)}}))
 
 (defn state-changed!
-  "Tells the host the reader's settings, once per 150 ms at most."
+  "Tells the host the reader's settings: the first change at once, since the
+  host may drop the frame at any moment, and further ones every 150 ms at most."
   []
-  (when-not @pending
-    (reset! pending
-            (js/setTimeout
-             (fn []
-               (reset! pending nil)
-               (tell! "state" {:state {:controls (.map (controls) value-of) :own (or (.-ownState hc) nil)}}))
-             150))))
+  (if @report-timer
+    (reset! unreported? true)
+    (do (report-state!)
+        (reset! report-timer
+                (js/setTimeout (fn []
+                                 (reset! report-timer nil)
+                                 (when @unreported? (state-changed!)))
+                               150)))))
 
 (defn restore!
   "Sets every control to its saved value. A state from a document with other
@@ -86,7 +94,9 @@
   [hidden]
   (cond
     (and hidden (nil? @paused-before))
-    (do (reset! paused-before (boolean (.-paused hc))) (explore/set-paused! true))
+    (do (when @unreported? (report-state!))   ; a hidden frame's timers may be slowed down
+        (reset! paused-before (boolean (.-paused hc)))
+        (explore/set-paused! true))
     (and (not hidden) (some? @paused-before))
     (do (explore/set-paused! @paused-before) (reset! paused-before nil))))
 

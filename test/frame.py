@@ -106,9 +106,12 @@ def main():
 
             if not last(page, "ready")["from"] or last(page, "ready")["origin"] != "null":
                 fail("ready came from an unexpected sender: %s" % last(page, "ready"))
-            tall = last(page, "height")["height"]
             frame.evaluate("document.body.append(Object.assign(document.createElement('div'), {style: 'height:300px'}))")
-            wait_for(lambda: last(page, "height")["height"] >= tall + 300, 5, "a taller document wasn't reported")
+            actual = lambda: frame.evaluate("Math.ceil(document.documentElement.getBoundingClientRect().height)")
+            try:
+                wait_for(lambda: last(page, "height")["height"] == actual(), 5, "")
+            except AssertionError:
+                fail("the document is %s px high, the host was told %s" % (actual(), last(page, "height")))
             frame.locator("#b").press("Escape")
             wait_for(lambda: last(page, "leave"), 5, "Escape wasn't reported")
             print("messages ok: ready, height and leave reach the host, which can tell the sender")
@@ -126,6 +129,11 @@ def main():
             expect(playing).to_have_attribute("aria-label", "Play")
             print("hidden ok: a hidden frame stops; shown again, it plays only if the reader hadn't paused it")
 
+            page.evaluate("got.length = 0")
+            frame.locator("#q").fill("3")
+            page.wait_for_timeout(60)
+            if not last(page, "state"):
+                fail("a change isn't reported at once: a host that drops the frame now loses it")
             frame.locator("#q").fill("7")
             frame.locator("#b").click()
             frame.locator("#b").click()
