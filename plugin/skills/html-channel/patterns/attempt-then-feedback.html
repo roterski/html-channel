@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="hc-kind" content="explorable">
+<title>Attempt, then feedback</title>
+<link rel="stylesheet" href="/_kit/decide.css">
+<script src="/_kit/boot.js"></script>
+<script type="module" src="/_kit/decide.mjs"></script>
+</head>
+<body>
+<div id="decide-offline" style="position:sticky;top:0;background:#fef3c7;color:#78350f;padding:.6rem .9rem">html-channel server is not running. Start it with <code>html-channel serve</code>.</div>
+<h1>Attempt, then feedback</h1>
+<p>Goal: write a number in binary, learning from what each attempt gets wrong.</p>
+
+<!-- interactive: start (this part works on a page and as a map node's interactive view) -->
+<div data-instrument="bits">
+  <p>Switch bits on until they add up to <strong class="target"></strong>:</p>
+  <div class="row" style="display:flex;flex-wrap:wrap;gap:.4rem"></div>
+  <p class="hint" role="status"></p>
+  <button type="button" class="next">Another number</button>
+</div>
+<script>
+{
+  const demo = document.querySelector("[data-instrument=bits]");
+  const row = demo.querySelector(".row"), hint = demo.querySelector(".hint");
+  const targets = [5, 12, 37, 100, 63];
+  let round = 0;
+  const bits = [64, 32, 16, 8, 4, 2, 1].map(value => {
+    const label = document.createElement("label");
+    label.innerHTML = `<input type="checkbox"> ${value}`;
+    label.style = "border:1px solid var(--hc-line);border-radius:6px;padding:.5rem .7rem";
+    row.append(label);
+    const box = label.firstChild;
+    box.addEventListener("change", show);
+    return {value, box};
+  });
+  function show() {
+    const target = targets[round], on = bits.filter(b => b.box.checked);
+    const sum = on.reduce((s, b) => s + b.value, 0), written = bits.map(b => +b.box.checked).join("");
+    demo.querySelector(".target").textContent = target;
+    const tooBig = on.find(b => b.value > target);
+    hint.textContent = sum === target ? `${written} is ${target}. There is no other way to write it: try to find one.`
+      : tooBig ? `${tooBig.value} alone is already more than ${target}, so its bit must be off.`
+      : sum > target ? `${sum} is ${sum - target} too many.`
+      : `${written} is ${sum}; ${target - sum} still missing. Which is the largest bit that fits in ${target - sum}?`;
+  }
+  demo.querySelector(".next").addEventListener("click", () => {
+    round = (round + 1) % targets.length;
+    for (const b of bits) b.box.checked = false;
+    show();
+  });
+  show();
+}
+</script>
+<!-- interactive: end -->
+
+<h2>Limits</h2>
+<p>Seven bits reach only 127, and negative numbers need another convention.</p>
+<h2>Sources</h2>
+<p>The place values are the definition of binary notation. The target numbers are illustrative.</p>
+</body>
+</html>

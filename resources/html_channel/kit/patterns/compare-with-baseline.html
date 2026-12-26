@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="hc-kind" content="explorable">
+<title>Compare with a baseline</title>
+<link rel="stylesheet" href="/_kit/decide.css">
+<script src="/_kit/boot.js"></script>
+<script type="module" src="/_kit/decide.mjs"></script>
+</head>
+<body>
+<div id="decide-offline" style="position:sticky;top:0;background:#fef3c7;color:#78350f;padding:.6rem .9rem">html-channel server is not running. Start it with <code>html-channel serve</code>.</div>
+<h1>Compare with a baseline</h1>
+<p>Goal: find two launch angles that land in the same place.</p>
+
+<!-- interactive: start (this part works on a page and as a map node's interactive view) -->
+<p>Launch at <span data-scrub="angle" data-target="throw" data-min="5" data-max="85" data-value="30">30</span>°.
+Keep that path, then look for another angle that lands on the same spot:</p>
+<div data-instrument="throw">
+  <svg viewBox="0 0 420 220" style="width:100%;height:auto" role="img" aria-label="The path of a thrown ball, next to the one you kept"></svg>
+  <button type="button">Keep this path</button>
+  <p class="say" role="status"></p>
+</div>
+<script>
+{
+  const demo = document.querySelector("[data-instrument=throw]"), svg = demo.querySelector("svg");
+  let angle = 30, kept = null;
+  const rad = d => d * Math.PI / 180, reach = d => 400 * Math.sin(2 * rad(d));   // in drawing units
+  const path = d => Array.from({length: 41}, (_, i) => {
+    const x = reach(d) * i / 40;
+    return `${10 + x},${210 - (x * Math.tan(rad(d)) - x * x / (800 * Math.cos(rad(d)) ** 2))}`;
+  }).join(" ");
+  const show = () => {
+    svg.innerHTML = `<line x1="0" y1="210" x2="420" y2="210" style="stroke:var(--hc-line)"/>`
+      + (kept === null ? "" : `<polyline points="${path(kept)}" stroke-dasharray="5" style="fill:none;stroke:var(--hc-muted);stroke-width:2"/>`)
+      + `<polyline points="${path(angle)}" style="fill:none;stroke:var(--hc-accent);stroke-width:3"/>`;
+    const gap = kept === null ? 0 : Math.round((reach(angle) - reach(kept)) / 4);
+    demo.querySelector(".say").textContent = kept === null ? "Nothing kept yet."
+      : angle === kept ? `Kept ${kept}°. Now change the angle.`
+      : gap === 0 ? `${angle}° lands where ${kept}° did. The two add up to ${angle + kept}°: does that hold for other pairs?`
+      : `${angle}° lands ${Math.abs(gap)} m ${gap > 0 ? "further" : "shorter"} than ${kept}°.`;
+  };
+  demo.addEventListener("hc-param", e => { angle = e.detail.value; show(); });
+  demo.querySelector("button").addEventListener("click", () => { kept = angle; window.htmlChannel.saveState?.(kept); show(); });
+  document.addEventListener("hc-restore", e => { kept = e.detail.state; show(); });
+  show();
+}
+</script>
+<!-- interactive: end -->
+
+<h2>Limits</h2>
+<p>There is no air. With drag, the best angle drops below 45° and the pairs no longer match.</p>
+<h2>Sources</h2>
+<p>Range without drag, v² sin(2θ)/g: <a href="https://en.wikipedia.org/wiki/Projectile_motion">Projectile motion</a>. The speed, giving 100 m at 45°, is illustrative.</p>
+</body>
+</html>

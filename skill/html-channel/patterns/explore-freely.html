@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="hc-kind" content="explorable">
+<title>Explore freely</title>
+<link rel="stylesheet" href="/_kit/decide.css">
+<script src="/_kit/boot.js"></script>
+<script type="module" src="/_kit/decide.mjs"></script>
+</head>
+<body>
+<div id="decide-offline" style="position:sticky;top:0;background:#fef3c7;color:#78350f;padding:.6rem .9rem">html-channel server is not running. Start it with <code>html-channel serve</code>.</div>
+<h1>Explore freely</h1>
+<p>Goal: discover what decides where two waves cancel.</p>
+
+<!-- interactive: start (this part works on a page and as a map node's interactive view) -->
+<div data-instrument="waves">
+  <p>Drag either source, or change the wavelength. No task: see what the dark lines do.</p>
+  <canvas width="200" height="130" style="width:100%;touch-action:none;border-radius:8px" aria-label="Two wave sources and the pattern they make together"></canvas>
+  <label>Wavelength <input type="range" min="8" max="40" value="16" name="wavelength"></label>
+  <label>Distance between sources <input type="range" min="0" max="160" value="60" name="distance"></label>
+</div>
+<script>
+{
+  const demo = document.querySelector("[data-instrument=waves]"), canvas = demo.querySelector("canvas");
+  const ctx = canvas.getContext("2d"), {width: w, height: h} = canvas;
+  const [wavelength, distance] = demo.querySelectorAll("input");
+  let sources = [{x: 70, y: 65}, {x: 130, y: 65}], held = null;
+  const draw = () => {
+    const image = ctx.createImageData(w, h), k = Math.PI / wavelength.value;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const [a, b] = sources.map(s => Math.hypot(x - s.x, y - s.y));
+      const strength = Math.cos(k * (a - b)) ** 2;           // 1 where the waves add up, 0 where they cancel
+      image.data.set([40 + 60 * strength, 60 + 140 * strength, 90 + 165 * strength, 255], 4 * (y * w + x));
+    }
+    ctx.putImageData(image, 0, 0);
+    ctx.fillStyle = "#fff";
+    for (const s of sources) { ctx.beginPath(); ctx.arc(s.x, s.y, 4, 0, 7); ctx.fill(); }
+  };
+  const at = e => { const r = canvas.getBoundingClientRect(); return {x: (e.clientX - r.left) * w / r.width, y: (e.clientY - r.top) * h / r.height}; };
+  canvas.addEventListener("pointerdown", e => {
+    const p = at(e), far = sources.map(s => Math.hypot(s.x - p.x, s.y - p.y));
+    held = far[0] < far[1] ? 0 : 1;
+    if (e.isTrusted) canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener("pointermove", e => { if (held !== null) { sources[held] = at(e); draw(); } });
+  for (const type of ["pointerup", "pointercancel"]) canvas.addEventListener(type, () => {
+    if (held !== null) window.htmlChannel.saveState?.(sources);
+    held = null;
+  });
+  wavelength.addEventListener("input", draw);
+  distance.addEventListener("input", () => { const d = distance.value / 2; sources = [{x: 100 - d, y: 65}, {x: 100 + d, y: 65}]; draw(); });
+  document.addEventListener("hc-restore", e => { sources = e.detail.state; draw(); });
+  draw();
+}
+</script>
+<!-- interactive: end -->
+
+<h2>Limits</h2>
+<p>It shows the average strength, not the moving waves, and the waves don't fade with distance as real ones do.</p>
+<h2>Sources</h2>
+<p>Two sources in step cancel where the paths differ by half a wavelength: <a href="https://en.wikipedia.org/wiki/Wave_interference">Wave interference</a>. The sizes are illustrative.</p>
+</body>
+</html>
