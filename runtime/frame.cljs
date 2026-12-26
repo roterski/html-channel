@@ -44,13 +44,46 @@
           (doseq [type ["input" "change"]]
             (.dispatchEvent c (js/Event. type {:bubbles true})))))))
 
+(def max-name-length 80)
+(def max-own-length 200)
+
+(defn- squeezed [s limit] (.slice (.trim (.replaceAll (str s) (js/RegExp. "\\s+" "g") " ")) 0 limit))
+
+(defn- label-text
+  "The control's label without the values shown inside it, or nil."
+  [c]
+  (when-let [label (first (or (.-labels c) []))]
+    (let [words (.cloneNode label true)]
+      (doseq [v (.querySelectorAll words "output, input, select, textarea")] (.remove v))
+      (squeezed (.-textContent words) max-name-length))))
+
+(defn- name-of [c]
+  (or (.getAttribute c "data-scrub") (.getAttribute c "aria-label") (not-empty (label-text c))
+      (not-empty (.-name c)) (not-empty (.-id c)) "setting"))
+
+(defn- setting-text
+  "One control in words, or nil for a radio button that isn't chosen."
+  [c]
+  (cond (= "radio" (.-type c)) (when (.-checked c) (str (if (.-name c) (str (.-name c) ": ") "") (or (not-empty (label-text c)) (.-value c))))
+        (= "checkbox" (.-type c)) (str (name-of c) ": " (if (.-checked c) "on" "off"))
+        :else (str (name-of c) " = " (squeezed (value-of c) max-name-length))))
+
+(defn settings-text
+  "What the reader set, in words, or nil when the document has no settings."
+  []
+  (let [own (.-ownState hc)
+        parts (.concat (.filter (.map (controls) setting-text) some?)
+                       (if (some? own) [(.slice (js/JSON.stringify own) 0 max-own-length)] []))]
+    (when (seq parts) (.join parts ", "))))
+
 ;; the timer that spaces the reports out, and whether a change is waiting for it
 (def report-timer (atom nil))
 (def unreported? (atom false))
 
 (defn report-state! []
   (reset! unreported? false)
-  (tell! "state" {:state {:controls (.map (controls) value-of) :own (or (.-ownState hc) nil)}}))
+  (tell! "state" {:state {:controls (.map (controls) value-of) :own (or (.-ownState hc) nil)}
+                  :settings (or (settings-text) nil)}))
 
 (defn state-changed!
   "Tells the host the reader's settings: the first change at once, since the
