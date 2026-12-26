@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="hc-kind" content="explorable">
+<title>Break it</title>
+<link rel="stylesheet" href="/_kit/decide.css">
+<script src="/_kit/boot.js"></script>
+<script type="module" src="/_kit/decide.mjs"></script>
+</head>
+<body>
+<div id="decide-offline" style="position:sticky;top:0;background:#fef3c7;color:#78350f;padding:.6rem .9rem">html-channel server is not running. Start it with <code>html-channel serve</code>.</div>
+<h1>Break it</h1>
+<p>Goal: find where a queue stops coping, and see that it fails before it is full.</p>
+
+<!-- interactive: start (this part works on a page and as a map node's interactive view) -->
+<p>One clerk serves 10 people an hour. Raise the arrivals until the line is over 20 people:</p>
+<div data-instrument="queue">
+  <label>Arrivals per hour <input type="range" min="1" max="9.9" step="0.1" value="5"></label>
+  <svg viewBox="0 0 400 200" style="width:100%;height:auto" role="img" aria-label="Average number of people waiting or being served, against arrivals per hour"></svg>
+  <p class="say" role="status"></p>
+</div>
+<script>
+{
+  const demo = document.querySelector("[data-instrument=queue]");
+  const range = demo.querySelector("input"), svg = demo.querySelector("svg");
+  const people = arrivals => (arrivals / 10) / (1 - arrivals / 10);
+  const x = a => 40 + a * 34, y = n => 170 - Math.min(n, 30) * 5;
+  const curve = Array.from({length: 97}, (_, i) => i / 10).map(a => `${x(a)},${y(people(a))}`).join(" ");
+  const show = () => {
+    const a = +range.value, n = people(a), broken = n > 20;
+    svg.innerHTML = `<line x1="40" y1="170" x2="390" y2="170" style="stroke:var(--hc-line)"/>
+      <line x1="40" y1="70" x2="390" y2="70" stroke-dasharray="4" style="stroke:var(--hc-bad)"/>
+      <text x="44" y="64" font-size="12">20 people</text><text x="300" y="190" font-size="12">arrivals per hour</text>
+      <polyline points="${curve}" style="fill:none;stroke:var(--hc-muted);stroke-width:2"/>
+      <circle cx="${x(a)}" cy="${y(n)}" r="7" style="fill:var(${broken ? "--hc-bad" : "--hc-accent"})"/>`;
+    demo.querySelector(".say").textContent = `${a.toFixed(1)} arrivals: the clerk is busy ${Math.round(a * 10)}% of the time, and ${n.toFixed(1)} people are there on average.`
+      + (broken ? " Broken, though the clerk still has spare time. Half the arrivals would mean about one person." : "");
+  };
+  range.addEventListener("input", show);
+  show();
+}
+</script>
+<!-- interactive: end -->
+
+<h2>Limits</h2>
+<p>It assumes people arrive at random and never give up, and it shows a long-run average, not one day.</p>
+<h2>Sources</h2>
+<p>Average number in an M/M/1 queue, ρ/(1 − ρ): <a href="https://en.wikipedia.org/wiki/M/M/1_queue">M/M/1 queue</a>. The rates are illustrative.</p>
+</body>
+</html>

@@ -108,6 +108,10 @@
     (try
       (let [proc (p/process (concat [chrome "--headless" "--disable-gpu" "--hide-scrollbars"
                                      "--no-first-run" "--no-default-browser-check"
+                                     ;; a sandboxed frame otherwise gets a process of its own, where
+                                     ;; virtual time doesn't run and its scripts never finish. The
+                                     ;; sandbox itself still applies
+                                     "--disable-features=IsolateSandboxedIframes"
                                      (str "--user-data-dir=" profile)
                                      (str "--virtual-time-budget=" settle)
                                      "--window-size=900,1600" (str "--screenshot=" png)]
@@ -146,9 +150,11 @@
 
 (defn check-page
   "{:page :rev :chrome :errors :screenshots {scheme path}} for the page's current revision.
-  `url` is the page's served URL."
+  `url` is the page's served URL. `probe-ms` is virtual time on top of
+  `settle-for`, for a page whose script probes interactives in frames of its own."
   ([root session page url] (check-page root session page url (find-chrome)))
-  ([root session page url chrome]
+  ([root session page url chrome] (check-page root session page url chrome 0))
+  ([root session page url chrome probe-ms]
    (let [f (store/page-file root session page)]
      (when-not (fs/regular-file? f)
        (throw (ex-info (str "no page at " f "; write it first") {})))
@@ -160,7 +166,7 @@
                      "readers' own page loads, and there are no screenshots.")}
          (let [id (subs (str (random-uuid)) 0 8)
                dir (check-dir! root session)
-               settle (settle-for (slurp (fs/file f)))]
+               settle (+ probe-ms (settle-for (slurp (fs/file f))))]
            (try
              (let [shots (into (array-map)
                                (for [[scheme flags] schemes

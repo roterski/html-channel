@@ -22,8 +22,9 @@
   Ownership: whichever process binds 127.0.0.1:<port> serves; every other
   html-channel process retries the bind every second (`run-standby!`).
 
-  Other websites get nothing: responses carry no CORS headers, so a browser
-  won't let another site read them, and `foreign-request?` refuses the requests
+  Other websites get nothing of the reader's: only the kit's own files, the same
+  for everyone, carry a CORS header (`kit-headers`), so a browser won't let
+  another site read a page, an answer or a map, and `foreign-request?` refuses the requests
   a browser can still send on another site's behalf (see there)."
   (:require [babashka.fs :as fs]
             [cheshire.core :as json]
@@ -53,6 +54,11 @@
 ;; No frame headers: editor browsers such as VS Code's Simple Browser show pages
 ;; in an iframe of their own origin, and would show nothing.
 (def base-headers {"Cache-Control" "no-store"})
+
+(def kit-headers
+  "Lets a sandboxed frame, whose origin is opaque, load the kit's modules: a
+  browser fetches modules with CORS. Only /_kit/ files get it; they hold no data."
+  {"Access-Control-Allow-Origin" "*"})
 
 (def ^:private local-hostnames #{"127.0.0.1" "localhost"})
 
@@ -211,7 +217,7 @@
                                        :mounts (sort (keys (registry/roots)))})
         (str/starts-with? uri "/_kit/")
         (if-let [r (kit-file (subs uri 6))]
-          (respond 200 (content-type (subs uri 6)) (slurp r))
+          (update (respond 200 (content-type (subs uri 6)) (slurp r)) :headers merge kit-headers)
           (not-found))
         (= uri "/") (index-page)
         :else

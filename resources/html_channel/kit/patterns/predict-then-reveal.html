@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="hc-kind" content="explorable">
+<title>Predict, then reveal</title>
+<link rel="stylesheet" href="/_kit/decide.css">
+<script src="/_kit/boot.js"></script>
+<script type="module" src="/_kit/decide.mjs"></script>
+</head>
+<body>
+<div id="decide-offline" style="position:sticky;top:0;background:#fef3c7;color:#78350f;padding:.6rem .9rem">html-channel server is not running. Start it with <code>html-channel serve</code>.</div>
+<h1>Predict, then reveal</h1>
+<p>Goal: feel how fast doubling grows, by committing to a guess first.</p>
+
+<!-- interactive: start (this part works on a page and as a map node's interactive view) -->
+<div data-instrument="fold">
+  <p>A sheet of paper is 0.1 mm thick. Fold it in half 42 times. How thick is it?</p>
+  <p class="guesses">
+    <button type="button" data-guess="0">Taller than a door</button>
+    <button type="button" data-guess="1">Taller than Everest</button>
+    <button type="button" data-guess="2">Past the Moon</button>
+  </p>
+  <p class="answer" role="status">Pick one to see.</p>
+  <p class="more" hidden><label>Folds <input type="range" min="0" max="42" value="42"></label> <output></output></p>
+</div>
+<script>
+{
+  const demo = document.querySelector("[data-instrument=fold]");
+  const range = demo.querySelector("input"), guesses = [...demo.querySelectorAll("[data-guess]")];
+  const inWords = mm => mm < 1000 ? mm.toFixed(1) + " mm" : mm < 1e6 ? (mm / 1000).toFixed(1) + " m"
+    : Math.round(mm / 1e6).toLocaleString("en") + " km";
+  const show = () => demo.querySelector("output").textContent = `${range.value} folds: ${inWords(0.1 * 2 ** range.value)}`;
+  const reveal = guess => {
+    for (const b of guesses) b.setAttribute("aria-pressed", b.dataset.guess === guess);
+    demo.querySelector(".answer").textContent = (guess === "2" ? "Yes. " : "Further than that. ")
+      + "0.1 mm doubled 42 times is about 440,000 km; the Moon is about 384,000 km away. Now find the fold that passes Everest (8.8 km).";
+    demo.querySelector(".more").hidden = false;
+    show();
+  };
+  for (const b of guesses) b.addEventListener("click", () => {
+    reveal(b.dataset.guess);
+    window.htmlChannel.saveState?.(b.dataset.guess);   // in a map node, the guess survives leaving the node
+  });
+  range.addEventListener("input", show);
+  document.addEventListener("hc-restore", e => reveal(e.detail.state));
+}
+</script>
+<!-- interactive: end -->
+
+<h2>Limits</h2>
+<p>No real sheet folds this often: each fold also halves the area.</p>
+<h2>Sources</h2>
+<p>0.1 mm × 2<sup>42</sup> is arithmetic. Mean Earth–Moon distance, 384,400 km: <a href="https://science.nasa.gov/moon/facts/">NASA</a>. The paper's thickness is illustrative.</p>
+</body>
+</html>

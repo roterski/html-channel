@@ -35,7 +35,10 @@
                                 :body (some-> body java.io.StringReader.)}))
         answer "{\"page\":\"p\",\"id\":\"a\",\"value\":\"x\"}"]
     (testing "no response tells a browser that other sites may read it"
-      (is (not-any? #(str/starts-with? % "Access-Control") (keys (:headers (req :get "/_health"))))))
+      (doseq [uri ["/_health" "/" (str base "p.html") (str base "_decisions") "/_kit/no-such-file.js"]]
+        (is (not-any? #(str/starts-with? % "Access-Control") (keys (:headers (req :get uri "page=p" nil)))) uri)))
+    (testing "but the kit's files, which hold no data, load in a sandboxed frame"
+      (is (= "*" (get-in (req :get "/_kit/frame.mjs") [:headers "Access-Control-Allow-Origin"]))))
     (testing "pages stay frameable: editor browsers show them in an iframe"
       (let [headers (:headers (req :get (str base "p.html")))]
         (is (nil? (headers "X-Frame-Options")))

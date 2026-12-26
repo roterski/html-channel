@@ -217,7 +217,7 @@ def main():
             # 1.4 the lint runs on every load of an explorable, without a check
             page.goto(base + "broken.html")
             wait_for(lambda: len([e for e in mcp.call("get_decisions", page="broken")["errors"]
-                                  if e["kind"] == "explorable"]) >= 5, 10, "lint findings not reported")
+                                  if e["kind"] == "explorable"]) >= 4, 10, "lint findings not reported")
             if any(e["kind"] in ("inert", "unprobed") for e in mcp.call("get_decisions", page="broken")["errors"]):
                 fail("the probe ran outside a check")
             print("lint ok: findings reported on a reader's load; the probe didn't run")
@@ -228,15 +228,15 @@ def main():
                 or pathlib.Path("/Applications/Google Chrome.app").exists():
             r = mcp.call("check_page", timeout=180, page="broken")
             found = sorted((e["kind"], e.get("source")) for e in r["errors"])
-            want = sorted([("explorable", "no-instrument"), ("explorable", "no-limits"),
-                           ("explorable", "no-sources"), ("explorable", "unlabeled-control"),
+            # sections and instruments aren't counted: "bare" has none, and the page has seven sections
+            want = sorted([("explorable", "no-limits"), ("explorable", "no-sources"), ("explorable", "unlabeled-control"),
                            ("explorable", "data-set"), ("inert", "dead"), ("inert", "scrubbed"), ("unprobed", "still")])
             if found != want:
                 fail("check_page on the broken explorable:\n got  %s\n want %s" % (found, want))
             print("check ok: every lint rule, inert and unprobed reported; a frame-drawn and a form instrument passed")
             slow = mcp.call("check_page", timeout=180, page="slow")
             if [e["kind"] for e in slow["errors"]][:1] != ["probe-cut-off"] \
-                    or ("explorable", "sections") not in [(e["kind"], e.get("source")) for e in slow["errors"]]:
+                    or ("explorable", "no-limits") not in [(e["kind"], e.get("source")) for e in slow["errors"]]:
                 fail("check_page on a page the probe can't finish: %s" % slow["errors"])
             print("check ok: a probe cut off by the time budget is reported as probe-cut-off")
         else:
