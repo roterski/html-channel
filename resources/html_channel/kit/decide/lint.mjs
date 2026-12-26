@@ -1,6 +1,4 @@
 import * as squint_core from '../squint-core.js';
-var min_sections = 6;
-var max_sections = 12;
 var heading_QMARK_ = function (re) {
 return squint_core.some((function (_PERCENT_1) {
 return squint_core.re_find(re, _PERCENT_1.textContent.trim());
@@ -74,22 +72,12 @@ return false}}};
 
 };
 var findings = function () {
-const concepts_1 = Array.from(document.querySelectorAll("section[data-concept]"));
-const n_2 = squint_core.count(concepts_1);
-const controls_3 = Array.from(document.querySelectorAll("[data-instrument] :is(input:not([type=hidden]), select, textarea, button, [data-scrub])"));
-return squint_core.concat((((((n_2 < min_sections)) || ((n_2 > max_sections)))) ? ([["sections", `${n_2??''}${" <section data-concept> on the page; an explorable has "}${min_sections??''}${"–"}${max_sections??''}`]]) : (null)), squint_core.lazy((function* () {
-for (let G__4 of squint_core.iterable(concepts_1)) {
-const s_5 = G__4;
-if (squint_core.not(s_5.querySelector("[data-instrument]"))) {
-yield ["no-instrument", `${"concept section \""}${s_5.dataset.concept??''}${"\" has no [data-instrument]"}`];}
-}
-return null;
-
-})), ((squint_core.truth_(heading_QMARK_(/^Limits\b/))) ? (null) : ([["no-limits", "no h2/h3 heading starting with \"Limits\": say where the model stops being true"]])), ((squint_core.truth_(heading_QMARK_(/^Sources\b/))) ? (null) : ([["no-sources", "no h2/h3 heading starting with \"Sources\": list where the facts and constants come from"]])), squint_core.lazy((function* () {
-for (let G__6 of squint_core.iterable(controls_3)) {
-const c_7 = G__6;
-if (squint_core.not(labeled_QMARK_(c_7))) {
-yield ["unlabeled-control", `${describe(c_7)??''}${" in instrument \""}${c_7.closest("[data-instrument]").dataset.instrument??''}${"\" has no accessible name (a <label>, aria-label or title)"}`];}
+const controls_1 = Array.from(document.querySelectorAll("[data-instrument] :is(input:not([type=hidden]), select, textarea, button, [data-scrub])"));
+return squint_core.concat(((squint_core.truth_(heading_QMARK_(/^Limits\b/))) ? (null) : ([["no-limits", "no h2/h3 heading starting with \"Limits\": say where the model stops being true"]])), ((squint_core.truth_(heading_QMARK_(/^Sources\b/))) ? (null) : ([["no-sources", "no h2/h3 heading starting with \"Sources\": list where the facts and constants come from"]])), squint_core.lazy((function* () {
+for (let G__2 of squint_core.iterable(controls_1)) {
+const c_3 = G__2;
+if (squint_core.not(labeled_QMARK_(c_3))) {
+yield ["unlabeled-control", `${describe(c_3)??''}${" in instrument \""}${c_3.closest("[data-instrument]").dataset.instrument??''}${"\" has no accessible name (a <label>, aria-label or title)"}`];}
 }
 return null;
 
@@ -116,4 +104,4 @@ return window.addEventListener("load", run_1)};
 
 };
 
-export { min_sections, max_sections, heading_QMARK_, describe, labeled_QMARK_, findings, start_BANG_ }
+export { heading_QMARK_, describe, labeled_QMARK_, findings, start_BANG_ }

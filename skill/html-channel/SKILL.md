@@ -12,7 +12,7 @@ Its "Choosing a representation" and "Choosing a control" tables say which form f
 Your page may use JavaScript to render things, but answers go only through its `data-decision` controls.
 To draw a statechart (modes and the events between them, which the reader drives), also read [STATECHART.md](STATECHART.md).
 To explain a topic in depth with instruments the reader drives, also read [EXPLORABLE.md](EXPLORABLE.md)
-and the worked [example-explorable.html](example-explorable.html).
+and the [patterns](patterns/) it points to; [example-explorable.html](example-explorable.html) is one long worked page.
 
 Pick the first branch that applies.
 

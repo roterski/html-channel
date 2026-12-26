@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="hc-kind" content="explorable">
+<title>Build and test</title>
+<link rel="stylesheet" href="/_kit/decide.css">
+<script src="/_kit/boot.js"></script>
+<script type="module" src="/_kit/decide.mjs"></script>
+</head>
+<body>
+<div id="decide-offline" style="position:sticky;top:0;background:#fef3c7;color:#78350f;padding:.6rem .9rem">html-channel server is not running. Start it with <code>html-channel serve</code>.</div>
+<h1>Build and test</h1>
+<p>Goal: build “one or the other, but not both” from simpler gates.</p>
+
+<!-- interactive: start (this part works on a page and as a map node's interactive view) -->
+<div data-instrument="xor">
+  <p>Pick three gates so that every row of the table passes:</p>
+  <p><label>First <select><option>AND<option>OR<option>NAND</select></label>
+     <label>Second <select><option>AND<option>OR<option>NAND</select></label>
+     <label>Combine them with <select><option>AND<option>OR<option>NAND</select></label></p>
+  <table><thead><tr><th>A</th><th>B</th><th>first</th><th>second</th><th>result</th><th>wanted</th></tr></thead><tbody></tbody></table>
+  <p class="verdict" role="status"></p>
+</div>
+<script>
+{
+  const demo = document.querySelector("[data-instrument=xor]");
+  const picks = [...demo.querySelectorAll("select")];
+  const gate = {AND: (a, b) => a & b, OR: (a, b) => a | b, NAND: (a, b) => 1 - (a & b)};
+  const show = () => {
+    const [first, second, last] = picks.map(p => gate[p.value]);
+    let passed = 0;
+    demo.querySelector("tbody").innerHTML = [[0, 0], [0, 1], [1, 0], [1, 1]].map(([a, b]) => {
+      const x = first(a, b), y = second(a, b), out = last(x, y), wanted = a ^ b;
+      passed += out === wanted;
+      return `<tr><td>${a}</td><td>${b}</td><td>${x}</td><td>${y}</td>
+        <td style="color:var(${out === wanted ? "--hc-good" : "--hc-bad"})">${out} ${out === wanted ? "✓" : "✗"}</td><td>${wanted}</td></tr>`;
+    }).join("");
+    demo.querySelector(".verdict").textContent = passed === 4
+      ? "All four rows pass. No single gate here can do this; it takes a combination."
+      : `${passed} of 4 rows pass. Look at a failing row: which column would have to change?`;
+  };
+  for (const p of picks) p.addEventListener("change", show);
+  show();
+}
+</script>
+<!-- interactive: end -->
+
+<h2>Limits</h2>
+<p>Real gates also take time to switch, which this table ignores.</p>
+<h2>Sources</h2>
+<p>The tables of AND, OR and NAND are their definitions.</p>
+</body>
+</html>
