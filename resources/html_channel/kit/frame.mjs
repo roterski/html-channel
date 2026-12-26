@@ -57,6 +57,80 @@ return null;
 };
 
 };
+var max_name_length = 80;
+var max_own_length = 200;
+var squeezed = function (s, limit) {
+return `${s??''}`.replaceAll((new RegExp("\\s+", "g")), " ").trim().slice(0, limit);
+
+};
+var label_text = function (c) {
+const temp__23314__auto___1 = squint_core.first((() => {
+const or_2_3 = c.labels;
+if (squint_core.truth_(or_2_3)) {
+return or_2_3} else {
+return []};
+
+})());
+if (squint_core.truth_(temp__23314__auto___1)) {
+const label_4 = temp__23314__auto___1;
+const words_5 = label_4.cloneNode(true);
+for (let G__6 of squint_core.iterable(words_5.querySelectorAll("output, input, select, textarea"))) {
+const v_7 = G__6;
+v_7.remove()
+};
+return squeezed(words_5.textContent, max_name_length);
+};
+
+};
+var name_of = function (c) {
+const or_1_2 = c.getAttribute("data-scrub");
+if (squint_core.truth_(or_1_2)) {
+return or_1_2} else {
+const or_3_4 = c.getAttribute("aria-label");
+if (squint_core.truth_(or_3_4)) {
+return or_3_4} else {
+const or_5_6 = squint_core.not_empty(label_text(c));
+if (squint_core.truth_(or_5_6)) {
+return or_5_6} else {
+const or_7_8 = squint_core.not_empty(c.name);
+if (squint_core.truth_(or_7_8)) {
+return or_7_8} else {
+const or_9_10 = squint_core.not_empty(c.id);
+if (squint_core.truth_(or_9_10)) {
+return or_9_10} else {
+return "setting"};
+};
+};
+};
+};
+
+};
+var setting_text = function (c) {
+if (("radio" === c.type)) {
+if (squint_core.truth_(c.checked)) {
+return `${((squint_core.truth_(c.name)) ? (`${c.name??''}${": "}`) : (""))??''}${(() => {
+const or_1_2 = squint_core.not_empty(label_text(c));
+if (squint_core.truth_(or_1_2)) {
+return or_1_2} else {
+return c.value};
+
+})()??''}`;
+}} else {
+if (("checkbox" === c.type)) {
+return `${name_of(c)??''}${": "}${((squint_core.truth_(c.checked)) ? ("on") : ("off"))??''}`} else {
+if ("else") {
+return `${name_of(c)??''}${" = "}${squeezed(value_of(c), max_name_length)??''}`} else {
+return null}}};
+
+};
+var settings_text = function () {
+const own_1 = hc.ownState;
+const parts_2 = controls().map(setting_text).filter(squint_core.some_QMARK_).concat(((!(own_1 == null)) ? ([JSON.stringify(own_1).slice(0, max_own_length)]) : ([])));
+if (squint_core.truth_(squint_core.seq(parts_2))) {
+return parts_2.join(", ");
+};
+
+};
 var report_timer = squint_core.atom(null);
 var unreported_QMARK_ = squint_core.atom(false);
 var report_state_BANG_ = function () {
@@ -67,7 +141,13 @@ if (squint_core.truth_(or_1_2)) {
 return or_1_2} else {
 return null};
 
-})()})}));
+})()}), "settings": (() => {
+const or_3_4 = settings_text();
+if (squint_core.truth_(or_3_4)) {
+return or_3_4} else {
+return null};
+
+})()}));
 
 };
 var state_changed_BANG_ = function () {
@@ -191,4 +271,4 @@ return tell_BANG_("probed", ({}));
 };
 start_BANG_();
 
-export { restore_BANG_, set_hidden_BANG_, set_value_BANG_, follow_settings_BANG_, tell_height_BANG_, start_BANG_, checkable_QMARK_, paused_before, unreported_QMARK_, state_changed_BANG_, on_message_BANG_, report_BANG_, controls, hc, greeted, report_state_BANG_, value_of, report_timer, tell_BANG_ }
+export { restore_BANG_, max_name_length, set_hidden_BANG_, set_value_BANG_, follow_settings_BANG_, tell_height_BANG_, max_own_length, start_BANG_, checkable_QMARK_, paused_before, unreported_QMARK_, state_changed_BANG_, on_message_BANG_, report_BANG_, controls, hc, greeted, report_state_BANG_, settings_text, value_of, report_timer, tell_BANG_ }

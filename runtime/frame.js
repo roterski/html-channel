@@ -8,7 +8,8 @@
 // Frame -> host, each {hcFrame: TYPE, …}:
 //   ready                      the kit's controls work; the host answers with a host message
 //   height  {height}           the document's height in CSS px, on every change
-//   state   {state}            what the reader set, for the host to give back later
+//   state   {state, settings}  what the reader set, for the host to give back later, and
+//                              the same in words ("speed = 5"), or null when nothing is set
 //   error   {kind, message}    a script error, a failed load or a kit report; each once, 20 at most
 //   leave                      the reader pressed Escape
 //   probed                     during a check: the interaction probe is done

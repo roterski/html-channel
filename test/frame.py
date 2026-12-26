@@ -139,6 +139,9 @@ def main():
             frame.locator("#b").click()
             wait_for(lambda: (last(page, "state") or {"state": {}})["state"].get("own") == 2, 5, "the settings weren't reported")
             saved = last(page, "state")["state"]
+            said = last(page, "state")["settings"]
+            if " = " not in said or not said.endswith(", 2"):
+                fail("the settings in words are %r" % said)
             page.evaluate("show('frames/demo.html')")
             wait_for(lambda: last(page, "ready"), 15, "the second frame never became ready")
             page.evaluate("s => host(false, s)", saved)
