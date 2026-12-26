@@ -57,12 +57,10 @@ return null;
 };
 
 };
-var pending = squint_core.atom(null);
-var state_changed_BANG_ = function () {
-if (squint_core.truth_(squint_core.deref(pending))) {
-return null} else {
-return squint_core.reset_BANG_(pending, setTimeout((function () {
-squint_core.reset_BANG_(pending, null);
+var report_timer = squint_core.atom(null);
+var unreported_QMARK_ = squint_core.atom(false);
+var report_state_BANG_ = function () {
+squint_core.reset_BANG_(unreported_QMARK_, false);
 return tell_BANG_("state", ({"state": ({"controls": controls().map(value_of), "own": (() => {
 const or_1_2 = hc.ownState;
 if (squint_core.truth_(or_1_2)) {
@@ -70,6 +68,17 @@ return or_1_2} else {
 return null};
 
 })()})}));
+
+};
+var state_changed_BANG_ = function () {
+if (squint_core.truth_(squint_core.deref(report_timer))) {
+return squint_core.reset_BANG_(unreported_QMARK_, true)} else {
+report_state_BANG_();
+return squint_core.reset_BANG_(report_timer, setTimeout((function () {
+squint_core.reset_BANG_(report_timer, null);
+if (squint_core.truth_(squint_core.deref(unreported_QMARK_))) {
+return state_changed_BANG_();
+};
 
 }), 150));
 };
@@ -114,6 +123,8 @@ var greeted = squint_core.atom(false);
 var paused_before = squint_core.atom(null);
 var set_hidden_BANG_ = function (hidden) {
 if (squint_core.truth_(((squint_core.truth_(hidden)) ? ((squint_core.deref(paused_before) == null)) : (hidden)))) {
+if (squint_core.truth_(squint_core.deref(unreported_QMARK_))) {
+report_state_BANG_()};
 squint_core.reset_BANG_(paused_before, squint_core.boolean$(hc.paused));
 return explore.set_paused_BANG_(true);
 } else {
@@ -180,4 +191,4 @@ return tell_BANG_("probed", ({}));
 };
 start_BANG_();
 
-export { restore_BANG_, set_hidden_BANG_, set_value_BANG_, follow_settings_BANG_, tell_height_BANG_, start_BANG_, checkable_QMARK_, paused_before, state_changed_BANG_, on_message_BANG_, report_BANG_, controls, hc, greeted, pending, value_of, tell_BANG_ }
+export { restore_BANG_, set_hidden_BANG_, set_value_BANG_, follow_settings_BANG_, tell_height_BANG_, start_BANG_, checkable_QMARK_, paused_before, unreported_QMARK_, state_changed_BANG_, on_message_BANG_, report_BANG_, controls, hc, greeted, report_state_BANG_, value_of, report_timer, tell_BANG_ }
