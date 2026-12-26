@@ -36,7 +36,8 @@
                                                  operations (answer, resolve), all or none, to
                                                  <page>.asks.json; print {version, applied, resolved, asks}.
                                                  A refusal changes nothing, exits 1 and names each problem
-  check <session>/<page> [--root]                render in headless Chrome, light and dark; print {errors, screenshots}
+  check <session>/<page> [--root] [--probe-ms 0] render in headless Chrome, light and dark; print {errors, screenshots}.
+                                                 --probe-ms: more virtual time, for a page that probes its own frames
   export <session>/<page> [--out PATH] [--root]  write an offline copy: one .html that runs from disk, no server;
                                                  answers come back as a file from its Download (see decisions --file).
                                                  Default <root>/<session>/<page>@<rev>.offline.html; print {path, rev, bytes}
@@ -47,7 +48,7 @@
   health [--port]                     print the running server's /_health; exit 1 if none
   version")
 
-(def spec {:coerce {:port :long :max-wait :long}
+(def spec {:coerce {:port :long :max-wait :long :probe-ms :long}
            :alias {:p :port :r :root}})
 
 (defn- print-json [data] (println (json/generate-string data {:pretty true})))
@@ -88,7 +89,7 @@
   (= 200 (:status (try (hc/get (str "http://127.0.0.1:" port "/_health") {:timeout 1000 :throw false})
                        (catch Exception _ nil)))))
 
-(defn- check-page [target {:keys [root port]}]
+(defn- check-page [target {:keys [root port probe-ms]}]
   (let [[s page] (session-page "check" target)
         root (store/root-from root)
         port (server/port-from port)
@@ -100,7 +101,8 @@
           (when (> n 50) (throw (ex-info (str "no html-channel server came up on port " port) {})))
           (Thread/sleep 100)
           (recur (inc n)))))
-    (print-json (check/check-page root s page (str (url-base port mount s) page ".html")))))
+    (print-json (check/check-page root s page (str (url-base port mount s) page ".html")
+                                  (check/find-chrome) (or probe-ms 0)))))
 
 (defn- print-page
   "Prints {page, url} merged with `(state-of root session page)`."
