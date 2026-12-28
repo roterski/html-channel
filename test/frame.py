@@ -61,6 +61,16 @@ def fragment(pattern):
     return m[1] if m else fail("%s doesn't mark the part to copy" % pattern.name)
 
 
+# the reader adds controls, so a new frame starts with fewer than were saved
+GATES = """<div data-instrument="gates"><button id="add" type="button">Add a gate</button><div id="g"></div></div>
+<script>
+  let n = 0;
+  const draw = () => { document.getElementById("g").innerHTML = "<label>gate <select><option>AND<option>OR</select></label>".repeat(n); };
+  document.getElementById("add").onclick = () => { n++; draw(); htmlChannel.saveState({n}); };
+  document.addEventListener("hc-restore", e => { n = e.detail.state.n; draw(); });
+</script>"""
+
+
 def last(page, type):
     return page.evaluate("t => got.filter(m => m.hcFrame === t).at(-1) ?? null", type)
 
@@ -78,6 +88,7 @@ def main():
         write_page(root, "s", "frames/broken", FRAME % ('<div data-instrument="dead"><button type="button">Dead</button></div>'
                                                         '<img src="https://example.com/x.png" alt="">'
                                                         "<script>setInterval(() => { throw new Error('again'); }, 5)</script>"))
+        write_page(root, "s", "frames/gates", FRAME % GATES)
         (root / "s/secret.json").write_text("{}")
         for p in PATTERNS:
             write_page(root, "s", "frames/" + p.stem, FRAME % fragment(p))
@@ -151,6 +162,34 @@ def main():
             expect(frame.locator("#c")).to_have_text("2")
             print("state ok: a new frame given the saved state shows the scrub, the slider and the document's own state")
 
+            page.evaluate("show('frames/gates.html')")
+            wait_for(lambda: last(page, "ready"), 15, "the gates never became ready")
+            page.evaluate("host(false, null)")
+            gates = page.frames[1]
+            gates.locator("#add").click()
+            gates.locator("#add").click()
+            gates.locator("select").nth(1).select_option("OR")
+            wait_for(lambda: (last(page, "state") or {"state": {"controls": []}})["state"]["controls"] == ["AND", "OR"], 5,
+                     "the added controls weren't reported")
+            built = last(page, "state")["state"]
+            page.evaluate("show('frames/gates.html')")
+            wait_for(lambda: last(page, "ready"), 15, "the second gates never became ready")
+            page.evaluate("s => host(false, s)", built)
+            gates = page.frames[1]
+            expect(gates.locator("select")).to_have_count(2)
+            expect(gates.locator("select").nth(1)).to_have_value("OR")
+            wait_for(lambda: last(page, "state"), 5, "a restored frame didn't say what it shows")
+            if last(page, "state")["state"] != built:
+                fail("the restored frame reports %s, saved was %s" % (last(page, "state")["state"], built))
+            gates.evaluate("htmlChannel.saveState('x'.repeat(20000))")
+            wait_for(lambda: errors(page), 5, "a state too large to keep wasn't reported")
+            if "20002 characters" not in errors(page)[0] or gates.evaluate("htmlChannel.ownState.n") != 2:
+                fail("after a state that is too large: %s" % errors(page))
+            print("built ok: controls the reader added come back with their values; a state too large is refused aloud")
+
+            page.evaluate("show('frames/demo.html')")
+            wait_for(lambda: last(page, "ready"), 15, "the third demo never became ready")
+            frame = page.frames[1]
             tried = frame.evaluate("tryAll()")
             if set(tried.values()) != {"blocked"} or entries(root, "s"):
                 fail("the frame got out: %s, saved %s" % (tried, entries(root, "s")))
