@@ -169,24 +169,32 @@ const map___1_3 = p__161;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const saved_5 = squint_core.get(map___1_4, "controls");
 const own_6 = squint_core.get(map___1_4, "own");
-const cs_7 = controls();
-if (squint_core.truth_((() => {
-const and_8_9 = Array.isArray(saved_5);
-if (squint_core.truth_(and_8_9)) {
-return squint_core._EQ_(squint_core.count(saved_5), squint_core.count(cs_7))} else {
-return and_8_9};
+const set_controls_BANG__7 = (function () {
+const cs_8 = controls();
+const same_QMARK__9 = (() => {
+const and_10_11 = Array.isArray(saved_5);
+if (squint_core.truth_(and_10_11)) {
+return squint_core._EQ_(squint_core.count(saved_5), squint_core.count(cs_8))} else {
+return and_10_11};
 
-})())) {
-for (let G__10 of squint_core.iterable(squint_core.map_indexed(squint_core.vector, cs_7))) {
-const vec___11_14 = G__10;
-const i_15 = squint_core.nth(vec___11_14, 0, null);
-const c_16 = squint_core.nth(vec___11_14, 1, null);
-set_value_BANG_(c_16, squint_core.get(saved_5, i_15))
-};
+})();
+if (squint_core.truth_(same_QMARK__9)) {
+for (let G__12 of squint_core.iterable(squint_core.map_indexed(squint_core.vector, cs_8))) {
+const vec___13_16 = G__12;
+const i_17 = squint_core.nth(vec___13_16, 0, null);
+const c_18 = squint_core.nth(vec___13_16, 1, null);
+set_value_BANG_(c_18, squint_core.get(saved_5, i_17))
+}};
+return same_QMARK__9;
+
+});
+const set_QMARK__19 = set_controls_BANG__7();
 if (!(own_6 == null)) {
 hc.ownState = own_6;
-return explore.emit_BANG_(document, "hc-restore", ({"state": own_6}));
-};
+explore.emit_BANG_(document, "hc-restore", ({"state": own_6}))};
+if (squint_core.truth_(set_QMARK__19)) {
+return null} else {
+return set_controls_BANG__7();
 };
 
 };
@@ -232,7 +240,9 @@ if (squint_core.truth_(squint_core.deref(greeted))) {
 squint_core.reset_BANG_(greeted, true);
 if (squint_core.truth_(state_7)) {
 restore_BANG_(state_7)};
-follow_settings_BANG_()};
+follow_settings_BANG_();
+if (squint_core.truth_(state_7)) {
+report_state_BANG_()}};
 return set_hidden_BANG_(squint_core.boolean$(hidden_6));
 };
 

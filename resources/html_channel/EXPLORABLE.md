@@ -151,6 +151,8 @@ The frame loads `/_kit/frame.js` first in `<head>` and `/_kit/frame.mjs` last in
 - Every control's value is kept when the reader leaves and comes back.
   For anything else the reader changes, call `htmlChannel.saveState?.(value)` and listen for `hc-restore` on `document` (`event.detail.state`).
   On a page `saveState` doesn't exist, hence the `?.`.
+  It takes at most 12,000 characters as JSON; a larger value is reported as an error, and the last one is kept.
+- Size with px or `aspect-ratio`, never `100vh`: the frame is as tall as its content, so each would make the other grow.
 - The messages between the frame and its host are documented in `runtime/frame.js`.
 
 ## Checklist

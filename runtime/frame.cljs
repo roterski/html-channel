@@ -99,15 +99,20 @@
                                150)))))
 
 (defn restore!
-  "Sets every control to its saved value. A state from a document with other
-  controls is left alone."
+  "Sets every control to its saved value, then gives the document its own state.
+  That may draw the controls the saved values belong to, so they get a second try."
   [{saved :controls own :own}]
-  (let [cs (controls)]
-    (when (and (js/Array.isArray saved) (= (count saved) (count cs)))
-      (doseq [[i c] (map-indexed vector cs)] (set-value! c (get saved i)))
-      (when (some? own)
-        (set! (.-ownState hc) own)
-        (explore/emit! js/document "hc-restore" {:state own})))))
+  (let [set-controls! (fn []
+                        (let [cs (controls)
+                              same? (and (js/Array.isArray saved) (= (count saved) (count cs)))]
+                          (when same?
+                            (doseq [[i c] (map-indexed vector cs)] (set-value! c (get saved i))))
+                          same?))
+        set? (set-controls!)]
+    (when (some? own)
+      (set! (.-ownState hc) own)
+      (explore/emit! js/document "hc-restore" {:state own}))
+    (when-not set? (set-controls!))))
 
 (defn follow-settings! []
   (set! (.-stateChanged hc) state-changed!)
@@ -139,7 +144,8 @@
       (when-not @greeted
         (reset! greeted true)
         (when state (restore! state))
-        (follow-settings!))
+        (follow-settings!)
+        (when state (report-state!)))   ; what is on screen now, not what was asked for
       (set-hidden! (boolean hidden)))))
 
 (defn tell-height! []

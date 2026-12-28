@@ -40,8 +40,14 @@
   };
 
   // The document's own state, beyond the controls the kit saves by itself.
-  // It comes back as hc-restore {state} on document.
+  // It comes back as hc-restore {state} on document. A host may drop a message
+  // of more than 16 KB, so a larger state is refused aloud and the last one kept.
   hc.saveState = function (own) {
+    var size = (JSON.stringify(own) || "").length;
+    if (size > 12000) {
+      hc.reportError("js", "saveState: " + size + " characters can't be kept, 12000 at most: save what redraws the picture, not the picture");
+      return;
+    }
     hc.ownState = own;
     if (hc.stateChanged) hc.stateChanged();
   };
