@@ -278,6 +278,13 @@ def main():
                                                                 "const ch = new MessageChannel();"
                                                                 "ch.port1.onmessage = () => { $('x').value = 1 + (+$('x').value) % 9; ch.port2.postMessage(0); };"
                                                                 "ch.port2.postMessage(0);"))
+        # its handler sends a mousemove of its own, inside the reader's
+        write_page(root, "s", "frames/caught-resent", FRAME % view(SLIDER + '<canvas id="c" width="300" height="100"></canvas>',
+                                                                   "window.addEventListener('mousemove', e => { e.stopPropagation();"
+                                                                   "  if (e.isTrusted) $('c').dispatchEvent(new MouseEvent('mousemove', {bubbles: true})); }, true);"
+                                                                   "const ch = new MessageChannel();"
+                                                                   "ch.port1.onmessage = () => { $('x').value = 1 + (+$('x').value) % 9; ch.port2.postMessage(0); };"
+                                                                   "ch.port2.postMessage(0);"))
         write_page(root, "s", "frames/caught-shared", FRAME % view(SLIDER + '<canvas id="c" width="300" height="100"></canvas>',
                                                                    "window.addEventListener('mousemove', e => e.stopPropagation(), true);"
                                                                    "window.addEventListener('mousemove', () => { $('x').value = 6; }, true);"))
@@ -550,7 +557,8 @@ def main():
 
             for name, moves in (("hovered", "on every animation frame"), ("ticking", "on a timer"), ("animated", "on its CSS animation's events"), ("messaged", "on messages to itself"),
                                 ("caught", "on messages to itself, from a capture listener on the window,"),
-                                ("caught-old", "on messages to itself, from a capture listener on the window with cancelBubble,")):
+                                ("caught-old", "on messages to itself, from a capture listener on the window with cancelBubble,"),
+                                ("caught-resent", "on messages to itself, from a capture listener on the window that sends its own mousemove,")):
                 frame = show(name, None)
                 box = frame.locator("#c").bounding_box()
                 for i in range(100):
