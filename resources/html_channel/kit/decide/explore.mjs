@@ -330,22 +330,30 @@ if (squint_core.truth_((() => {
 const or_2_3 = explorable_QMARK_();
 if (squint_core.truth_(or_2_3)) {
 return or_2_3} else {
-return squint_core.seq(timelines_1)};
+const or_4_5 = squint_core.seq(timelines_1);
+if (squint_core.truth_(or_4_5)) {
+return or_4_5} else {
+const and_6_7 = window.htmlChannel.frame;
+if (squint_core.truth_(and_6_7)) {
+return window.htmlChannel.paused} else {
+return and_6_7};
+};
+};
 
 })())) {
 add_pause_button_BANG_();
 set_paused_BANG_(window.htmlChannel.paused)};
-for (let G__4 of squint_core.iterable(document.querySelectorAll("[data-scrub]"))) {
-const el_5 = G__4;
-start_scrub_BANG_(report_BANG_, el_5)
-};
-for (let G__6 of squint_core.iterable(document.querySelectorAll("a[data-set]"))) {
-const el_7 = G__6;
-start_state_link_BANG_(report_BANG_, el_7)
-};
-for (let G__8 of squint_core.iterable(timelines_1)) {
+for (let G__8 of squint_core.iterable(document.querySelectorAll("[data-scrub]"))) {
 const el_9 = G__8;
-start_timeline_BANG_(report_BANG_, el_9)
+start_scrub_BANG_(report_BANG_, el_9)
+};
+for (let G__10 of squint_core.iterable(document.querySelectorAll("a[data-set]"))) {
+const el_11 = G__10;
+start_state_link_BANG_(report_BANG_, el_11)
+};
+for (let G__12 of squint_core.iterable(timelines_1)) {
+const el_13 = G__12;
+start_timeline_BANG_(report_BANG_, el_13)
 }
 return null;
 

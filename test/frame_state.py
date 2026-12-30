@@ -152,7 +152,10 @@ def main():
         write_page(root, "s", "frames/refused", FRAME % own("0", "n++"))
         for i, (_, body, _) in enumerate(WORDS.values()):
             write_page(root, "s", "frames/w%d" % i, FRAME % body)
+        write_page(root, "s", "frames/tall", FRAME % ("<style>html, body { height: 100% }</style>" + view('<div style="height:900px"></div>', "")))
         write_page(root, "s", "frames/many", FRAME % view(SLIDER + '<div id="g"></div>', "$('g').innerHTML = '<input type=checkbox>'.repeat(3000);"))
+        write_page(root, "s", "frames/sized", FRAME % ("<style>body { height: 420px; position: relative } #a { position: absolute; inset: 0 }</style>"
+                                                       '<div id="a" data-instrument="d"><button type="button">go</button></div>'))
         sb.serve(root)
         broken = []
         with sync_playwright() as pw:
@@ -261,6 +264,24 @@ def main():
             page.wait_for_timeout(400)
             case("long-text-dropped", "a text left out is reported once, by its control's name",
                  len(errors(page)) == 1 and '"notes"' in errors(page)[0], errors(page))
+
+            show("tall", None)
+            height = last(page, "height")["height"]
+            case("full-height-stuck", "html and body at 100% leave the frame its content's height", height >= 900, "%d px" % height)
+
+            show("sized", None)
+            height = last(page, "height")["height"]
+            case("px-height-ignored", "a body of 420 px gives a frame of that height", height >= 420, "%d px" % height)
+
+            frame = show("refused", None)
+            case("reduced-motion-stuck", "no pause button where nothing starts paused", frame.locator("#hc-pause").count() == 0, "a button")
+            page.emulate_media(reduced_motion="reduce")
+            frame = show("refused", None)
+            button = frame.locator("#hc-pause")
+            if button.count():
+                button.click()
+            case("reduced-motion-stuck", "with reduced motion, a button starts the view's own animation",
+                 frame.evaluate("htmlChannel.paused") is False, "no button, or it does nothing")
             browser.close()
         if broken:
             fail("%d cases: %s" % (len(broken), "; ".join(broken)))

@@ -14,7 +14,7 @@
   \"demo\" is the id of an element, or the value of its data-instrument.
 
   The global pause: window.htmlChannel.paused, toggled by a button the runtime
-  adds to explorable pages and pages with a timeline, and announced as
+  adds to explorable pages, pages with a timeline and frames that start paused, and announced as
   hc-pause {paused} on document. It starts on under prefers-reduced-motion.
   Timelines stop while it is on and resume when it goes off.
   Markup errors (a missing target, bad JSON) are reported as kind \"explorable\".")
@@ -217,7 +217,8 @@
     (set! (.-paused js/window.htmlChannel)
           (.-matches (js/matchMedia "(prefers-reduced-motion: reduce)")))
     (set! (.-setPaused js/window.htmlChannel) set-paused!)
-    (when (or (explorable?) (seq timelines))
+    ;; a frame can't say it is explorable: without the button, its paused animations could never start
+    (when (or (explorable?) (seq timelines) (and (.-frame js/window.htmlChannel) (.-paused js/window.htmlChannel)))
       (add-pause-button!)
       (set-paused! (.-paused js/window.htmlChannel)))
     (doseq [el (js/document.querySelectorAll "[data-scrub]")] (start-scrub! report! el))
