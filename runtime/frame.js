@@ -182,9 +182,12 @@
   // An event stopped on the window in the capture phase reaches no node after it, so the
   // check has to run on the window itself, after the document's own listeners. This one is
   // added when the reader is admitted, once the document's scripts have run, and goes to the
-  // end again at every event, behind any that were added since.
+  // end again at every event of the reader's, behind any that were added since. Not at one
+  // that a script sends: sent while the reader's is under way, it would move this listener
+  // before the reader's event got to it, and the browser would then skip it for that event.
   var stopCheckOf = new WeakMap();   // event -> its compareIfStopped
   function checkStopLast(e) {
+    if (!e.isTrusted) return;
     var options = { capture: true, passive: true };
     window.removeEventListener(e.type, checkStopLast, options);
     window.addEventListener(e.type, checkStopLast, options);
