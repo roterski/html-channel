@@ -151,7 +151,13 @@ The frame loads `/_kit/frame.js` first in `<head>` and `/_kit/frame.mjs` last in
 - Every control's value is kept when the reader leaves and comes back.
   For anything else the reader changes, call `htmlChannel.saveState?.(value)` and listen for `hc-restore` on `document` (`event.detail.state`).
   On a page `saveState` doesn't exist, hence the `?.`.
-  It takes at most 12,000 characters as JSON; a larger value is reported as an error, and the last one is kept.
+  It takes at most 12,000 characters as JSON. Save only null, texts, booleans, finite numbers, lists and plain objects. Anything else in it (a Set, a Date, a typed array, a class instance, a function, NaN, an unset list entry, a list with named fields), or a larger value, is reported as an error, and the last one is kept.
+  `d3.csvParse`, `d3.bin` and `match()` return lists with named fields: save a plain copy with the fields apart, `{rows: [...list], columns: list.columns}`.
+  It is copied: after changing the object, save it again.
+- A view has one saved value, `htmlChannel.ownState`. So that parts can be combined, each adds its own under its name and reads only that back, as the patterns do:
+  `htmlChannel.saveState?.({...htmlChannel.ownState, NAME: mine})`, then `if (event.detail.state.NAME) …`.
+- A text of many thousand characters typed into a control isn't kept, and is reported as an error; the other settings are.
+  With thousands of controls none of their values is kept, which is reported too: use fewer, or `saveState`.
 - Size with px or `aspect-ratio`, never `100vh`: the frame is as tall as its content, so each would make the other grow.
 - The messages between the frame and its host are documented in `runtime/frame.js`.
 

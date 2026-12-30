@@ -42,8 +42,12 @@ Keep that path, then look for another angle that lands on the same spot:</p>
       : `${angle}° lands ${Math.abs(gap)} m ${gap > 0 ? "further" : "shorter"} than ${kept}°.`;
   };
   demo.addEventListener("hc-param", e => { angle = e.detail.value; show(); });
-  demo.querySelector("button").addEventListener("click", () => { kept = angle; window.htmlChannel.saveState?.(kept); show(); });
-  document.addEventListener("hc-restore", e => { kept = e.detail.state; show(); });
+  demo.querySelector("button").addEventListener("click", () => {
+    kept = angle;
+    window.htmlChannel.saveState?.({...window.htmlChannel.ownState, throw: {kept}});
+    show();
+  });
+  document.addEventListener("hc-restore", e => { if (e.detail.state.throw) { kept = e.detail.state.throw.kept; show(); } });
   show();
 }
 </script>
