@@ -49,8 +49,10 @@
   demo.querySelector(".next").addEventListener("click", () => {
     round = (round + 1) % targets.length;
     for (const b of bits) b.box.checked = false;
+    window.htmlChannel.saveState?.({...window.htmlChannel.ownState, bits: {round}});   // the kit keeps the boxes
     show();
   });
+  document.addEventListener("hc-restore", e => { if (e.detail.state.bits) { round = e.detail.state.bits.round; show(); } });
   show();
 }
 </script>

@@ -32,7 +32,7 @@ return null}}};
 
 };
 var set_value_BANG_ = function (c, v) {
-if (!squint_core._EQ_(v, value_of(c))) {
+if (((!(v == null)) && (!squint_core._EQ_(v, value_of(c))))) {
 if (squint_core.truth_(c.hasAttribute("data-scrub"))) {
 const temp__23314__auto___1 = explore.target_of(report_BANG_, c, "data-target", c.dataset.target);
 if (squint_core.truth_(temp__23314__auto___1)) {
@@ -59,8 +59,26 @@ return null;
 };
 var max_name_length = 80;
 var max_own_length = 200;
+var max_settings_length = 1000;
+var cut = function (s, limit) {
+return s.slice(0, limit).replace((new RegExp("[\\uD800-\\uDBFF]$")), "");
+
+};
+var shortened = function (s, separator, limit) {
+if ((squint_core.count(s) <= limit)) {
+return s} else {
+const end_1 = s.lastIndexOf(separator, (limit - squint_core.count(separator) - 1));
+if ((end_1 > 0)) {
+return `${s.slice(0, end_1)??''}${separator??''}${"…"}`} else {
+return `${cut(s, (limit - 1))??''}${"…"}`};
+};
+
+};
 var squeezed = function (s, limit) {
-return `${s??''}`.replaceAll((new RegExp("\\s+", "g")), " ").trim().slice(0, limit);
+const words_1 = `${s??''}`.replaceAll((new RegExp("\\s+", "g")), " ").trim();
+if ((squint_core.count(words_1) <= limit)) {
+return words_1} else {
+return `${cut(words_1, (limit - 1))??''}${"…"}`};
 
 };
 var label_text = function (c) {
@@ -123,11 +141,79 @@ return `${name_of(c)??''}${" = "}${squeezed(value_of(c), max_name_length)??''}`}
 return null}}};
 
 };
+var accepted_state = function () {
+const G__161_1 = hc.acceptedJson();
+if ((G__161_1 == null)) {
+return null} else {
+return JSON.parse(G__161_1)};
+
+};
 var settings_text = function () {
-const own_1 = hc.ownState;
-const parts_2 = controls().map(setting_text).filter(squint_core.some_QMARK_).concat(((!(own_1 == null)) ? ([JSON.stringify(own_1).slice(0, max_own_length)]) : ([])));
+const own_1 = accepted_state();
+const parts_2 = controls().map(setting_text).filter(squint_core.some_QMARK_).concat(((!(own_1 == null)) ? ([shortened(JSON.stringify(own_1), ",", max_own_length)]) : ([])));
 if (squint_core.truth_(squint_core.seq(parts_2))) {
-return parts_2.join(", ");
+return shortened(parts_2.join(", "), ", ", max_settings_length);
+};
+
+};
+var reader_state = function () {
+const own_1 = accepted_state();
+return ({"controls": controls().map(value_of), "own": ((!(own_1 == null)) ? (own_1) : (null)), "ownSaved": !(hc.acceptedJson() == null)});
+
+};
+var max_message_length = 16384;
+var long_text_QMARK_ = function (v) {
+if (squint_core.string_QMARK_(v)) {
+return (squint_core.count(v) > max_name_length)} else {
+return false};
+
+};
+var fitted_BANG_ = function (p__162) {
+const map___1_3 = p__162;
+const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
+const state_5 = squint_core.get(map___1_4, "state");
+const settings_6 = squint_core.get(map___1_4, "settings");
+const message_7 = (function (values) {
+return ({"state": squint_core.assoc(state_5, "controls", values), "settings": settings_6});
+
+});
+const fits_QMARK__8 = (function (values) {
+return (squint_core.count(JSON.stringify(squint_core.assoc(message_7(values), "hcFrame", "state"))) <= max_message_length);
+
+});
+const all_9 = squint_core.get(state_5, "controls");
+if (squint_core.not(fits_QMARK__8(all_9.map((function (_PERCENT_1) {
+if (squint_core.truth_(long_text_QMARK_(_PERCENT_1))) {
+return null} else {
+return _PERCENT_1};
+
+}))))) {
+report_BANG_("js", `${"the values of "}${squint_core.count(all_9)??''}${" controls are too many to keep, so they are lost when the reader leaves: "}${"use fewer controls, or keep what they set with saveState"}`);
+return message_7([]);
+} else {
+let values_10 = all_9;
+while(true){
+if (squint_core.truth_(fits_QMARK__8(values_10))) {
+return message_7(values_10)} else {
+const sizes_11 = values_10.map((function (_PERCENT_1) {
+if (squint_core.truth_(long_text_QMARK_(_PERCENT_1))) {
+return squint_core.count(_PERCENT_1)} else {
+return 0};
+
+}));
+const i_12 = sizes_11.indexOf(squint_core.apply(squint_core.max, sizes_11));
+report_BANG_("js", `${"the text in \""}${name_of(squint_core.get(controls(), i_12))??''}${"\" is too long to keep, so it is lost when the reader "}${"leaves; the other settings are kept"}`);
+let G__13 = values_10.map((function (v, j) {
+if (squint_core._EQ_(i_12, j)) {
+return null} else {
+return v};
+
+}));
+values_10 = G__13;
+continue;
+};
+;break;
+}
 };
 
 };
@@ -135,19 +221,13 @@ var report_timer = squint_core.atom(null);
 var unreported_QMARK_ = squint_core.atom(false);
 var report_state_BANG_ = function () {
 squint_core.reset_BANG_(unreported_QMARK_, false);
-return tell_BANG_("state", ({"state": ({"controls": controls().map(value_of), "own": (() => {
-const or_1_2 = hc.ownState;
+return tell_BANG_("state", fitted_BANG_(({"state": reader_state(), "settings": (() => {
+const or_1_2 = settings_text();
 if (squint_core.truth_(or_1_2)) {
 return or_1_2} else {
 return null};
 
-})()}), "settings": (() => {
-const or_3_4 = settings_text();
-if (squint_core.truth_(or_3_4)) {
-return or_3_4} else {
-return null};
-
-})()}));
+})()})));
 
 };
 var state_changed_BANG_ = function () {
@@ -164,37 +244,38 @@ return state_changed_BANG_();
 };
 
 };
-var restore_BANG_ = function (p__161) {
-const map___1_3 = p__161;
+var restore_BANG_ = function (p__163) {
+const map___1_3 = p__163;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const saved_5 = squint_core.get(map___1_4, "controls");
 const own_6 = squint_core.get(map___1_4, "own");
-const set_controls_BANG__7 = (function () {
-const cs_8 = controls();
-const same_QMARK__9 = (() => {
-const and_10_11 = Array.isArray(saved_5);
-if (squint_core.truth_(and_10_11)) {
-return squint_core._EQ_(squint_core.count(saved_5), squint_core.count(cs_8))} else {
-return and_10_11};
+const own_saved_7 = squint_core.get(map___1_4, "ownSaved");
+const set_controls_BANG__8 = (function () {
+const cs_9 = controls();
+const same_QMARK__10 = (() => {
+const and_11_12 = Array.isArray(saved_5);
+if (squint_core.truth_(and_11_12)) {
+return squint_core._EQ_(squint_core.count(saved_5), squint_core.count(cs_9))} else {
+return and_11_12};
 
 })();
-if (squint_core.truth_(same_QMARK__9)) {
-for (let G__12 of squint_core.iterable(squint_core.map_indexed(squint_core.vector, cs_8))) {
-const vec___13_16 = G__12;
-const i_17 = squint_core.nth(vec___13_16, 0, null);
-const c_18 = squint_core.nth(vec___13_16, 1, null);
-set_value_BANG_(c_18, squint_core.get(saved_5, i_17))
+if (squint_core.truth_(same_QMARK__10)) {
+for (let G__13 of squint_core.iterable(squint_core.map_indexed(squint_core.vector, cs_9))) {
+const vec___14_17 = G__13;
+const i_18 = squint_core.nth(vec___14_17, 0, null);
+const c_19 = squint_core.nth(vec___14_17, 1, null);
+set_value_BANG_(c_19, squint_core.get(saved_5, i_18))
 }};
-return same_QMARK__9;
+return same_QMARK__10;
 
 });
-const set_QMARK__19 = set_controls_BANG__7();
-if (!(own_6 == null)) {
-hc.ownState = own_6;
+const set_QMARK__20 = set_controls_BANG__8();
+if (squint_core.truth_(((squint_core.truth_(own_saved_7)) ? (own_saved_7) : (!(own_6 == null))))) {
+hc.saveState(own_6);
 explore.emit_BANG_(document, "hc-restore", ({"state": own_6}))};
-if (squint_core.truth_(set_QMARK__19)) {
+if (squint_core.truth_(set_QMARK__20)) {
 return null} else {
-return set_controls_BANG__7();
+return set_controls_BANG__8();
 };
 
 };
@@ -225,10 +306,10 @@ return null}};
 };
 var on_message_BANG_ = function (e) {
 if ((((window.parent === e.source)) && (("host" === (() => {
-const G__162_1 = e.data;
-if ((G__162_1 == null)) {
+const G__164_1 = e.data;
+if ((G__164_1 == null)) {
 return null} else {
-return G__162_1.hcFrame};
+return G__164_1.hcFrame};
 
 })())))) {
 const map___2_4 = e.data;
@@ -281,4 +362,4 @@ return tell_BANG_("probed", ({}));
 };
 start_BANG_();
 
-export { restore_BANG_, max_name_length, set_hidden_BANG_, set_value_BANG_, follow_settings_BANG_, tell_height_BANG_, max_own_length, start_BANG_, checkable_QMARK_, paused_before, unreported_QMARK_, state_changed_BANG_, on_message_BANG_, report_BANG_, controls, hc, greeted, report_state_BANG_, settings_text, value_of, report_timer, tell_BANG_ }
+export { restore_BANG_, max_name_length, set_hidden_BANG_, max_settings_length, max_message_length, set_value_BANG_, follow_settings_BANG_, tell_height_BANG_, max_own_length, reader_state, start_BANG_, checkable_QMARK_, paused_before, unreported_QMARK_, state_changed_BANG_, on_message_BANG_, report_BANG_, controls, hc, greeted, report_state_BANG_, settings_text, value_of, report_timer, tell_BANG_ }

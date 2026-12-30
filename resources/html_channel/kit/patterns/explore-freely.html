@@ -38,6 +38,7 @@
     ctx.fillStyle = "#fff";
     for (const s of sources) { ctx.beginPath(); ctx.arc(s.x, s.y, 4, 0, 7); ctx.fill(); }
   };
+  const save = () => window.htmlChannel.saveState?.({...window.htmlChannel.ownState, waves: {sources}});
   const at = e => { const r = canvas.getBoundingClientRect(); return {x: (e.clientX - r.left) * w / r.width, y: (e.clientY - r.top) * h / r.height}; };
   canvas.addEventListener("pointerdown", e => {
     const p = at(e), far = sources.map(s => Math.hypot(s.x - p.x, s.y - p.y));
@@ -46,12 +47,12 @@
   });
   canvas.addEventListener("pointermove", e => { if (held !== null) { sources[held] = at(e); draw(); } });
   for (const type of ["pointerup", "pointercancel"]) canvas.addEventListener(type, () => {
-    if (held !== null) window.htmlChannel.saveState?.(sources);
+    if (held !== null) save();
     held = null;
   });
   wavelength.addEventListener("input", draw);
-  distance.addEventListener("input", () => { const d = distance.value / 2; sources = [{x: 100 - d, y: 65}, {x: 100 + d, y: 65}]; draw(); });
-  document.addEventListener("hc-restore", e => { sources = e.detail.state; draw(); });
+  distance.addEventListener("input", () => { const d = distance.value / 2; sources = [{x: 100 - d, y: 65}, {x: 100 + d, y: 65}]; save(); draw(); });
+  document.addEventListener("hc-restore", e => { if (e.detail.state.waves) { sources = e.detail.state.waves.sources; draw(); } });
   draw();
 }
 </script>

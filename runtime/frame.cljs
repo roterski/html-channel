@@ -34,8 +34,10 @@
         (checkable? c) (.-checked c)
         :else (.-value c)))
 
-(defn set-value! [c v]
-  (when (not= v (value-of c))
+(defn set-value!
+  "Gives the control the value `v`; nil, a value that was left out, changes nothing."
+  [c v]
+  (when (and (some? v) (not= v (value-of c)))
     (if (.hasAttribute c "data-scrub")
       ;; a scrub follows an hc-state on its demo that names it
       (when-let [target (explore/target-of report! c "data-target" (.. c -dataset -target))]
@@ -46,8 +48,29 @@
 
 (def max-name-length 80)
 (def max-own-length 200)
+(def max-settings-length 1000)
 
-(defn- squeezed [s limit] (.slice (.trim (.replaceAll (str s) (js/RegExp. "\\s+" "g") " ")) 0 limit))
+;; "…" marks every place where something was left out: the agent reads these words
+
+(defn- cut
+  "The first `limit` characters of `s`, never ending in half of one (an emoji is two)."
+  [s limit]
+  (.replace (.slice s 0 limit) (js/RegExp. "[\\uD800-\\uDBFF]$") ""))
+
+(defn- shortened
+  "`s` in at most `limit` characters, cut after the last whole part that fits.
+  A part ends before `separator`."
+  [s separator limit]
+  (if (<= (count s) limit)
+    s
+    (let [end (.lastIndexOf s separator (- limit (count separator) 1))]
+      (if (pos? end)
+        (str (.slice s 0 end) separator "…")
+        (str (cut s (dec limit)) "…")))))
+
+(defn- squeezed [s limit]
+  (let [words (.trim (.replaceAll (str s) (js/RegExp. "\\s+" "g") " "))]
+    (if (<= (count words) limit) words (str (cut words (dec limit)) "…"))))
 
 (defn- label-text
   "The control's label without the values shown inside it, or nil."
@@ -68,22 +91,63 @@
         (= "checkbox" (.-type c)) (str (name-of c) ": " (if (.-checked c) "on" "off"))
         :else (str (name-of c) " = " (squeezed (value-of c) max-name-length))))
 
+(defn- accepted-state
+  "The document's own state as saveState last accepted it, or nil. Not
+  htmlChannel.ownState: the document may have changed that copy since."
+  []
+  (some-> (.acceptedJson hc) (js/JSON.parse)))
+
 (defn settings-text
   "What the reader set, in words, or nil when the document has no settings."
   []
-  (let [own (.-ownState hc)
+  (let [own (accepted-state)
         parts (.concat (.filter (.map (controls) setting-text) some?)
-                       (if (some? own) [(.slice (js/JSON.stringify own) 0 max-own-length)] []))]
-    (when (seq parts) (.join parts ", "))))
+                       (if (some? own) [(shortened (js/JSON.stringify own) "," max-own-length)] []))]
+    (when (seq parts) (shortened (.join parts ", ") ", " max-settings-length))))
+
+(defn reader-state
+  "What the host keeps: every control's value, the document's own state or nil,
+  and whether the document saved one, since nil can be what it saved."
+  []
+  (let [own (accepted-state)]
+    {:controls (.map (controls) value-of)
+     :own (if (some? own) own nil)   ; false is a state too
+     :ownSaved (some? (.acceptedJson hc))}))
+
+;; a host ignores a longer message (concept-atlas does), counted as JSON
+(def max-message-length 16384)
+
+(defn- long-text? [v] (and (string? v) (> (count v) max-name-length)))
+
+(defn- fitted!
+  "The `state` message in a length the host takes. While it is too long, the
+  longest text of a control is left out (nil in its place) and reported. When
+  the values are too many even without their long texts, all are left out, and
+  that is reported. The document's own state and the settings in words always
+  stay: both are limited, so they fit."
+  [{:keys [state settings]}]
+  (let [message (fn [values] {:state (assoc state :controls values) :settings settings})
+        fits? (fn [values] (<= (count (js/JSON.stringify (assoc (message values) :hcFrame "state"))) max-message-length))
+        all (:controls state)]
+    (if-not (fits? (.map all #(if (long-text? %) nil %)))
+      (do (report! "js" (str "the values of " (count all) " controls are too many to keep, so they are lost when the reader leaves: "
+                             "use fewer controls, or keep what they set with saveState"))
+          (message []))
+      (loop [values all]
+        (if (fits? values)
+          (message values)
+          (let [sizes (.map values #(if (long-text? %) (count %) 0))
+                i (.indexOf sizes (apply max sizes))]
+            (report! "js" (str "the text in \"" (name-of (get (controls) i)) "\" is too long to keep, so it is lost when the reader "
+                               "leaves; the other settings are kept"))
+            (recur (.map values (fn [v j] (if (= i j) nil v))))))))))
 
 ;; the timer that spaces the reports out, and whether a change is waiting for it
 (def report-timer (atom nil))
 (def unreported? (atom false))
-
 (defn report-state! []
   (reset! unreported? false)
-  (tell! "state" {:state {:controls (.map (controls) value-of) :own (or (.-ownState hc) nil)}
-                  :settings (or (settings-text) nil)}))
+  (tell! "state" (fitted! {:state (reader-state) :settings (or (settings-text) nil)})))
 
 (defn state-changed!
   "Tells the host the reader's settings: the first change at once, since the
@@ -101,7 +165,7 @@
 (defn restore!
   "Sets every control to its saved value, then gives the document its own state.
   That may draw the controls the saved values belong to, so they get a second try."
-  [{saved :controls own :own}]
+  [{saved :controls own :own own-saved :ownSaved}]
   (let [set-controls! (fn []
                         (let [cs (controls)
                               same? (and (js/Array.isArray saved) (= (count saved) (count cs)))]
@@ -109,8 +173,9 @@
                             (doseq [[i c] (map-indexed vector cs)] (set-value! c (get saved i))))
                           same?))
         set? (set-controls!)]
-    (when (some? own)
-      (set! (.-ownState hc) own)
+    ;; a state stored by an older kit has no mark: its nil means nothing saved
+    (when (or own-saved (some? own))
+      (.saveState hc own)
       (explore/emit! js/document "hc-restore" {:state own}))
     (when-not set? (set-controls!))))
 
