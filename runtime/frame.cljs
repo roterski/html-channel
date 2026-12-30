@@ -142,12 +142,20 @@
                                "leaves; the other settings are kept"))
             (recur (.map values (fn [v j] (if (= i j) nil v))))))))))
 
+;; whether the reader had animations paused when the host hid the frame; nil while it is shown
+(def paused-before (atom nil))
+
 ;; the timer that spaces the reports out, and whether a change is waiting for it
 (def report-timer (atom nil))
 (def unreported? (atom false))
+;; the reader-state last reported, or the one the reader started with, as JSON
+(def known-state (atom nil))
+
 (defn report-state! []
-  (reset! unreported? false)
-  (tell! "state" (fitted! {:state (reader-state) :settings (or (settings-text) nil)})))
+  (let [state (reader-state)]
+    (reset! unreported? false)
+    (reset! known-state (js/JSON.stringify state))
+    (tell! "state" (fitted! {:state state :settings (or (settings-text) nil)}))))
 
 (defn state-changed!
   "Tells the host the reader's settings: the first change at once, since the
@@ -179,39 +187,81 @@
       (explore/emit! js/document "hc-restore" {:state own}))
     (when-not set? (set-controls!))))
 
+;; how often the settings are compared with the known ones
+(def look-again-ms 1000)
+
+(defn- settings-json [] (js/JSON.stringify (reader-state)))
+
+(defn- changed-unseen?
+  "Whether the settings aren't the known ones: a script that sets a control, as
+  a Reset button's or a timer's does, sends no event. False until the reader has
+  done something: what a view does by itself isn't a setting."
+  []
+  (and (.-touched hc) (not= @known-state (settings-json))))
+
+(defn- report-untold!
+  "Tells the host at once what the reader set and it doesn't know yet."
+  []
+  (when (or @unreported? (changed-unseen?)) (report-state!)))
+
+(defn look-again! [] (when (changed-unseen?) (state-changed!)))
+
 (defn follow-settings! []
+  (reset! known-state (settings-json))
   (set! (.-stateChanged hc) state-changed!)
-  (doseq [type ["input" "change"]] (js/document.addEventListener type state-changed!))
-  ;; capture: hc-param is sent on the demo and doesn't bubble
-  (js/document.addEventListener "hc-param" state-changed! true))
+  ;; frame.js compares the settings around each of the reader's events
+  (set! (.-settingsJson hc) settings-json)
+  (set! (.-reportUnseen hc) look-again!)
+  ;; capture: a handler may stop the click. The timer: look once the click's own code has run
+  (js/document.addEventListener "click" (fn [_] (js/setTimeout look-again! 0)) true)
+  ;; a script sends them too, which counts only once the reader has done something
+  (doseq [type ["input" "change"]]
+    (js/document.addEventListener type (fn [e] (when (or (.-isTrusted e) (.-readerActed hc)) (state-changed!)))))
+  ;; what the click or a key set in motion may change a control later; a hidden frame is at rest
+  (js/setInterval #(when (nil? @paused-before) (look-again!)) look-again-ms)
+  ;; capture: hc-param is sent on the demo and doesn't bubble. A scrub also follows an
+  ;; hc-state that the view sends by itself, which counts only once the reader has done something
+  (js/document.addEventListener "hc-param" (fn [_] (when (.-readerActed hc) (state-changed!))) true))
 
 ;; ---- the host ---------------------------------------------------------------------
 
 (def greeted (atom false))
-
-;; whether the reader had animations paused when the host hid the frame; nil while it is shown
-(def paused-before (atom nil))
 
 (defn set-hidden!
   "A hidden frame's animations stop; shown again, they are as the reader left them."
   [hidden]
   (cond
     (and hidden (nil? @paused-before))
-    (do (when @unreported? (report-state!))   ; a hidden frame's timers may be slowed down
+    (do (report-untold!)   ; a hidden frame's timers may be slowed down
         (reset! paused-before (boolean (.-paused hc)))
         (explore/set-paused! true))
     (and (not hidden) (some? @paused-before))
     (do (explore/set-paused! @paused-before) (reset! paused-before nil))))
 
+(defn- take-greeting!
+  "The host's `host` message: the first gives back the saved state."
+  [{:keys [hidden state]}]
+  (when-not @greeted
+    (reset! greeted true)
+    (try
+      (when state (restore! state))
+      (follow-settings!)
+      (when state (report-state!))   ; what is on screen now, not what was asked for
+      (finally (.admitReader hc))))   ; a control that can't be restored must not leave the view dead
+  (set-hidden! (boolean hidden)))
+
+(defn- answer-ask!
+  "The host's `ask` message: it is about to use the settings."
+  [{:keys [id]}]
+  (when @greeted (report-untold!))   ; before that there is nothing to compare with
+  (tell! "settled" {:id id}))
+
 (defn on-message! [e]
-  (when (and (identical? js/window.parent (.-source e)) (= "host" (some-> (.-data e) .-hcFrame)))
-    (let [{:keys [hidden state]} (.-data e)]
-      (when-not @greeted
-        (reset! greeted true)
-        (when state (restore! state))
-        (follow-settings!)
-        (when state (report-state!)))   ; what is on screen now, not what was asked for
-      (set-hidden! (boolean hidden)))))
+  (when (identical? js/window.parent (.-source e))
+    (case (some-> (.-data e) .-hcFrame)
+      "host" (take-greeting! (.-data e))
+      "ask" (answer-ask! (.-data e))
+      nil)))
 
 (defn tell-height! []
   (tell! "height" {:height (js/Math.ceil (.-height (.getBoundingClientRect js/document.documentElement)))}))
@@ -225,6 +275,7 @@
   (statechart/start! report!)
   (explore/start! report!)
   (js/window.addEventListener "message" on-message!)
+  (set! (.-kitStarted hc) true)
   (tell! "ready" {})
   (when (.-checking hc)
     (js/setTimeout (fn [] (.then (probe/probe! (fn [kind message source] (report! kind (or message source))))

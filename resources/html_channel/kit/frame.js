@@ -6,7 +6,8 @@
 // parts of window.htmlChannel that make sense there, as messages to the host.
 //
 // Frame -> host, each {hcFrame: TYPE, …}:
-//   ready                      the kit's controls work; the host answers with a host message
+//   ready                      the kit's controls work; the host answers with a host message.
+//                              Until it does, the document gets no click, key or focus
 //   height  {height}           the document's height in CSS px, on every change
 //   state   {state, settings}  what the reader set, for the host to give back later, and
 //                              the same in words ("speed = 5"), or null when nothing is set.
@@ -15,10 +16,15 @@
 //                              Where that isn't enough, no control's value is in the state
 //   error   {kind, message}    a script error, a failed load or a kit report; each once, 20 at most
 //   leave                      the reader pressed Escape
+//   settled {id}               answers the ask message of that id: every state before it is told
 //   probed                     during a check: the interaction probe is done
 // Host -> frame:
 //   {hcFrame: "host", hidden, state}   answers ready, and again when `hidden` changes;
 //                                      state (null when there is none) counts only in the first
+//   {hcFrame: "ask", id}               before the host uses the settings: what the reader set and
+//                                      the host doesn't know yet is told at once, as a state message,
+//                                      and then settled. An older kit doesn't answer, and a busy
+//                                      document answers late, so nothing that must happen may depend on it
 //
 // The host must check event.source: event.origin is "null" for every such frame.
 (function () {
@@ -108,6 +114,150 @@
     acceptedJson = json;
     if (hc.stateChanged) hc.stateChanged();
   }
+
+  // Every event by which the reader may set a control, "input" and "change" apart.
+  // One list for both uses below, so neither misses a type that the other has.
+  var readerEventTypes = [
+    "pointerdown", "pointermove", "pointerup", "pointercancel", "pointerover", "pointerout", "pointerenter", "pointerleave",
+    "mousedown", "mousemove", "mouseup", "mouseover", "mouseout", "mouseenter", "mouseleave",
+    "click", "dblclick", "auxclick", "contextmenu", "touchstart", "touchmove", "touchend", "touchcancel",
+    "keydown", "keypress", "keyup", "wheel", "copy", "cut", "paste",
+    "dragstart", "drag", "dragend", "dragenter", "dragover", "dragleave", "drop"];
+
+  // The reader's events don't reach the document until the host has answered and the
+  // saved settings are back: what they set before that would be lost or undone. Inert
+  // keeps the events and the focus from elements; the listeners below, added before
+  // any other script's, keep the events from listeners on document and window. They
+  // don't prevent the default, so the reader can scroll past. The kit then
+  // calls hc.admitReader. When the kit fails to load or start nobody does, so the
+  // document's load, which comes after the kit has run, admits the reader too.
+  // A check has no reader, and a document opened on its own has no host.
+  var admitted = false;
+  hc.kitStarted = false;
+  hc.admitReader = function () {
+    admitted = true;
+    readerEventTypes.forEach(function (type) { window.addEventListener(type, checkStopLast, { capture: true, passive: true }); });
+    document.documentElement.inert = false;
+  };
+  if (!hc.checking && parent !== window) {
+    document.documentElement.inert = true;
+    readerEventTypes.forEach(function (type) {
+      window.addEventListener(type, function (e) {
+        if (e.isTrusted && !admitted) e.stopImmediatePropagation();
+      }, { capture: true, passive: true });
+    });
+  }
+  window.addEventListener("load", function () { if (!hc.kitStarted) hc.admitReader(); });
+
+  // Whether the reader has done something that may set a control. An event that a
+  // script sends isn't the reader's, and neither is scrolling past the document:
+  // a finger that scrolls ends in pointercancel, and a wheel counts by itself only
+  // when the document took it. Any of them counts when it changed a setting, below.
+  hc.touched = false;
+  function touch(e) { if (e.isTrusted && admitted) hc.touched = true; }
+  ["click", "keydown", "input", "pointerup", "drop"].forEach(function (type) {
+    window.addEventListener(type, touch, true);
+  });
+  window.addEventListener("pointerdown", function (e) { if (e.pointerType !== "touch") touch(e); }, true);
+  window.addEventListener("wheel", function (e) {
+    setTimeout(function () { if (e.defaultPrevented) touch(e); }, 0);   // once its handlers have run
+  }, { capture: true, passive: true });
+
+  // An event whose handlers changed a setting is the reader's doing, whatever its type.
+  // The settings are compared while the event is under way, before the next animation
+  // frame, so a document that moves by itself isn't taken for one the reader set.
+  // Once the reader has set something, each event's changes are reported right after it.
+  // The kit adds hc.settingsJson and hc.reportUnseen when it starts to follow the settings.
+  //
+  // hc.readerActed: whether any such event has come, one that set nothing included. Until
+  // then an "input" that a script sends, or a scrub that moves, can't be the reader's
+  // doing, and the kit ignores it.
+  //
+  // The window's own focus event is one too: the Tab key that brings the reader into the
+  // document is pressed outside it. It isn't in readerEventTypes, whose events are stopped
+  // until the reader is admitted; inert already keeps the focus out until then.
+  hc.readerActed = false;
+  var waitingComparisons = new Set();
+  function runWaitingComparisons() { waitingComparisons.forEach(function (compare) { compare(); }); }
+  // An event stopped on the window in the capture phase reaches no node after it, so the
+  // check has to run on the window itself, after the document's own listeners. This one is
+  // added when the reader is admitted, once the document's scripts have run, and goes to the
+  // end again at every event, behind any that were added since.
+  var stopCheckOf = new WeakMap();   // event -> its compareIfStopped
+  function checkStopLast(e) {
+    var options = { capture: true, passive: true };
+    window.removeEventListener(e.type, checkStopLast, options);
+    window.addEventListener(e.type, checkStopLast, options);
+    var compareIfStopped = stopCheckOf.get(e);
+    if (compareIfStopped) compareIfStopped(e);
+  }
+  var startTimeout = window.setTimeout.bind(window);   // the one below runs the waiting comparisons first
+  readerEventTypes.concat("focus").forEach(function (type) {
+    window.addEventListener(type, function (e) {
+      if (!e.isTrusted || !admitted) return;
+      if (type === "focus" && e.target !== window) return;   // a script's focus() sends an element's too
+      hc.readerActed = true;
+      if (!hc.settingsJson) return;
+      var before = hc.touched ? null : hc.settingsJson();
+      var lastStop = e.bubbles ? window : e.target;   // enter and leave events don't bubble
+      // Not for the window's focus event, which comes before the element's, whose handlers
+      // are the ones that may set a control
+      var path = type === "focus" ? [] : e.composedPath();
+      // event === e: not after one that a handler sends meanwhile
+      function compareAtEnd(event) {
+        if (event === e && (e.cancelBubble || e.currentTarget === lastStop)) compare();
+      }
+      function compareIfStopped(event) { if (event === e && e.cancelBubble) compare(); }
+      function compare() {
+        if (!waitingComparisons.delete(compare)) return;   // already done
+        clearTimeout(timer);
+        path.forEach(function (node) {
+          node.removeEventListener(type, compareAtEnd);
+          node.removeEventListener(type, compareIfStopped, true);
+        });
+        if (before !== null && before !== hc.settingsJson()) hc.touched = true;
+        hc.reportUnseen();
+      }
+      // Added now, so they run after the document's own on the same node, those after the
+      // one that stopped the event included. The window's capture listeners are running already,
+      // so there checkStopLast does it.
+      path.forEach(function (node) {
+        node.addEventListener(type, compareAtEnd, { passive: true });
+        if (node !== window) node.addEventListener(type, compareIfStopped, { capture: true, passive: true });
+      });
+      if (path.length) stopCheckOf.set(e, compareIfStopped);
+      // this one keeps the listeners above from running, so compare right after the handler
+      if (path.length) e.stopImmediatePropagation = function () {
+        Event.prototype.stopImmediatePropagation.call(e);
+        queueMicrotask(compare);
+      };
+      // for the focus, and for an event stopped where the above can't see it, in a closed
+      // shadow root or by a window listener added since the last event of its type: before the
+      // document's next animation frame or timer callback, or in a timer when neither comes first
+      waitingComparisons.add(compare);
+      var timer = startTimeout(compare, 0);
+    }, { capture: true, passive: true });
+  });
+  var requestFrame = window.requestAnimationFrame.bind(window);
+  window.requestAnimationFrame = function (f) {
+    return requestFrame(function (time) {
+      runWaitingComparisons();
+      f(time);
+    });
+  };
+  ["setTimeout", "setInterval"].forEach(function (name) {
+    var start = window[name].bind(window);
+    window[name] = function (f) {
+      var args = Array.prototype.slice.call(arguments);
+      if (typeof f === "function") {   // it may also be code as text
+        args[0] = function () {
+          runWaitingComparisons();
+          f.apply(this, arguments);
+        };
+      }
+      return start.apply(null, args);
+    };
+  });
 
   window.addEventListener("error", function (e) {
     var t = e.target;

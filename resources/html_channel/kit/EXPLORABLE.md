@@ -149,6 +149,9 @@ The frame loads `/_kit/frame.js` first in `<head>` and `/_kit/frame.mjs` last in
 - The frame can't save an answer, read a file, use storage or reach any host but the CDN.
 - Dark mode follows the reader's system. The frame grows with its content, and stops while it's hidden.
 - Every control's value is kept when the reader leaves and comes back.
+  A script that sets a control because of something the reader did should send its `input` event: `x.value = 7; x.dispatchEvent(new Event("input", {bubbles: true}))`. Without it, a change can be missed when it is made later than the reader's own event, as in an animation frame or a `scroll` or `toggle` handler, or by a `pointerenter` or `mouseenter` handler inside a shadow root.
+  Don't send it for a change the view makes by itself, as on a timer: that would count as the reader's setting.
+  A scrub that the view moves by itself, with `hc-state`, counts as the reader's setting too, once they have done anything in the view, even moved the mouse over it.
   For anything else the reader changes, call `htmlChannel.saveState?.(value)` and listen for `hc-restore` on `document` (`event.detail.state`).
   On a page `saveState` doesn't exist, hence the `?.`.
   It takes at most 12,000 characters as JSON. Save only null, texts, booleans, finite numbers, lists and plain objects. Anything else in it (a Set, a Date, a typed array, a class instance, a function, NaN, an unset list entry, a list with named fields), or a larger value, is reported as an error, and the last one is kept.
@@ -156,6 +159,7 @@ The frame loads `/_kit/frame.js` first in `<head>` and `/_kit/frame.mjs` last in
   It is copied: after changing the object, save it again.
 - A view has one saved value, `htmlChannel.ownState`. So that parts can be combined, each adds its own under its name and reads only that back, as the patterns do:
   `htmlChannel.saveState?.({...htmlChannel.ownState, NAME: mine})`, then `if (event.detail.state.NAME) …`.
+- The reader can use the view once the host has given the saved settings back, a moment after it loads. Until then neither its elements nor listeners on `document` and `window` get a click, key, paste, drop or focus: don't call `focus()` at its start.
 - A text of many thousand characters typed into a control isn't kept, and is reported as an error; the other settings are.
   With thousands of controls none of their values is kept, which is reported too: use fewer, or `saveState`.
 - Size with px or `aspect-ratio`, never `100vh`: the frame is as tall as its content, so each would make the other grow.
