@@ -324,6 +324,8 @@ def main():
             page.goto(sb.url(root, "s", "host"))
 
             def show(name, state):
+                # off the frame: Chromium may send a view that appears under a resting mouse an event, which counts as the reader's
+                page.mouse.move(1, 1)
                 page.evaluate("n => show(`frames/${n}.html`)", name)
                 wait_for(lambda: last(page, "ready"), 15, "%s never became ready" % name)
                 page.evaluate("s => host(false, s)", state)
