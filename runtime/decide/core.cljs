@@ -27,7 +27,8 @@
                   :load  (fn [])      -> Promise<{rev done deeper asks decisions} | nil>
                   :poll  (fn [])      -> Promise<{rev asks} | nil>   ; nil = unreachable;
                                                                      ; asks: the answers file's version
-                  :answers (fn [])    -> Promise<{:answers file} | {:missing true} | {:error text} | nil>}
+                  :answers (fn [])    -> Promise<{:answers file} | {:missing true} | {:error text} | nil>
+                  :questions (fn [])  -> Promise<questions | nil>}   ; served questions pages only (decide.interview)
 
   Kit modules that follow the server (decide.asks) register with on-poll!: they
   run after every poll that reached it, once the page has loaded its answers.
@@ -59,7 +60,12 @@
 ;; :flushing the promise of the send in progress, else nil
 (def state (atom {:online nil :queue [] :flushing nil :rev nil :carried []}))
 
-;; id -> {:value :rev :at}: every answer the page shows, restored or recorded,
+;; the keys a questions page saves with an answer besides its value (decide.interview; html-channel.store)
+(def answer-context-keys [:wording :place :skipped :outcomes])
+
+(def kept-keys (into [:value :rev :at] answer-context-keys))
+
+;; id -> {:value :rev :at}, and any of answer-context-keys: every answer the page shows, restored or recorded,
 ;; whether or not the transport has confirmed it. Read by decide.download.
 ;; Invariant: no "deeper" key. A Deeper click is a request to the agent, not an
 ;; answer; the server reports it apart from the answers, under `deeper`.
@@ -214,14 +220,16 @@
   (swap! record-listeners conj f))
 
 (defn record!
-  "Pre: the id's controls already show `value` (every caller sets them first)."
-  [id value]
+  "Records `value` for `id`, with `context`, any of answer-context-keys.
+  Pre: the id's controls already show `value` (every caller sets them first)."
+  [id value context]
   (uncarry! id)
-  (let [entry {:page (:page @transport) :id id :value value :rev (:rev @state)
-               :at (.toISOString (js/Date.))}]
+  (let [entry (merge {:page (:page @transport) :id id :value value :rev (:rev @state)
+                      :at (.toISOString (js/Date.))}
+                     context)]
     (swap! state update :queue conj entry)
     (when-not (.has request-ids id)
-      (swap! answers assoc id {:value value :rev (:rev entry) :at (:at entry)})))
+      (swap! answers assoc id (select-keys entry kept-keys))))
   (mirror-queue!)
   (mark! id "pending")
   (doseq [f @record-listeners] (call-listener! f id value))
@@ -250,6 +258,14 @@
 (defn record-done-reports! []
   (doseq [[id v] (js/Object.entries (done-reports))]
     (record! id v)))
+
+;; a fn of no arguments to the context Done's status is recorded with, or nil
+(def done-context (atom nil))
+
+(defn add-to-done!
+  "Records Done with what `context-of`, a fn of no arguments, returns then (any of answer-context-keys)."
+  [context-of]
+  (reset! done-context context-of))
 
 ;; ---- element values ----------------------------------------------------------
 
@@ -336,7 +352,7 @@
   [decisions rev]
   (swap! state assoc :loaded {:decisions decisions :rev rev})
   (doseq [[id entry] (js/Object.entries decisions)]
-    (swap! answers assoc id (select-keys entry [:value :rev :at])))
+    (swap! answers assoc id (select-keys entry kept-keys)))
   (let [carried (atom [])]
     (doseq [[id entry] (js/Object.entries decisions)
             :when (not (contains? report-only-ids id))]
@@ -417,7 +433,8 @@
               (.add (.-classList btn) "chosen")
               (when (and (= "status" id) (= "done" (.. btn -dataset -choice)))
                 (record-done-reports!))
-              (record! id (.. btn -dataset -choice)))))
+              (record! id (.. btn -dataset -choice)
+                       (when (and (= "status" id) @done-context) (@done-context))))))
       (if-let [btn (.closest t "button[data-clear]")]
         (clear! (.. btn -dataset -clear))
         (when-let [btn (.closest t "button[data-deeper]")]
@@ -458,7 +475,7 @@
         (doseq [el (els-for id)] (show-value! el (:value entry)))
         (swap! state update :queue conj entry)
         (when-not (.has request-ids id)
-          (swap! answers assoc id (select-keys entry [:value :rev :at])))
+          (swap! answers assoc id (select-keys entry kept-keys)))
         (mark! id "pending"))
       (mirror-queue!)
       (answers-shown!))))
@@ -506,17 +523,37 @@
   [f]
   (swap! loaded-listeners conj f))
 
+;; a fn of the loaded answers to a promise: it puts in the page what its markup doesn't hold
+(def page-filler (atom nil))
+
+(defn fill-page-with!
+  "The page's answers are shown only once `fill`, a fn of what the transport's :load gave, has resolved.
+  Runs it once. Pre: called before start!."
+  [fill]
+  (reset! page-filler fill))
+
+(defn ^:async filled?
+  "Runs the page's filler, if any. False when another load already runs it, and shows the answers after it."
+  [eff]
+  (cond
+    (nil? @page-filler) true
+    (:filling @state) false
+    :else (do (swap! state assoc :filling true)
+              (js-await (@page-filler eff))
+              true)))
+
 (defn ^:async load!
   "Loads the page's answers and shows them. The page shows the revision its
   markup is (the transport's :page-rev), which the server may already have
   passed: the event stream then brings the newer one."
   []
   (when-let [eff (js-await ((:load @transport)))]
-    (let [rev (or (:page-rev @transport) (:rev eff))]
-      (swap! state assoc :rev rev :done (true? (:done eff)) :open-asks (or (:asks eff) []))
-      (restore! (:decisions eff) rev))
-    (show-deeper! (:deeper eff))
-    (doseq [f @loaded-listeners] (call-listener! f))))
+    (when (js-await (filled? eff))
+      (let [rev (or (:page-rev @transport) (:rev eff))]
+        (swap! state assoc :rev rev :done (true? (:done eff)) :open-asks (or (:asks eff) []))
+        (restore! (:decisions eff) rev))
+      (show-deeper! (:deeper eff))
+      (doseq [f @loaded-listeners] (call-listener! f)))))
 
 (defn set-revision!
   "The page now shows revision `rev`, taken by morph: nothing is Done at it yet,

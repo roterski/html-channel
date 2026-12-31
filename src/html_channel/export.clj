@@ -20,6 +20,7 @@
             [cheshire.core :as json]
             [clojure.java.io :as io]
             [clojure.string :as str]
+            [html-channel.questions :as questions]
             [html-channel.store :as store])
   (:import [java.util Base64]))
 
@@ -74,13 +75,20 @@
   (str "data:text/javascript;base64,"
        (.encodeToString (Base64/getEncoder) (.getBytes ^String source "UTF-8"))))
 
+(defn- questions-only?
+  "Whether only a questions page loads the module at `kit-path`: it has no offline copy."
+  [kit-path]
+  (or (str/starts-with? kit-path "path_dependent/")
+      (contains? #{"decide/interview.mjs" "squint-set.js" "squint-string.js" "squint-walk.js"} kit-path)))
+
 (defn- kit-modules
-  "{kit-path source} of every kit module but boot.js and vendored Shiki, imports rewritten."
+  "{kit-path source} of every kit module an ordinary page may load, but boot.js and vendored Shiki,
+  imports rewritten."
   [root]
   (into (sorted-map)
         (for [f (concat (fs/glob root "**.mjs") (fs/glob root "*.js"))
               :let [rel (str/replace (str (fs/relativize root f)) "\\" "/")]
-              :when (and (not= "boot.js" rel) (not (str/starts-with? rel "vendor/shiki/")))]
+              :when (not (or (= "boot.js" rel) (str/starts-with? rel "vendor/shiki/") (questions-only? rel)))]
           [rel (rewrite-imports rel (slurp (fs/file f)))])))
 
 (defn- import-map
@@ -141,6 +149,9 @@
   (let [f (store/page-file root session page)]
     (when-not (fs/regular-file? f)
       (throw (ex-info (str "no page " session "/" page " under " root) {})))
+    (when (questions/questions-page? root session page)
+      (throw (ex-info (str page " is a questions page: its questions depend on each other and come from the server, "
+                           "so it has no offline copy. Ask on an ordinary page for a reader without the server.") {})))
     (let [rev (store/current-rev! root session page)
           copy (offline-copy (slurp (fs/file f)) {:session session :page page :rev rev
                                                   :answers (store/answers-or-empty root session page)})

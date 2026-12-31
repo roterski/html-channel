@@ -72,5 +72,6 @@
      :send! (fn [entry] (post-entry (str base "/_decisions") entry))
      :load (fn [] (get-json (str base "/_decisions" q)))
      :poll (fn [] (get-json (str base "/_rev" q)))
+     :questions (fn [] (get-json (str base "/_questions" q)))
      :events (fn [rev handlers] (events (str base "/_events" q) rev handlers))
      :answers (fn [] (get-answers (str base "/" (js/encodeURIComponent page) ".asks.json")))}))

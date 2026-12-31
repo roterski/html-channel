@@ -40,4 +40,4 @@ jobs:
       - uses: turtlequeue/setup-babashka@v1.7.0
         with:
           babashka-version: 1.12.217
-      - run: bb -cp src:resources:test -m html-channel.test-runner
+      - run: bb unit

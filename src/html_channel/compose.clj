@@ -125,7 +125,8 @@
   ["data-statechart" "data-scrub" "data-timeline" "data-set"])
 
 (defn morph-safe?
-  "True when an open tab may take this page's markup by morph: the page runs no
+  "True when an open tab may take this page's markup by morph: the page isn't a questions
+  page, whose body the kit fills (decide.interview), and it runs no
   script of its own, which a morph would neither re-run nor keep the output of,
   and has no statechart, explorable control or hc-kind=explorable meta, whose kit
   state a morph would lose. False sends the tab a reload, as before 1.0."
@@ -133,6 +134,7 @@
   (not-any? (fn [{:keys [name attrs] :as tag}]
               (case name
                 "script" (page-script? tag)
+                "main" (some? (attr attrs "data-interview"))
                 "meta" (and (= "hc-kind" (attr attrs "name")) (= "explorable" (attr attrs "content")))
                 (boolean (some #(attr attrs %) kit-state-attrs))))
             (start-tags html)))

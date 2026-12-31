@@ -107,6 +107,9 @@ return get_json(`${base_5??''}${"/_decisions"}${q_8}`);
 }), "send!": (function (entry) {
 return post_entry(`${base_5??''}${"/_decisions"}`, entry);
 
+}), "questions": (function () {
+return get_json(`${base_5??''}${"/_questions"}${q_8}`);
+
 }), "events": (function (rev, handlers) {
 return events(`${base_5??''}${"/_events"}${q_8}`, rev, handlers);
 

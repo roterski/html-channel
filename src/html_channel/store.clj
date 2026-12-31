@@ -3,7 +3,9 @@
 
     <root>/<session>/<page>.html        written by the agent
     <root>/<session>/<page>@<n>.html    snapshot of revision n
-    <root>/<session>/decisions.jsonl    append-only {page session rev id value at}
+    <root>/<session>/decisions.jsonl    append-only {page session rev id value at}, and on a questions
+                                        page what `answer-context-keys` lists
+    <root>/<session>/<page>.questions.edn  a questions page's questions, written only by html-channel.questions
     <root>/<session>/errors.jsonl       append-only {page session rev kind message source? at},
                                         one line per distinct error and revision
     <root>/<session>/<page>.asks.json   the agent's answers to the reader's asks
@@ -121,6 +123,14 @@
   "Every entry in the session's decisions file, oldest first. Unparseable lines are skipped."
   [root session]
   (read-jsonl (decisions-file root session)))
+
+(def answer-context-keys
+  "What a questions page saves with an answer (decide.interview), next to its value:
+    :wording   the text and options the reader saw when answering
+    :place     the question's place among those opened
+    :skipped   true when they skipped it: its value is null
+    :outcomes  with Done's status, what became of each question"
+  [:wording :place :skipped :outcomes])
 
 (def per-revision-ids
   "Decision ids that count only at the revision they were given in, so they
@@ -281,7 +291,7 @@
         es (filter #(and (= page (:page %)) (string? (:id %))) (entries root session))
         latest (reduce (fn [m {:keys [id] :as e}]
                          (if (or (not (per-revision-ids id)) (= rev (:rev e)))
-                           (assoc m id (select-keys e [:value :rev :at]))
+                           (assoc m id (select-keys e (into [:value :rev :at] answer-context-keys)))
                            m))
                        {} es)]
     {:rev rev
@@ -345,7 +355,7 @@
                       {:status 400})))
     (when-let [problem (and (= "ask" id) (ask-problem (:value entry)))]
       (throw (ex-info problem {:status 400})))
-    (let [stored (-> (select-keys entry [:page :id :value :at])
+    (let [stored (-> (select-keys entry (into [:page :id :value :at] answer-context-keys))
                      (assoc :session session :rev rev)
                      (update :at #(or % (str (java.time.Instant/now)))))]
       (locking write-lock
@@ -353,7 +363,7 @@
         (spit (fs/file (decisions-file root session)) (str (json/generate-string stored) "\n") :append true))
       stored)))
 
-(def error-kinds #{"load" "js" "viz" "undeclared" "dialog" "explorable" "inert" "unprobed" "code-link" "statechart" "highlight" "diff" "moot" "ask" "reserved-id" "morph" "attr" "live" "choice"})
+(def error-kinds #{"load" "js" "viz" "undeclared" "dialog" "explorable" "inert" "unprobed" "code-link" "statechart" "highlight" "diff" "moot" "ask" "reserved-id" "morph" "attr" "live" "choice" "questions"})
 
 (defn- check-error-file
   "The errors one headless check's page load reported."

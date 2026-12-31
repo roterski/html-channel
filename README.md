@@ -13,6 +13,7 @@ The agent reads your answers back. Clicking Done wakes it, while the chat stays 
 - Answers are appended to `ai/html-channel/<session>/decisions.jsonl`, which you can commit.
 - Rewriting a page creates a new revision. Open tabs take it in place, without a reload: you keep your place, your answers and anything you were typing. Answers carry over, marked carried only where their question changed. (A page that runs script of its own still reloads.)
 - Parts of a page can follow your answers as you give them: a section that shows only for one choice, a running total, a summary (kit attributes). A live region is rewritten by the agent as you answer, such as an estimate that follows your choices.
+- Questions can depend on each other: a questions page asks them one after another, each answer decides which comes next, and the agent adds more while you answer ([QUESTIONS.md](QUESTIONS.md)).
 - You can ask about any question or option in place: each has a "more…" fold to type a question in or ask for more detail. The agent's answer lands in that question without a reload, so you keep your place and anything you were typing.
 
 ## Install
@@ -156,6 +157,7 @@ html-channel decisions <session>/<page> [--root]
 html-channel decisions --file <answers.edn> [--root]
 html-channel wait <session>/<page> [--root] [--max-wait S]
 html-channel answer <session>/<page> <patch.json> [--root]
+html-channel questions <session>/<page> <file.edn> [--root]
 html-channel check <session>/<page> [--root]
 html-channel export <session>/<page> [--out PATH] [--root]
 html-channel health [--port]
@@ -169,18 +171,23 @@ It exits 0 for each status and 1 for a missing page.
 `answer` applies a patch, a JSON list of operations (`answer`, `resolve`; see CONVENTION.md, Asking in place), to `<page>.asks.json`, all or none.
 It prints `{version, applied, resolved, asks}`, or exits 1 naming each problem by operation position.
 
+`questions` starts a questions page, or adds questions to it (see QUESTIONS.md): the whole file, or nothing.
+It prints `{version, added, url}`, or exits 1 naming each problem and its question.
+
 `check` finds Chrome through `HTML_CHANNEL_CHROME`, then the standard macOS app, then `google-chrome` or `chromium` on PATH.
 Screenshots go to `<session>/.check/`, which it keeps out of git.
 
 ## Development
 
+Until path-dependent is published and `deps.edn` and `bb.edn` name it by commit, it must be checked out next to this repo, as `../path-dependent`.
+
 ```sh
 npm i                                    # squint, for building the runtime only
-bb build                                 # runtime/ -> resources/html_channel/kit/; copies CONVENTION.md, EXPLORABLE.md, STATECHART.md and the skill
+bb build                                 # runtime/ -> resources/html_channel/kit/; copies CONVENTION.md, EXPLORABLE.md, STATECHART.md, QUESTIONS.md and the skill
 python3 -m venv .venv && .venv/bin/pip install playwright && .venv/bin/playwright install chromium
 bb test                                  # unit tests, then browser and MCP end-to-end tests
 bb serve --root examples                 # try the demo: open http://127.0.0.1:8787/
 ```
 
 Build outputs (`resources/html_channel/`, `skill/html-channel/CONVENTION.md`, `plugin/skills/`) are committed, so installing needs only `bb`.
-Edit `CONVENTION.md`, `EXPLORABLE.md` and `STATECHART.md` at the repo root, never their copies.
+Edit `CONVENTION.md`, `EXPLORABLE.md`, `STATECHART.md` and `QUESTIONS.md` at the repo root, never their copies.

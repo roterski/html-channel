@@ -1,5 +1,5 @@
 (ns html-channel.cli
-  "html-channel serve|mcp|session new|decisions|wait|answer|check|export|health|version"
+  "html-channel serve|mcp|session new|questions|decisions|wait|answer|check|export|health|version"
   (:require [babashka.cli :as cli]
             [babashka.fs :as fs]
             [babashka.http-client :as hc]
@@ -22,9 +22,13 @@
 
   serve [--root ai/html-channel] [--port 8787]   serve registered roots; stand by if the port is taken
   mcp [--root] [--max-wait 1500] [--port]        MCP server on stdio (channel_setup, ask_human, get_decisions, check_page,
-                                                 export_page, answer_asks)
+                                                 export_page, answer_asks, send_questions)
   session new [--root]                           print {session, dir, url_base, version, served_version, warning?}
                                                  for a new page session; served_version is the serving process's
+  questions <session>/<page> <file.edn> [--root] start a page of questions that depend on each other, or add questions
+                                                 to it while the reader answers (QUESTIONS.md): check the file, then
+                                                 apply all of it; print {version, added}: each question's number and
+                                                 option labels. A refusal changes nothing, exits 1 and names each problem
   decisions <session>/<page> [--root]            print {done, rev, deeper, asks, decisions, errors} as JSON
   decisions --file <answers.edn> [--root]        the same for a file a page's Download gave, plus respondent,
                                                  state, exported_at and checked (its page snapshot exists)
@@ -128,6 +132,14 @@
   (let [[s page] (session-page "answer" target)]
     (print-json (asks/answer! (store/root-from root) s page (asks/read-patch patch-path)))))
 
+(defn- send-questions [target path opts]
+  (when-not path
+    (throw (ex-info "usage: html-channel questions <session>/<page> <file.edn>" {})))
+  ;; loaded here, so that no other command waits for the checker
+  (let [sent ((requiring-resolve 'html-channel.send-questions/read-sent-file) path)
+        send! (requiring-resolve 'html-channel.send-questions/send!)]
+    (print-page "questions" target opts #(send! %1 %2 %3 sent))))
+
 (defn- health [{:keys [port]}]
   (let [r (try (hc/get (str "http://127.0.0.1:" (server/port-from port) "/_health")
                        {:timeout 1000 :throw false})
@@ -151,6 +163,7 @@
         "session" (if (= "new" (first args)) (session-new opts) (throw (ex-info usage {})))
         "decisions" (decisions (first args) opts)
         "wait" (wait-for-reader (first args) opts)
+        "questions" (send-questions (first args) (second args) opts)
         "answer" (answer-asks (first args) (second args) opts)
         "check" (do (check-page (first args) opts) (System/exit 0))
         "export" (export-page (first args) opts)
