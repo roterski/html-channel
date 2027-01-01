@@ -11,8 +11,8 @@ return (n === Math.floor(n));
 
 };
 var double_spacing = 2.220446049250313e-16;
-var steps_lost_to_rounding = function (p__251, v) {
-const map___1_3 = p__251;
+var steps_lost_to_rounding = function (p__254, v) {
+const map___1_3 = p__254;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const min_5 = squint_core.get(map___1_4, "min");
 const step_6 = squint_core.get(map___1_4, "step");
@@ -27,8 +27,8 @@ return 1e-9} else {
 return squint_core.max(1e-9, ((4 * double_spacing * squint_core.max(squint_core.abs(min_5), squint_core.abs(v))) / step_6))};
 
 };
-var on_step_QMARK_ = function (p__252, v) {
-const map___1_3 = p__252;
+var on_step_QMARK_ = function (p__255, v) {
+const map___1_3 = p__255;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const question_5 = map___1_4;
 const min_6 = squint_core.get(map___1_4, "min");
@@ -50,18 +50,18 @@ return squint_core.into(["enum"], option_ids(q));
 }), "value-type": (function (q) {
 return ["option", squint_core.get(q, "id")];
 
-}), "ops": (new Set (["is", "in"]))}), "multi-choice": ({"question-keys": [["options", Options], ["min", ({"optional": true}), squint_core.nat_int_QMARK_], ["max", ({"optional": true}), squint_core.pos_int_QMARK_]], "answer-schema": (function (p__253) {
-const map___1_3 = p__253;
+}), "ops": (new Set (["is", "in"]))}), "multi-choice": ({"question-keys": [["options", Options], ["min", ({"optional": true}), squint_core.nat_int_QMARK_], ["max", ({"optional": true}), squint_core.pos_int_QMARK_]], "answer-schema": (function (p__256) {
+const map___1_3 = p__256;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const q_5 = map___1_4;
 const min_6 = squint_core.get(map___1_4, "min", 1);
 const max_7 = squint_core.get(map___1_4, "max");
 const ids_8 = option_ids(q_5);
 return ["and", ["vector", (() => {
-const G__254_9 = ({"min": min_6});
+const G__257_9 = ({"min": min_6});
 if (squint_core.truth_(max_7)) {
-return ({...G__254_9,["max"]:max_7})} else {
-return G__254_9};
+return ({...G__257_9,["max"]:max_7})} else {
+return G__257_9};
 
 })(), squint_core.into(["enum"], ids_8)], ["fn", ({"error/message": "options must be distinct and in the question's order"}), (function (v) {
 return squint_core._EQ_(v, squint_core.filterv(squint_core.set(v), ids_8));
@@ -71,8 +71,8 @@ return squint_core._EQ_(v, squint_core.filterv(squint_core.set(v), ids_8));
 }), "value-type": (function (q) {
 return ["options", squint_core.get(q, "id")];
 
-}), "ops": (new Set (["contains-any", "contains-all", "contains-none"])), "invariants": [["multi-choice :min must not exceed :max", (function (p__255) {
-const map___10_12 = p__255;
+}), "ops": (new Set (["contains-any", "contains-all", "contains-none"])), "invariants": [["multi-choice :min must not exceed :max", (function (p__258) {
+const map___10_12 = p__258;
 const map___10_13 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___10_12))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___10_12))) ? (map___10_12) : (squint_core.seq_to_map_for_destructuring(map___10_12)))) : (map___10_12));
 const min_14 = squint_core.get(map___10_13, "min", 1);
 const max_15 = squint_core.get(map___10_13, "max");
@@ -80,23 +80,23 @@ if ((max_15 == null)) {
 return true} else {
 return (min_14 <= max_15)};
 
-})], ["multi-choice :min must not exceed the number of options", (function (p__256) {
-const map___16_18 = p__256;
+})], ["multi-choice :min must not exceed the number of options", (function (p__259) {
+const map___16_18 = p__259;
 const map___16_19 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___16_18))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___16_18))) ? (map___16_18) : (squint_core.seq_to_map_for_destructuring(map___16_18)))) : (map___16_18));
 const min_20 = squint_core.get(map___16_19, "min", 1);
 const options_21 = squint_core.get(map___16_19, "options");
 return (min_20 <= squint_core.count(options_21));
 
-})]]}), "range": ({"question-keys": [["min", squint_core.number_QMARK_], ["max", squint_core.number_QMARK_], ["step", ({"optional": true}), ["and", squint_core.number_QMARK_, squint_core.pos_QMARK_]]], "answer-schema": (function (p__257) {
-const map___22_24 = p__257;
+})]]}), "range": ({"question-keys": [["min", squint_core.number_QMARK_], ["max", squint_core.number_QMARK_], ["step", ({"optional": true}), ["and", squint_core.number_QMARK_, squint_core.pos_QMARK_]]], "answer-schema": (function (p__260) {
+const map___22_24 = p__260;
 const map___22_25 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___22_24))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___22_24))) ? (map___22_24) : (squint_core.seq_to_map_for_destructuring(map___22_24)))) : (map___22_24));
 const q_26 = map___22_25;
 const min_27 = squint_core.get(map___22_25, "min");
 const max_28 = squint_core.get(map___22_25, "max");
 return ["and", squint_core.number_QMARK_, [">=", min_27], ["<=", max_28], ["fn", ({"error/message": "must be min plus a whole number of steps"}), squint_core.partial(on_step_QMARK_, q_26)]];
 
-}), "value-type": squint_core.constantly("number"), "ops": (new Set ([])), "invariants": [["range :min must not exceed :max", (function (p__258) {
-const map___29_31 = p__258;
+}), "value-type": squint_core.constantly("number"), "ops": (new Set ([])), "invariants": [["range :min must not exceed :max", (function (p__261) {
+const map___29_31 = p__261;
 const map___29_32 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___29_31))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___29_31))) ? (map___29_31) : (squint_core.seq_to_map_for_destructuring(map___29_31)))) : (map___29_31));
 const min_33 = squint_core.get(map___29_32, "min");
 const max_34 = squint_core.get(map___29_32, "max");
@@ -172,8 +172,8 @@ const vec___1_4 = t;
 const k_5 = squint_core.nth(vec___1_4, 0, null);
 const q_6 = squint_core.nth(vec___1_4, 1, null);
 const question_7 = question_by_id(q_6);
-const G__259_8 = k_5;
-switch (G__259_8) {case "option":
+const G__262_8 = k_5;
+switch (G__262_8) {case "option":
 return option_label(question_7, value);
 
 break;

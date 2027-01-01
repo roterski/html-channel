@@ -16,8 +16,8 @@ return text_of(squint_core.keyword(squint_core.second(squint_core.re_find(placeh
 var variants = function (text) {
 if (squint_core.string_QMARK_(text)) {
 return [[null, text]]} else {
-return squint_core.mapv((function (p__249) {
-const vec___1_4 = p__249;
+return squint_core.mapv((function (p__252) {
+const vec___1_4 = p__252;
 const c_5 = squint_core.nth(vec___1_4, 0, null);
 const s_6 = squint_core.nth(vec___1_4, 1, null);
 return [((("else" === c_5)) ? (null) : (c_5)), s_6];
@@ -45,8 +45,8 @@ const op_5 = squint_core.nth(vec___1_4, 0, null);
 const a_6 = squint_core.nth(vec___1_4, 1, null);
 const b_7 = squint_core.nth(vec___1_4, 2, null);
 const c_8 = squint_core.nth(vec___1_4, 3, null);
-const G__250_9 = op_5;
-switch (G__250_9) {case "option":
+const G__253_9 = op_5;
+switch (G__253_9) {case "option":
 return (new Set ([[a_6, b_7]]));
 
 break;

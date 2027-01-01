@@ -16,7 +16,10 @@
     Invariants:
     - at most one question is open, the visit's :shown;
     - an addition never redraws the open question, moves it, or takes the focus;
-    - a question's :place is fixed when it opens; one that is asked again opens at the bottom.
+    - a question's :place is fixed when it opens; one that is asked again opens at the bottom;
+    - a question that has opened has a \"more…\" fold (decide.asks) for itself and for each of its options,
+      also while its options aren't drawn. Drawing it again moves an option's fold, and never makes it anew,
+      so its thread and what is being typed in it stay.
 
   During a headless check (?_check) every question is drawn open, with its evidence, whatever its condition."
   (:require [clojure.string :as str]
@@ -36,7 +39,8 @@
 
 (def rescan-block! (atom nil))
 
-;; question id -> {:section el :body el :evidence el :drawn what the body shows now}
+;; question id -> {:section el :body el :undrawn el :evidence el :drawn what the body shows now}
+;; :undrawn holds the folds of the question's options while its card isn't drawn
 (def sections (js/Map.))
 
 (defn host [] (js/document.querySelector "[data-interview]"))
@@ -72,6 +76,42 @@
   [question wording id]
   (let [i (.findIndex (:options question) #(= id (:id %)))]
     (str (:number question) (option-mark i) ", " (:label (nth (:options wording) i)))))
+
+;; ---- the options' folds -------------------------------------------------------------------
+
+(defn option-anchor [question option-id] (str (:id question) "=" option-id))
+
+(defn place-option-fold!
+  "Puts the fold of an option in its `choice`: the toggle after its `control`, the panel last. Opens it when it
+  holds an answer the reader hasn't seen."
+  [choice control question wording option-id]
+  (let [anchor (option-anchor question option-id)
+        {:keys [toggle panel]} (asks/named-fold! anchor (option-name question wording option-id))]
+    (.after control toggle)
+    (.append choice panel)
+    (when (:unseen? (asks/answers-in anchor)) (asks/set-open! anchor true))))
+
+(defn put-option-folds-away!
+  "Takes the folds of the question's options out of its body, before the body is drawn anew."
+  [question wording]
+  (let [{:keys [undrawn]} (.get sections (:id question))]
+    (doseq [{option-id :id} (:options question)]
+      (let [{:keys [toggle panel]} (asks/named-fold! (option-anchor question option-id)
+                                                     (option-name question wording option-id))]
+        (.append undrawn toggle panel)))))
+
+(defn draw-option-replies!
+  "Says on the line of question `id`, if it has one, which of its options have replies, and whether any is new."
+  [id]
+  (when-let [said (some-> (.get sections id) :body (.querySelector ".hc-iv-replies"))]
+    (let [question (question-by-id id)
+          replied (filter #(pos? (:answers (asks/answers-in (option-anchor question (:id %))))) (:options question))]
+      (set! (.-textContent said)
+            (if (seq replied)
+              (str "Reply about " (str/join "; " (map #(.get asks/labels (option-anchor question (:id %))) replied)))
+              ""))
+      (.toggle (.-classList said) "hc-ask-unseen"
+               (boolean (some #(:unseen? (asks/answers-in (option-anchor question (:id %)))) replied))))))
 
 ;; ---- the visit --------------------------------------------------------------------------------
 
@@ -225,6 +265,7 @@
                 note           "Answered in a note"
                 :else          "Skipped"))
          (when note (el! "span" {"class" "hc-iv-said"} (str "“" note "”")))
+         (el! "span" {"class" "hc-iv-replies"})
          (when (and (:confidence @state) (not skipped?)) (confidence-row! id))
          (button! "hc-iv-change" "Change" (fn [_] (change! id))))))
 
@@ -234,7 +275,9 @@
       (let [b (button! "hc-iv-option" (option-name question wording id) (fn [_] (answer-now! id)))]
         (.setAttribute b "aria-pressed" (str (= id entry)))
         (when recommended (.append b (el! "span" {"class" "hc-iv-recommended"} " (recommended)")))
-        (.append group (el! "div" {"class" "hc-iv-choice"} b (when detail (html-block! "hc-iv-detail" detail))))))
+        (let [choice (el! "div" {"class" "hc-iv-choice"} b (when detail (html-block! "hc-iv-detail" detail)))]
+          (place-option-fold! choice b question wording id)
+          (.append group choice))))
     group))
 
 (defn tick-boxes! [question wording entry]
@@ -245,7 +288,10 @@
                  (let [full? (>= (count (filter #(.-checked %) boxes)) most)]
                    (doseq [b boxes] (set! (.-disabled b) (and full? (not (.-checked b)))))))]
     (doseq [{:keys [id detail recommended]} (:options question)]
-      (let [box (el! "input" {"type" "checkbox" "value" id})]
+      (let [box (el! "input" {"type" "checkbox" "value" id})
+            label (el! "label" {} box " " (option-name question wording id)
+                       (when recommended (el! "span" {"class" "hc-iv-recommended"} " (recommended)")))
+            choice (el! "div" {"class" "hc-iv-choice"} label (when detail (html-block! "hc-iv-detail" detail)))]
         (set! (.-checked box) (contains? (or entry (set [])) id))
         (.addEventListener box "change"
                            (fn [_]
@@ -253,10 +299,8 @@
                                (swap! state update :visit visit/enter ticked)
                                (limit!))))
         (.push boxes box)
-        (.append group (el! "div" {"class" "hc-iv-choice"}
-                            (el! "label" {} box " " (option-name question wording id)
-                                 (when recommended (el! "span" {"class" "hc-iv-recommended"} " (recommended)")))
-                            (when detail (html-block! "hc-iv-detail" detail))))))
+        (place-option-fold! choice label question wording id)
+        (.append group choice)))
     (limit!)
     group))
 
@@ -312,9 +356,11 @@
   [id]
   (or (.get sections id)
       (let [body (el! "div" {"class" "hc-iv-body"})
-            section (el! "section" {"data-question" id "class" "hc-iv-question"} body)]
+            undrawn (el! "div" {"hidden" ""})
+            section (el! "section" {"data-question" id "class" "hc-iv-question"} body undrawn)]
         (.append (host) section)
-        (.set sections id {:section section :body body :evidence nil :drawn nil})
+        (.set sections id {:section section :body body :undrawn undrawn :evidence nil :drawn nil})
+        (asks/add-folds-within! section)
         (.get sections id))))
 
 (defn arrange!
@@ -345,15 +391,16 @@
     (set! (.-hidden section) (= "hidden" form))
     (when (not= depends drawn)
       (set! (.-drawn (.get sections id)) depends)
+      (asks/named-fold! id (str (:number question) ". " (:text wording)))
+      (put-option-folds-away! question wording)
       (.replaceChildren body)
       (case form
         "hidden" nil
         "card"   (do (.append body (card! question wording))
-                     (.set asks/labels id (str (:number question) ". " (:text wording)))
-                     (asks/add-folds-within! section)
                      (.catch (@rescan-block! body)
                              (fn [e] (core/report-error! "questions" (str "question " id ": its evidence didn't draw: " (.-message e)) nil))))
-        (.append body (line! question wording form)))
+        (do (.append body (line! question wording form))
+            (draw-option-replies! id)))
       (= "card" form))))
 
 ;; an answer usually reaches the server at once: a mark for every one of them would only flicker
@@ -556,6 +603,7 @@
         (draw! false)
         (core/on-answers-shown! (fn [] (sync-visit!) (draw! false)))
         (core/on-poll! on-poll!)
+        (asks/on-answers-changed! (fn [anchor] (draw-option-replies! (first (asks/split-anchor anchor)))))
         (js/setInterval show-pending! pending-after-ms)
         (core/report-on-done! "moot" moot-report)
         (core/add-to-done! (fn [] {:outcomes (outcomes)}))))))

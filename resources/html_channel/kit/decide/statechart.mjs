@@ -15,7 +15,7 @@ return !(document.querySelector("[data-statechart]") == null);
 
 };
 var el_BANG_ = /* @__PURE__ */ (() => {
-const impl137_1 = (function (tag, attrs, children) {
+const impl140_1 = (function (tag, attrs, children) {
 const e_2 = document.createElement(tag);
 for (let G__3 of squint_core.iterable(Object.entries(attrs))) {
 const vec___4_7 = G__3;
@@ -32,13 +32,13 @@ e_2.append(c_11)}
 return e_2;
 
 });
-const f133 = (function (arg134, arg135, ...rest136) {
+const f136 = (function (arg137, arg138, ...rest139) {
 const self__23546__auto___12 = this;
-return impl137_1.call(self__23546__auto___12, arg134, arg135, (((rest136.length === 0)) ? (null) : (rest136)));
+return impl140_1.call(self__23546__auto___12, arg137, arg138, (((rest139.length === 0)) ? (null) : (rest139)));
 
 });
-(f133["squint$lang$variadic"] = impl137_1);
-return f133;
+(f136["squint$lang$variadic"] = impl140_1);
+return f136;
 
 })();
 var chart_name = function (fig, i) {
@@ -119,8 +119,8 @@ var state_label = function (m, uid) {
 return sm.path_of(uid).join(".");
 
 };
-var code_entries = function (p__138) {
-const map___1_3 = p__138;
+var code_entries = function (p__141) {
+const map___1_3 = p__141;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const m_5 = map___1_4;
 const idx_6 = squint_core.get(map___1_4, "idx");
@@ -157,12 +157,12 @@ return null;
 };
 var build_ui_BANG_ = function (fig, m, definition) {
 const inferred_1 = (() => {
-const G__139_2 = definition;
-const G__139_3 = (((G__139_2 == null)) ? (null) : (G__139_2["meta"]));
-const G__139_4 = (((G__139_3 == null)) ? (null) : (G__139_3["inferred"]));
-if ((G__139_4 == null)) {
+const G__142_2 = definition;
+const G__142_3 = (((G__142_2 == null)) ? (null) : (G__142_2["meta"]));
+const G__142_4 = (((G__142_3 == null)) ? (null) : (G__142_3["inferred"]));
+if ((G__142_4 == null)) {
 return null} else {
-return G__139_4["basis"]};
+return G__142_4["basis"]};
 
 })();
 const chart_5 = el_BANG_("div", ({"class": "hc-sc-chart"}));
@@ -272,11 +272,11 @@ return null;
 };
 var paused_QMARK_ = function () {
 return squint_core.boolean$((() => {
-const G__140_1 = window;
-const G__140_2 = (((G__140_1 == null)) ? (null) : (G__140_1.htmlChannel));
-if ((G__140_2 == null)) {
+const G__143_1 = window;
+const G__143_2 = (((G__143_1 == null)) ? (null) : (G__143_1.htmlChannel));
+if ((G__143_2 == null)) {
 return null} else {
-return G__140_2.paused};
+return G__143_2.paused};
 
 })());
 
@@ -284,10 +284,10 @@ return G__140_2.paused};
 var clear_timers_BANG_ = function (st) {
 for (let G__1 of squint_core.iterable(squint_core.get(squint_core.deref(st), "timers"))) {
 const t_2 = G__1;
-const G__141_3 = squint_core.get(t_2, "handle");
-if ((G__141_3 == null)) {
+const G__144_3 = squint_core.get(t_2, "handle");
+if ((G__144_3 == null)) {
 } else {
-clearTimeout(G__141_3)}
+clearTimeout(G__144_3)}
 };
 return squint_core.swap_BANG_(st, squint_core.assoc, "timers", []);
 
@@ -357,10 +357,10 @@ g_2.setAttribute("data-uid", u_6)}}
 for (let G__7 of squint_core.iterable(Array.from(chart.querySelectorAll("g.node, g.cluster")))) {
 const g_8 = G__7;
 const temp__23314__auto___9 = (() => {
-const G__142_10 = g_8.querySelector(":scope > title");
-if ((G__142_10 == null)) {
+const G__145_10 = g_8.querySelector(":scope > title");
+if ((G__145_10 == null)) {
 return null} else {
-return G__142_10.textContent};
+return G__145_10.textContent};
 
 })();
 if (squint_core.truth_(temp__23314__auto___9)) {
@@ -479,12 +479,12 @@ const b_28 = (yield* (function* () {
 const or_29_30 = squint_core.get(old_15, e_27);
 if (squint_core.truth_(or_29_30)) {
 return or_29_30} else {
-const G__143_31 = el_BANG_("button", ({"type": "button", "data-event": e_27}), e_27);
-G__143_31.addEventListener("click", (function (_) {
+const G__146_31 = el_BANG_("button", ({"type": "button", "data-event": e_27}), e_27);
+G__146_31.addEventListener("click", (function (_) {
 return send_BANG_(({"type": e_27}));
 
 }));
-return G__143_31;
+return G__146_31;
 };
 
 })());
@@ -555,9 +555,9 @@ const st_2 = squint_core.atom(({"m": m, "ui": ui_1, "renderer": renderer, "i": i
 const xs_3 = (await xstate_BANG_());
 const machine_4 = xs_3.createMachine(sm.engine_config(m, xs_3.assign));
 const fresh_5 = (function (snapshot) {
-const G__144_6 = xs_3.createActor(machine_4, ((squint_core.truth_(snapshot)) ? (({"snapshot": snapshot})) : (null)));
-G__144_6.start();
-return G__144_6;
+const G__147_6 = xs_3.createActor(machine_4, ((squint_core.truth_(snapshot)) ? (({"snapshot": snapshot})) : (null)));
+G__147_6.start();
+return G__147_6;
 
 });
 const actor_7 = fresh_5(null);
@@ -616,9 +616,9 @@ const cursor_36 = squint_core.get(map___31_34, "cursor");
 const actor_37 = squint_core.get(map___31_34, "actor");
 const current_38 = (((cursor_36 >= 0)) ? (squint_core.nth(log_35, cursor_36)) : (null));
 const entry_39 = ({"kind": "edit", "label": `${k??''}${" = "}${JSON.stringify(v)??''}`, "key": k, "patch": (() => {
-const G__145_40 = ({});
-(G__145_40[k] = v);
-return G__145_40;
+const G__148_40 = ({});
+(G__148_40[k] = v);
+return G__148_40;
 
 })()});
 if ((v === actor_37.getSnapshot().context[k])) {
@@ -655,11 +655,11 @@ const temp__23314__auto___41 = squint_core.get(ui_1, "context");
 if (squint_core.truth_(temp__23314__auto___41)) {
 const fs_42 = temp__23314__auto___41;
 context_inputs_BANG_(fs_42, squint_core.get(m, "context"), (await (async () => {
-const G__146_43 = definition;
-const G__146_44 = (((G__146_43 == null)) ? (null) : (G__146_43["meta"]));
-if ((G__146_44 == null)) {
+const G__149_43 = definition;
+const G__149_44 = (((G__149_43 == null)) ? (null) : (G__149_43["meta"]));
+if ((G__149_44 == null)) {
 return null} else {
-return G__146_44["enum"]};
+return G__149_44["enum"]};
 
 })()), edit_BANG__16)};
 squint_core.get(ui_1, "reset").addEventListener("click", (function (_) {
@@ -711,13 +711,13 @@ return li_55.classList.remove("hc-sc-flash");
 }));
 show_BANG_(fig, st_2, null, send_BANG__15);
 const handle_56 = (function (type, detail) {
-const G__147_57 = type;
-switch (G__147_57) {case "hc-param":
+const G__150_57 = type;
+switch (G__150_57) {case "hc-param":
 if (squint_core.truth_(Object.hasOwn(squint_core.get(m, "context"), detail.name))) {
 const patch_59 = (() => {
-const G__148_60 = ({});
-(G__148_60[detail.name] = detail.value);
-return G__148_60;
+const G__151_60 = ({});
+(G__151_60[detail.name] = detail.value);
+return G__151_60;
 
 })();
 squint_core.swap_BANG_(st_2, squint_core.assoc, "prose-context", Object.assign(({}), squint_core.get(squint_core.deref(st_2), "prose-context"), patch_59));

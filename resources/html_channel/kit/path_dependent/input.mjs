@@ -10,8 +10,8 @@ return squint_core.some((new Set ([entry])), types.option_ids(question));
 }), "hint": squint_core.constantly(null)}), "multi-choice": ({"entry": (function (_, answer) {
 return squint_core.set(answer);
 
-}), "answer": (function (p__229, entry) {
-const map___1_3 = p__229;
+}), "answer": (function (p__232, entry) {
+const map___1_3 = p__232;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const question_5 = map___1_4;
 const min_6 = squint_core.get(map___1_4, "min", 1);
@@ -26,8 +26,8 @@ return ticked_8;
 };
 };
 
-}), "hint": (function (p__230) {
-const map___9_11 = p__230;
+}), "hint": (function (p__233) {
+const map___9_11 = p__233;
 const map___9_12 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___9_11))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___9_11))) ? (map___9_11) : (squint_core.seq_to_map_for_destructuring(map___9_11)))) : (map___9_11));
 const min_13 = squint_core.get(map___9_12, "min", 1);
 const max_14 = squint_core.get(map___9_12, "max");
@@ -39,8 +39,8 @@ if ((answer == null)) {
 return ""} else {
 return types.plain_decimal(answer)};
 
-}), "answer": (function (p__231, entry) {
-const map___16_18 = p__231;
+}), "answer": (function (p__234, entry) {
+const map___16_18 = p__234;
 const map___16_19 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___16_18))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___16_18))) ? (map___16_18) : (squint_core.seq_to_map_for_destructuring(map___16_18)))) : (map___16_18));
 const question_20 = map___16_19;
 const min_21 = squint_core.get(map___16_19, "min");
@@ -63,8 +63,8 @@ return n_24;
 };
 };
 
-}), "hint": (function (p__232) {
-const map___29_31 = p__232;
+}), "hint": (function (p__235) {
+const map___29_31 = p__235;
 const map___29_32 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___29_31))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___29_31))) ? (map___29_31) : (squint_core.seq_to_map_for_destructuring(map___29_31)))) : (map___29_31));
 const min_33 = squint_core.get(map___29_32, "min");
 const max_34 = squint_core.get(map___29_32, "max");

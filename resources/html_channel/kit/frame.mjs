@@ -38,9 +38,9 @@ const temp__23314__auto___1 = explore.target_of(report_BANG_, c, "data-target", 
 if (squint_core.truth_(temp__23314__auto___1)) {
 const target_2 = temp__23314__auto___1;
 return explore.emit_BANG_(target_2, "hc-state", (() => {
-const G__177_3 = ({});
-(G__177_3[c.dataset.scrub] = v);
-return G__177_3;
+const G__180_3 = ({});
+(G__180_3[c.dataset.scrub] = v);
+return G__180_3;
 
 })());
 };
@@ -142,10 +142,10 @@ return null}}};
 
 };
 var accepted_state = function () {
-const G__178_1 = hc.acceptedJson();
-if ((G__178_1 == null)) {
+const G__181_1 = hc.acceptedJson();
+if ((G__181_1 == null)) {
 return null} else {
-return JSON.parse(G__178_1)};
+return JSON.parse(G__181_1)};
 
 };
 var settings_text = function () {
@@ -168,8 +168,8 @@ return (squint_core.count(v) > max_name_length)} else {
 return false};
 
 };
-var fitted_BANG_ = function (p__179) {
-const map___1_3 = p__179;
+var fitted_BANG_ = function (p__182) {
+const map___1_3 = p__182;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const state_5 = squint_core.get(map___1_4, "state");
 const settings_6 = squint_core.get(map___1_4, "settings");
@@ -248,8 +248,8 @@ return state_changed_BANG_();
 };
 
 };
-var restore_BANG_ = function (p__180) {
-const map___1_3 = p__180;
+var restore_BANG_ = function (p__183) {
+const map___1_3 = p__183;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const saved_5 = squint_core.get(map___1_4, "controls");
 const own_6 = squint_core.get(map___1_4, "own");
@@ -365,8 +365,8 @@ return squint_core.reset_BANG_(paused_before, null);
 return null}};
 
 };
-var take_greeting_BANG_ = function (p__181) {
-const map___1_3 = p__181;
+var take_greeting_BANG_ = function (p__184) {
+const map___1_3 = p__184;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const hidden_5 = squint_core.get(map___1_4, "hidden");
 const state_6 = squint_core.get(map___1_4, "state");
@@ -385,8 +385,8 @@ hc.admitReader()}
 return set_hidden_BANG_(squint_core.boolean$(hidden_5));
 
 };
-var answer_ask_BANG_ = function (p__182) {
-const map___1_3 = p__182;
+var answer_ask_BANG_ = function (p__185) {
+const map___1_3 = p__185;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const id_5 = squint_core.get(map___1_4, "id");
 if (squint_core.truth_(squint_core.deref(greeted))) {
@@ -396,14 +396,14 @@ return tell_BANG_("settled", ({"id": id_5}));
 };
 var on_message_BANG_ = function (e) {
 if ((window.parent === e.source)) {
-const G__183_1 = (() => {
-const G__184_2 = e.data;
-if ((G__184_2 == null)) {
+const G__186_1 = (() => {
+const G__187_2 = e.data;
+if ((G__187_2 == null)) {
 return null} else {
-return G__184_2.hcFrame};
+return G__187_2.hcFrame};
 
 })();
-switch (G__183_1) {case "host":
+switch (G__186_1) {case "host":
 return take_greeting_BANG_(e.data);
 
 break;

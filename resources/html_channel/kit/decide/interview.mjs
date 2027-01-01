@@ -28,8 +28,8 @@ return squint_core.mapv(from_json, x)} else {
 if (((!(x == null)) && (("object" === (typeof x))))) {
 if (squint_core.truth_(Array.isArray(x["$set"]))) {
 return squint_core.set(x["$set"])} else {
-return squint_core.reduce((function (m, p__86) {
-const vec___1_4 = p__86;
+return squint_core.reduce((function (m, p__88) {
+const vec___1_4 = p__88;
 const k_5 = squint_core.nth(vec___1_4, 0, null);
 const v_6 = squint_core.nth(vec___1_4, 1, null);
 return squint_core.assoc(m, k_5, from_json(v_6));
@@ -67,9 +67,70 @@ return squint_core._EQ_(id, squint_core.get(_PERCENT_1, "id"));
 return `${squint_core.get(question, "number")??''}${option_mark(i_1)??''}${", "}${squint_core.get(squint_core.nth(squint_core.get(wording, "options"), i_1), "label")??''}`;
 
 };
+var option_anchor = function (question, option_id) {
+return `${squint_core.get(question, "id")??''}${"="}${option_id??''}`;
+
+};
+var place_option_fold_BANG_ = function (choice, control, question, wording, option_id) {
+const anchor_3 = option_anchor(question, option_id);
+const map___1_4 = asks.named_fold_BANG_(anchor_3, option_name(question, wording, option_id));
+const map___1_5 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_4))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_4))) ? (map___1_4) : (squint_core.seq_to_map_for_destructuring(map___1_4)))) : (map___1_4));
+const toggle_6 = squint_core.get(map___1_5, "toggle");
+const panel_7 = squint_core.get(map___1_5, "panel");
+control.after(toggle_6);
+choice.append(panel_7);
+if (squint_core.truth_(squint_core.get(asks.answers_in(anchor_3), "unseen?"))) {
+return asks.set_open_BANG_(anchor_3, true);
+};
+
+};
+var put_option_folds_away_BANG_ = function (question, wording) {
+const map___1_3 = sections.get(squint_core.get(question, "id"));
+const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
+const undrawn_5 = squint_core.get(map___1_4, "undrawn");
+for (let G__6 of squint_core.iterable(squint_core.get(question, "options"))) {
+const map___7_9 = G__6;
+const map___7_10 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___7_9))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___7_9))) ? (map___7_9) : (squint_core.seq_to_map_for_destructuring(map___7_9)))) : (map___7_9));
+const option_id_11 = squint_core.get(map___7_10, "id");
+const map___12_14 = asks.named_fold_BANG_(option_anchor(question, option_id_11), option_name(question, wording, option_id_11));
+const map___12_15 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___12_14))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___12_14))) ? (map___12_14) : (squint_core.seq_to_map_for_destructuring(map___12_14)))) : (map___12_14));
+const toggle_16 = squint_core.get(map___12_15, "toggle");
+const panel_17 = squint_core.get(map___12_15, "panel");
+undrawn_5.append(toggle_16, panel_17)
+}
+return null;
+
+};
+var draw_option_replies_BANG_ = function (id) {
+const temp__23314__auto___1 = (() => {
+const G__89_2 = sections.get(id);
+const G__89_3 = (((G__89_2 == null)) ? (null) : (squint_core.get(G__89_2, "body")));
+if ((G__89_3 == null)) {
+return null} else {
+return G__89_3.querySelector(".hc-iv-replies")};
+
+})();
+if (squint_core.truth_(temp__23314__auto___1)) {
+const said_4 = temp__23314__auto___1;
+const question_5 = question_by_id(id);
+const replied_6 = squint_core.filter((function (_PERCENT_1) {
+return (squint_core.get(asks.answers_in(option_anchor(question_5, squint_core.get(_PERCENT_1, "id"))), "answers") > 0);
+
+}), squint_core.get(question_5, "options"));
+said_4.textContent = ((squint_core.truth_(squint_core.seq(replied_6))) ? (`${"Reply about "}${str.join("; ", squint_core.map((function (_PERCENT_1) {
+return asks.labels.get(option_anchor(question_5, squint_core.get(_PERCENT_1, "id")));
+
+}), replied_6))??''}`) : (""));
+return said_4.classList.toggle("hc-ask-unseen", squint_core.boolean$(squint_core.some((function (_PERCENT_1) {
+return squint_core.get(asks.answers_in(option_anchor(question_5, squint_core.get(_PERCENT_1, "id"))), "unseen?");
+
+}), replied_6)));
+};
+
+};
 var saved_answers = function (structure, kept) {
-return squint_core.reduce((function (saved, p__87) {
-const map___1_3 = p__87;
+return squint_core.reduce((function (saved, p__90) {
+const map___1_3 = p__90;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const id_5 = squint_core.get(map___1_4, "id");
 const map___6_8 = (() => {
@@ -167,8 +228,8 @@ const map___3_10 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___3_9)
 const effective_11 = squint_core.get(map___3_10, "effective");
 const applies_12 = squint_core.set(applicable());
 const end_QMARK__13 = squint_core.every_QMARK_(standing, applies_12);
-return squint_core.reduce((function (m, p__88) {
-const map___14_16 = p__88;
+return squint_core.reduce((function (m, p__91) {
+const map___14_16 = p__91;
 const map___14_17 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___14_16))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___14_16))) ? (map___14_16) : (squint_core.seq_to_map_for_destructuring(map___14_16)))) : (map___14_16));
 const guard_18 = squint_core.get(map___14_17, "when");
 const id_19 = squint_core.get(map___14_17, "id");
@@ -189,8 +250,8 @@ return ("not-asked" === squint_core.second(_PERCENT_1));
 
 }), Object.entries(outcomes()));
 if (squint_core.truth_(squint_core.seq(not_asked_1))) {
-return squint_core.reduce((function (m, p__89) {
-const vec___2_5 = p__89;
+return squint_core.reduce((function (m, p__92) {
+const vec___2_5 = p__92;
 const id_6 = squint_core.nth(vec___2_5, 0, null);
 return squint_core.assoc(m, id_6, ({"when": "", "reason": "its condition didn't hold"}));
 
@@ -256,8 +317,8 @@ return el_BANG_("span", ({"class": "hc-iv-number"}), `${squint_core.get(question
 
 };
 var answer_text = function (question, wording, value) {
-const G__90_1 = squint_core.get(question, "type");
-switch (G__90_1) {case "single-choice":
+const G__93_1 = squint_core.get(question, "type");
+switch (G__93_1) {case "single-choice":
 return option_name(question, wording, value);
 
 break;
@@ -290,14 +351,14 @@ row_2.append(b_5)
 return row_2;
 
 };
-var line_BANG_ = function (p__91, wording, outcome) {
-const map___1_3 = p__91;
+var line_BANG_ = function (p__94, wording, outcome) {
+const map___1_3 = p__94;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const question_5 = map___1_4;
 const id_6 = squint_core.get(map___1_4, "id");
 const note_7 = note_of(id_6);
 const skipped_QMARK__8 = ("skipped" === outcome);
-return el_BANG_("div", ({"class": "hc-iv-line"}), el_BANG_("span", ({"class": "hc-iv-asked"}), number_BANG_(question_5), " ", squint_core.get(wording, "text")), el_BANG_("span", ({"class": `hc-iv-answer${((skipped_QMARK__8) ? (" hc-iv-skipped") : (null))??''}`}), ((!skipped_QMARK__8) ? (answer_text(question_5, wording, squint_core.get_in(squint_core.deref(state), ["visit", "answers", id_6]))) : (((squint_core.truth_(note_7)) ? ("Answered in a note") : ((("else") ? ("Skipped") : (null))))))), ((squint_core.truth_(note_7)) ? (el_BANG_("span", ({"class": "hc-iv-said"}), `${"“"}${note_7??''}${"”"}`)) : (null)), ((squint_core.truth_((() => {
+return el_BANG_("div", ({"class": "hc-iv-line"}), el_BANG_("span", ({"class": "hc-iv-asked"}), number_BANG_(question_5), " ", squint_core.get(wording, "text")), el_BANG_("span", ({"class": `hc-iv-answer${((skipped_QMARK__8) ? (" hc-iv-skipped") : (null))??''}`}), ((!skipped_QMARK__8) ? (answer_text(question_5, wording, squint_core.get_in(squint_core.deref(state), ["visit", "answers", id_6]))) : (((squint_core.truth_(note_7)) ? ("Answered in a note") : ((("else") ? ("Skipped") : (null))))))), ((squint_core.truth_(note_7)) ? (el_BANG_("span", ({"class": "hc-iv-said"}), `${"“"}${note_7??''}${"”"}`)) : (null)), el_BANG_("span", ({"class": "hc-iv-replies"})), ((squint_core.truth_((() => {
 const and_9_10 = squint_core.get(squint_core.deref(state), "confidence");
 if (squint_core.truth_(and_9_10)) {
 return !skipped_QMARK__8} else {
@@ -326,7 +387,9 @@ return answer_now_BANG_(id_12);
 b_15.setAttribute("aria-pressed", `${squint_core._EQ_(id_12, entry)}`);
 if (squint_core.truth_(recommended_14)) {
 b_15.append(el_BANG_("span", ({"class": "hc-iv-recommended"}), " (recommended)"))};
-group_1.append(el_BANG_("div", ({"class": "hc-iv-choice"}), b_15, ((squint_core.truth_(detail_13)) ? (html_block_BANG_("hc-iv-detail", detail_13)) : (null))))
+const choice_16 = el_BANG_("div", ({"class": "hc-iv-choice"}), b_15, ((squint_core.truth_(detail_13)) ? (html_block_BANG_("hc-iv-detail", detail_13)) : (null)));
+place_option_fold_BANG_(choice_16, b_15, question, wording, id_12);
+group_1.append(choice_16)
 };
 return group_1;
 
@@ -360,21 +423,24 @@ const id_15 = squint_core.get(map___11_14, "id");
 const detail_16 = squint_core.get(map___11_14, "detail");
 const recommended_17 = squint_core.get(map___11_14, "recommended");
 const box_18 = el_BANG_("input", ({"type": "checkbox", "value": id_15}));
+const label_19 = el_BANG_("label", ({}), box_18, " ", option_name(question, wording, id_15), ((squint_core.truth_(recommended_17)) ? (el_BANG_("span", ({"class": "hc-iv-recommended"}), " (recommended)")) : (null)));
+const choice_20 = el_BANG_("div", ({"class": "hc-iv-choice"}), label_19, ((squint_core.truth_(detail_16)) ? (html_block_BANG_("hc-iv-detail", detail_16)) : (null)));
 box_18.checked = squint_core.contains_QMARK_(((squint_core.truth_(entry)) ? (entry) : (squint_core.set([]))), id_15);
 box_18.addEventListener("change", (function (_) {
-const ticked_19 = squint_core.set(squint_core.map((function (_PERCENT_1) {
+const ticked_21 = squint_core.set(squint_core.map((function (_PERCENT_1) {
 return _PERCENT_1.value;
 
 }), squint_core.filter((function (_PERCENT_1) {
 return _PERCENT_1.checked;
 
 }), boxes_5)));
-squint_core.swap_BANG_(state, squint_core.update, "visit", visit.enter, ticked_19);
+squint_core.swap_BANG_(state, squint_core.update, "visit", visit.enter, ticked_21);
 return limit_BANG__6();
 
 }));
 boxes_5.push(box_18);
-group_1.append(el_BANG_("div", ({"class": "hc-iv-choice"}), el_BANG_("label", ({}), box_18, " ", option_name(question, wording, id_15), ((squint_core.truth_(recommended_17)) ? (el_BANG_("span", ({"class": "hc-iv-recommended"}), " (recommended)")) : (null))), ((squint_core.truth_(detail_16)) ? (html_block_BANG_("hc-iv-detail", detail_16)) : (null))))
+place_option_fold_BANG_(choice_20, label_19, question, wording, id_15);
+group_1.append(choice_20)
 };
 limit_BANG__6();
 return group_1;
@@ -398,8 +464,8 @@ return settle_BANG_("answer");
 return field_2;
 
 };
-var card_BANG_ = function (p__92, wording) {
-const map___1_3 = p__92;
+var card_BANG_ = function (p__95, wording) {
+const map___1_3 = p__95;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const question_5 = map___1_4;
 const id_6 = squint_core.get(map___1_4, "id");
@@ -431,8 +497,8 @@ note_12.addEventListener("input", name_skip_BANG__14);
 if (squint_core.truth_(((squint_core.truth_(evidence_8)) ? ((squint_core.get(section_15, "evidence") == null)) : (evidence_8)))) {
 section_15.evidence = html_block_BANG_("hc-iv-evidence", evidence_8)};
 return el_BANG_("div", ({"class": "hc-iv-card"}), el_BANG_("h2", ({"tabindex": "-1"}), number_BANG_(question_5), " ", squint_core.get(wording, "text")), squint_core.get(section_15, "evidence"), (() => {
-const G__93_19 = type_7;
-switch (G__93_19) {case "single-choice":
+const G__96_19 = type_7;
+switch (G__96_19) {case "single-choice":
 return option_buttons_BANG_(question_5, wording, entry_9);
 
 break;
@@ -460,9 +526,11 @@ const or_1_2 = sections.get(id);
 if (squint_core.truth_(or_1_2)) {
 return or_1_2} else {
 const body_3 = el_BANG_("div", ({"class": "hc-iv-body"}));
-const section_4 = el_BANG_("section", ({"data-question": id, "class": "hc-iv-question"}), body_3);
-host().append(section_4);
-sections.set(id, ({"section": section_4, "body": body_3, "evidence": null, "drawn": null}));
+const undrawn_4 = el_BANG_("div", ({"hidden": ""}));
+const section_5 = el_BANG_("section", ({"data-question": id, "class": "hc-iv-question"}), body_3, undrawn_4);
+host().append(section_5);
+sections.set(id, ({"section": section_5, "body": body_3, "undrawn": undrawn_4, "evidence": null, "drawn": null}));
+asks.add_folds_within_BANG_(section_5);
 return sections.get(id);
 };
 
@@ -508,8 +576,8 @@ const body_7 = squint_core.get(map___1_5, "body");
 const drawn_8 = squint_core.get(map___1_5, "drawn");
 const wording_9 = wording_of(question_3);
 const depends_10 = JSON.stringify((() => {
-const G__94_11 = form;
-switch (G__94_11) {case "hidden":
+const G__97_11 = form;
+switch (G__97_11) {case "hidden":
 return [form];
 
 break;
@@ -524,15 +592,15 @@ return [form, wording_9, squint_core.get_in(squint_core.deref(state), ["visit", 
 section_6.hidden = ("hidden" === form);
 if (!squint_core._EQ_(depends_10, drawn_8)) {
 sections.get(id).drawn = depends_10;
+asks.named_fold_BANG_(id, `${squint_core.get(question_3, "number")??''}${". "}${squint_core.get(wording_9, "text")??''}`);
+put_option_folds_away_BANG_(question_3, wording_9);
 body_7.replaceChildren();
-const G__95_13 = form;
-switch (G__95_13) {case "hidden":
+const G__98_13 = form;
+switch (G__98_13) {case "hidden":
 
 break;
 case "card":
 body_7.append(card_BANG_(question_3, wording_9));
-asks.labels.set(id, `${squint_core.get(question_3, "number")??''}${". "}${squint_core.get(wording_9, "text")??''}`);
-asks.add_folds_within_BANG_(section_6);
 squint_core.deref(rescan_block_BANG_)(body_7).catch((function (e) {
 return core.report_error_BANG_("questions", `${"question "}${id??''}${": its evidence didn't draw: "}${e.message??''}`, null);
 
@@ -540,15 +608,16 @@ return core.report_error_BANG_("questions", `${"question "}${id??''}${": its evi
 
 break;
 default:
-body_7.append(line_BANG_(question_3, wording_9, form))};
+body_7.append(line_BANG_(question_3, wording_9, form));
+draw_option_replies_BANG_(id)};
 return ("card" === form);
 };
 
 };
 var pending_after_ms = 1000;
 var show_pending_BANG_ = function () {
-const late_QMARK__1 = (function (p__96) {
-const map___2_4 = p__96;
+const late_QMARK__1 = (function (p__99) {
+const map___2_4 = p__99;
 const map___2_5 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___2_4))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___2_4))) ? (map___2_4) : (squint_core.seq_to_map_for_destructuring(map___2_4)))) : (map___2_4));
 const at_6 = squint_core.get(map___2_5, "at");
 return ((Date.now() - Date.parse(at_6)) > pending_after_ms);
@@ -683,11 +752,11 @@ const value_8 = squint_core.get(squint_core.get(v_5, "answers"), id);
 const skipped_9 = squint_core.get(squint_core.get(v_5, "skipped"), id);
 const sure_10 = `${id??''}-confidence`;
 core.record_BANG_(id, (((value_8 == null)) ? (null) : (value_8)), (() => {
-const G__97_11 = ({"place": squint_core.get(places_6, id)});
-const G__97_12 = ((!(value_8 == null)) ? (({...G__97_11,["wording"]:squint_core.get(squint_core.get(v_5, "wordings"), id)})) : (G__97_11));
+const G__100_11 = ({"place": squint_core.get(places_6, id)});
+const G__100_12 = ((!(value_8 == null)) ? (({...G__100_11,["wording"]:squint_core.get(squint_core.get(v_5, "wordings"), id)})) : (G__100_11));
 if (!(skipped_9 == null)) {
-return squint_core.assoc(G__97_12, "wording", skipped_9, "skipped", true)} else {
-return G__97_12};
+return squint_core.assoc(G__100_12, "wording", skipped_9, "skipped", true)} else {
+return G__100_12};
 
 })());
 if (!(kept_value(sure_10) == null)) {
@@ -704,8 +773,8 @@ return squint_core.dissoc(((squint_core.truth_(m)) ? (m) : (({}))), id_2);
 
 });
 const after_4 = (() => {
-const G__98_5 = step;
-switch (G__98_5) {case "answer":
+const G__101_5 = step;
+switch (G__101_5) {case "answer":
 return visit.move_on(v_1);
 
 break;
@@ -722,7 +791,7 @@ return visit.resume(squint_core.get(v_1, "structure"), held(v_1));
 
 break;
 default:
-throw (new Error(`${"No matching clause: "}${G__98_5??''}`))};
+throw (new Error(`${"No matching clause: "}${G__101_5??''}`))};
 
 })();
 if (((("answer" === step)) && (squint_core._EQ_(id_2, squint_core.get(after_4, "shown"))))) {
@@ -736,10 +805,10 @@ return or_12_13} else {
 return "Write an answer, or skip the question."};
 
 })();
-const G__99_14 = body_11.querySelector(".hc-iv-field, input[type=checkbox]");
-if ((G__99_14 == null)) {
+const G__102_14 = body_11.querySelector(".hc-iv-field, input[type=checkbox]");
+if ((G__102_14 == null)) {
 return null} else {
-return G__99_14.focus()};
+return G__102_14.focus()};
 } else {
 if (("clear" === step)) {
 sections.get(id_2).drawn = null};
@@ -778,8 +847,8 @@ return (await fetch_questions_BANG_());
 };
 
 };
-var add_questions_BANG_ = function (p__100) {
-const map___1_3 = p__100;
+var add_questions_BANG_ = function (p__103) {
+const map___1_3 = p__103;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const version_5 = squint_core.get(map___1_4, "version");
 const additions_6 = squint_core.get(map___1_4, "additions");
@@ -800,8 +869,8 @@ return draw_BANG_(false);
 
 };
 var fetching = squint_core.atom(false);
-var on_poll_BANG_ = async function (p__101) {
-const map___1_3 = p__101;
+var on_poll_BANG_ = async function (p__104) {
+const map___1_3 = p__104;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const attendance_5 = squint_core.get(map___1_4, "attendance");
 const sent_6 = squint_core.get(map___1_4, "questions");
@@ -834,8 +903,8 @@ arrange_BANG_();
 return draw_status_BANG_();
 
 };
-var start_BANG_ = async function (p__102) {
-const map___1_3 = p__102;
+var start_BANG_ = async function (p__105) {
+const map___1_3 = p__105;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const rescan_BANG__5 = squint_core.get(map___1_4, "rescan!");
 const decisions_6 = squint_core.get(map___1_4, "decisions");
@@ -866,6 +935,10 @@ return draw_BANG_(false);
 
 }));
 core.on_poll_BANG_(on_poll_BANG_);
+asks.on_answers_changed_BANG_((function (anchor) {
+return draw_option_replies_BANG_(squint_core.first(asks.split_anchor(anchor)));
+
+}));
 setInterval(show_pending_BANG_, pending_after_ms);
 core.report_on_done_BANG_("moot", moot_report);
 return core.add_to_done_BANG_((function () {
@@ -876,4 +949,4 @@ return ({"outcomes": outcomes()});
 
 };
 
-export { saved_answers, fetching, raw_wording, status_parts, settle_BANG_, moot_report, html_block_BANG_, fetch_questions_BANG_, section_for_BANG_, draw_BANG_, host, sections, draw_status_BANG_, answer_now_BANG_, standing, button_BANG_, show_every_question_BANG_, option_buttons_BANG_, option_mark, held, status_line_BANG_, line_BANG_, tick_boxes_BANG_, kept_value, start_BANG_, answer_text, show_pending_BANG_, number_BANG_, draw_section_BANG_, rescan_block_BANG_, confidence_row_BANG_, on_poll_BANG_, sync_visit_BANG_, pending_after_ms, outcomes, duration, card_BANG_, note_id, question_by_id, state, from_json, el_BANG_, typed_field_BANG_, checking_QMARK_, option_name, change_BANG_, add_questions_BANG_, next_place, questions, show_visit_BANG_, wording_of, note_of, applicable, record_step_BANG_, arrange_BANG_ }
+export { saved_answers, fetching, raw_wording, status_parts, settle_BANG_, moot_report, put_option_folds_away_BANG_, html_block_BANG_, fetch_questions_BANG_, section_for_BANG_, draw_BANG_, host, sections, draw_status_BANG_, answer_now_BANG_, option_anchor, standing, button_BANG_, show_every_question_BANG_, option_buttons_BANG_, option_mark, held, status_line_BANG_, line_BANG_, tick_boxes_BANG_, kept_value, start_BANG_, answer_text, show_pending_BANG_, number_BANG_, draw_section_BANG_, rescan_block_BANG_, confidence_row_BANG_, on_poll_BANG_, sync_visit_BANG_, pending_after_ms, outcomes, duration, card_BANG_, note_id, question_by_id, state, place_option_fold_BANG_, from_json, el_BANG_, typed_field_BANG_, checking_QMARK_, option_name, change_BANG_, add_questions_BANG_, next_place, questions, show_visit_BANG_, wording_of, note_of, applicable, record_step_BANG_, draw_option_replies_BANG_, arrange_BANG_ }

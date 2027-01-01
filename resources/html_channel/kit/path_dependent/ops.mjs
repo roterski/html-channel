@@ -7,8 +7,8 @@ var comparators = (new Set (["<", "<=", ">", ">=", "=", "not="]));
 var arg_kinds = ({"question": "a question id; resolves to its effective answer", "derived": "a derived-value name; resolves to its value", "expr": "an expression; resolves to its value", "question-ref": "a question id, literal; names the question without reading its answer, typed [:question q]", "option": "an option id, literal", "option-set": "a set of option ids, literal", "comparator": "one of `comparators`, literal", "index": "a non-negative integer, literal"});
 var compare_values = function (op, a, b) {
 const same_QMARK__1 = ((((squint_core.number_QMARK_(a)) && (squint_core.number_QMARK_(b)))) ? ((a === b)) : (squint_core._EQ_(a, b)));
-const G__233_2 = op;
-switch (G__233_2) {case "<":
+const G__236_2 = op;
+switch (G__236_2) {case "<":
 return (a < b);
 
 break;
@@ -33,7 +33,7 @@ return squint_core.not(same_QMARK__1);
 
 break;
 default:
-throw (new Error(`${"No matching clause: "}${G__233_2??''}`))};
+throw (new Error(`${"No matching clause: "}${G__236_2??''}`))};
 
 };
 var kleene_and = function (vs) {
@@ -60,27 +60,27 @@ var table = ({"answered?": ({"args": ["question"], "missing": "total", "eval": s
 return squint_core._EQ_(a, o);
 
 }), "sig": [[["option", "?q"], "_"], "boolean"], "doc": "the answer is the option; unknown when missing"}), "if": ({"args": ["expr", "expr", "expr"], "missing": "kleene", "eval": (function (c, a, b) {
-const G__234_1 = c;
-if ((true === G__234_1)) {
+const G__237_1 = c;
+if ((true === G__237_1)) {
 return a} else {
-if ((false === G__234_1)) {
+if ((false === G__237_1)) {
 return b} else {
 if ("else") {
 return null} else {
 return null}}};
 
 }), "sig": [["boolean", "?t", "?t"], "?t"], "doc": "the second value when the first is true, the third when false; missing when the first is unknown"}), "cmp": ({"args": ["comparator", "expr", "expr"], "missing": "propagate", "eval": compare_values, "sig": squint_core.list("doto", ({}), squint_core.list("clojure.core/unchecked-set", (new Set (["<", "<=", ">", ">="])), [["_", "number", "number"], "boolean"]), squint_core.list("clojure.core/unchecked-set", (new Set (["=", "not="])), [["_", "?t", "?t"], "boolean"])), "doc": "compares two values; ordering needs numbers, equality the same type; unknown when either is missing"}), "-": ({"args": ["expr", "expr"], "missing": "propagate", "eval": squint_core._, "sig": [["number", "number"], "number"], "doc": "difference; missing when either is"}), "value": ({"args": ["derived"], "missing": "propagate", "eval": squint_core.identity, "sig": [["?t"], "?t"], "doc": "the derived value; nil when missing"}), "or": ({"args": ["expr"], "variadic": true, "missing": "kleene", "eval": /* @__PURE__ */ (() => {
-const impl237_2 = (function (vs) {
+const impl240_2 = (function (vs) {
 return kleene_or(vs);
 
 });
-const f235 = (function (...rest236) {
+const f238 = (function (...rest239) {
 const self__23546__auto___3 = this;
-return impl237_2.call(self__23546__auto___3, (((rest236.length === 0)) ? (null) : (rest236)));
+return impl240_2.call(self__23546__auto___3, (((rest239.length === 0)) ? (null) : (rest239)));
 
 });
-(f235["squint$lang$variadic"] = impl237_2);
-return f235;
+(f238["squint$lang$variadic"] = impl240_2);
+return f238;
 
 })(), "sig": [["boolean"], "boolean"], "doc": "true if any is true, else unknown if any is unknown, else false"}), "nth": ({"args": ["expr", "index"], "missing": "propagate", "eval": (function (v, i) {
 return squint_core.nth(v, i, null);
@@ -103,24 +103,24 @@ return squint_core.boolean$(squint_core.some(os, a));
 return squint_core.not_any_QMARK_(os, a);
 
 }), "sig": [[["options", "?q"], "_"], "boolean"], "doc": "the answer holds none of the options; unknown when missing"}), "+": ({"args": ["expr"], "variadic": true, "missing": "propagate", "eval": squint_core._PLUS_, "sig": [["number"], "number"], "doc": "sum; missing when any is"}), "missing?": ({"args": ["question"], "missing": "total", "eval": squint_core.nil_QMARK_, "sig": [["?t"], "boolean"], "doc": "the question has no effective answer; never unknown"}), "answer": ({"args": ["question"], "missing": "propagate", "eval": squint_core.identity, "sig": [["?t"], "?t"], "doc": "the question's effective answer; nil when missing"}), "count": ({"args": ["expr"], "missing": "propagate", "eval": squint_core.count, "sig": [[["options", "?q"]], "number"], "doc": "how many options a multi-choice value holds; missing when it is"}), "and": ({"args": ["expr"], "variadic": true, "missing": "kleene", "eval": /* @__PURE__ */ (() => {
-const impl240_4 = (function (vs) {
+const impl243_4 = (function (vs) {
 return kleene_and(vs);
 
 });
-const f238 = (function (...rest239) {
+const f241 = (function (...rest242) {
 const self__23546__auto___5 = this;
-return impl240_4.call(self__23546__auto___5, (((rest239.length === 0)) ? (null) : (rest239)));
+return impl243_4.call(self__23546__auto___5, (((rest242.length === 0)) ? (null) : (rest242)));
 
 });
-(f238["squint$lang$variadic"] = impl240_4);
-return f238;
+(f241["squint$lang$variadic"] = impl243_4);
+return f241;
 
 })(), "sig": [["boolean"], "boolean"], "doc": "false if any is false, else unknown if any is unknown, else true"}), "first": ({"args": ["expr"], "missing": "propagate", "eval": squint_core.first, "sig": [[["options", "?q"]], ["option", "?q"]], "doc": "the first option; missing when the value is missing or empty"}), "last": ({"args": ["expr"], "missing": "propagate", "eval": squint_core.peek, "sig": [[["options", "?q"]], ["option", "?q"]], "doc": "the last option; missing when the value is missing or empty"}), "in": ({"args": ["question", "option-set"], "missing": "propagate", "per-type": true, "eval": (function (a, os) {
 return squint_core.contains_QMARK_(os, a);
 
 }), "sig": [[["option", "?q"], "_"], "boolean"], "doc": "the answer is one of the options; unknown when missing"})});
-var arg_kind_at = function (p__241, i) {
-const map___1_3 = p__241;
+var arg_kind_at = function (p__244, i) {
+const map___1_3 = p__244;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const args_5 = squint_core.get(map___1_4, "args");
 const variadic_6 = squint_core.get(map___1_4, "variadic");
@@ -166,8 +166,8 @@ return squint_core.assoc(bindings, pattern, t)};
 } else {
 if (squint_core.vector_QMARK_(pattern)) {
 if (((squint_core.vector_QMARK_(t)) && (squint_core._EQ_(squint_core.count(pattern), squint_core.count(t))))) {
-return squint_core.reduce((function (b, p__242) {
-const vec___8_11 = p__242;
+return squint_core.reduce((function (b, p__245) {
+const vec___8_11 = p__245;
 const p_12 = squint_core.nth(vec___8_11, 0, null);
 const x_13 = squint_core.nth(vec___8_11, 1, null);
 const or_14_15 = match_type(b, p_12, x_13);
@@ -184,13 +184,13 @@ return bindings;
 return null}}}};
 
 };
-var signature = function (p__243, args) {
-const map___1_3 = p__243;
+var signature = function (p__246, args) {
+const map___1_3 = p__246;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const sig_5 = squint_core.get(map___1_4, "sig");
 if (squint_core.map_QMARK_(sig_5)) {
-return squint_core.some((function (p__244) {
-const vec___6_9 = p__244;
+return squint_core.some((function (p__247) {
+const vec___6_9 = p__247;
 const comparators_10 = squint_core.nth(vec___6_9, 0, null);
 const pair_11 = squint_core.nth(vec___6_9, 1, null);
 if (squint_core.contains_QMARK_(comparators_10, squint_core.first(args))) {
@@ -201,8 +201,8 @@ return pair_11;
 return sig_5};
 
 };
-var pattern_at = function (p__245, patterns, i) {
-const map___1_3 = p__245;
+var pattern_at = function (p__248, patterns, i) {
+const map___1_3 = p__248;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const variadic_5 = squint_core.get(map___1_4, "variadic");
 if ((i < squint_core.count(patterns))) {
@@ -245,8 +245,8 @@ const vec___15_28 = signature(row_27, args_26);
 const patterns_29 = squint_core.nth(vec___15_28, 0, null);
 const result_30 = squint_core.nth(vec___15_28, 1, null);
 const typed_31 = squint_core.map_indexed((function (i, a) {
-const G__246_32 = arg_kind_at(row_27, i);
-switch (G__246_32) {case "question":
+const G__249_32 = arg_kind_at(row_27, i);
+switch (G__249_32) {case "question":
 return ({"type": value_type_of(a), "errors": []});
 
 break;
@@ -266,11 +266,11 @@ break;
 
 }), args_26);
 const inner_34 = squint_core.into([], squint_core.mapcat("errors"), typed_31);
-const vec___18_35 = squint_core.reduce((function (p__247, p__248) {
-const vec___36_44 = p__247;
+const vec___18_35 = squint_core.reduce((function (p__250, p__251) {
+const vec___36_44 = p__250;
 const b_45 = squint_core.nth(vec___36_44, 0, null);
 const errs_46 = squint_core.nth(vec___36_44, 1, null);
-const vec___39_47 = p__248;
+const vec___39_47 = p__251;
 const i_48 = squint_core.nth(vec___39_47, 0, null);
 const map___42_49 = squint_core.nth(vec___39_47, 1, null);
 const map___42_50 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___42_49))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___42_49))) ? (map___42_49) : (squint_core.seq_to_map_for_destructuring(map___42_49)))) : (map___42_49));

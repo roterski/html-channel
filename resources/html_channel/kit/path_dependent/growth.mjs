@@ -1,6 +1,6 @@
 import * as squint_core from '../squint-core.js';
-var names = function (p__225) {
-const map___1_3 = p__225;
+var names = function (p__228) {
+const map___1_3 = p__228;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const questions_5 = squint_core.get(map___1_4, "questions");
 const derive_6 = squint_core.get(map___1_4, "derive");
@@ -94,8 +94,8 @@ const followed_1 = (function (question) {
 return squint_core.cons(squint_core.dissoc(question, "after"), followers_2(question));
 
 });
-const followers_2 = (function (p__226) {
-const map___4_6 = p__226;
+const followers_2 = (function (p__229) {
+const map___4_6 = p__229;
 const map___4_7 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___4_6))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___4_6))) ? (map___4_6) : (squint_core.seq_to_map_for_destructuring(map___4_6)))) : (map___4_6));
 const id_8 = squint_core.get(map___4_7, "id");
 if (!("start" === id_8)) {
@@ -121,8 +121,8 @@ return squint_core.contains_QMARK_(_PERCENT_1, "after");
 }), new$))));
 
 };
-var add = function (structure, p__227) {
-const map___1_3 = p__227;
+var add = function (structure, p__230) {
+const map___1_3 = p__230;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const addition_5 = map___1_4;
 const base_6 = squint_core.get(map___1_4, "base");
@@ -139,10 +139,10 @@ if (!(misplaced_11 == null)) {
 return ({"problem": "unknown-place", "question": squint_core.get(misplaced_11, "id"), "after": squint_core.get(misplaced_11, "after")})} else {
 if ("else") {
 return ({"structure": (() => {
-const G__228_12 = squint_core.assoc(structure, "structure/version", version_7, "questions", in_place(structure, questions_9));
+const G__231_12 = squint_core.assoc(structure, "structure/version", version_7, "questions", in_place(structure, questions_9));
 if (squint_core.truth_(squint_core.seq(derive_8))) {
-return squint_core.update(G__228_12, "derive", squint_core.merge, derive_8)} else {
-return G__228_12};
+return squint_core.update(G__231_12, "derive", squint_core.merge, derive_8)} else {
+return G__231_12};
 
 })()})} else {
 return null}}}};

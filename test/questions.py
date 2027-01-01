@@ -196,6 +196,100 @@ def answering(ps, new_page, width):
     print("ok: %d px: every control, changes, rewording, notes, skips, reload, asks" % width)
 
 
+def asking_about_options(ps, new_page, width):
+    """Each option has its own "more…". A reply stays at its option while the question closes, opens and reloads."""
+    name = "options-%d" % width
+    ps.send(name, FAMILY)
+    p = new_page(name, width)
+
+    def answer(ask, body):
+        f = ps.sb.dir / (name + ".json")
+        f.write_text(json.dumps([{"op": "answer", "anchor": ask["anchor"], "ask": ask["ask"], "body": body},
+                                 {"op": "resolve", "ask": ask["ask"], "by": [ask["anchor"]]}]))
+        if ps.cli("answer", S + "/" + name, str(f)).returncode != 0:
+            fail("answering about %s failed" % ask["anchor"])
+
+    def choice(option):
+        return p.locator("[data-question] .hc-iv-choice", has=p.locator("[data-ask-panel='%s']" % option))
+
+    def toggles():
+        return p.locator(".hc-iv-choice > .hc-ask-toggle").evaluate_all("ts => ts.map(t => t.getAttribute('aria-label'))")
+
+    card(p, "Were you adopted?")
+    eq(toggles(), ["More about 1A, Yes", "More about 1B, No"], "the folds of a pick-one's options")
+
+    # opening it picks nothing, and what is typed there outlives answering and Change
+    choice("adopted=no").locator(".hc-ask-toggle").click()
+    text = choice("adopted=no").locator(".hc-ask-text")
+    expect(text).to_be_focused()
+    text.fill("what counts as")
+    card(p, "Were you adopted?")
+    eq(ps.last(name, "adopted"), None, "an answer after opening a fold")
+    pick(p, "1A, Yes")
+    card(p, "How old were you?")
+    change(p, "adopted")
+    eq(text.input_value(), "what counts as", "the question being typed, after Change")
+
+    # asked about one option, then the other is picked before the reply comes
+    text.fill("what counts as no?")
+    choice("adopted=no").locator(".hc-ask-send").click()
+    p.click(".hc-iv-keep")
+    card(p, "How old were you?")
+    said = p.locator("[data-question=adopted] .hc-iv-replies")
+    expect(said).to_be_empty()
+    ask = ps.wait(name)()["asks"][0]
+    eq([ask["anchor"], ask["text"], ask["context"]["option"]], ["adopted=no", "what counts as no?", "1B, No"], "the ask")
+    answer(ask, "<p id='about-no'>Living with your parents.</p>")
+    expect(said).to_have_text("Reply about 1B, No", timeout=5000)
+    expect(said).to_have_class(re.compile("hc-ask-unseen"))
+    expect(p.locator("#about-no")).to_be_hidden()
+    expect(p.locator("[data-question=adopted] > .hc-ask-bar")).to_be_hidden()  # nothing was asked about the question itself
+
+    # Change shows it at its option; once read, the line says so
+    change(p, "adopted")
+    expect(choice("adopted=no").locator("#about-no")).to_be_visible()
+    expect(choice("adopted=no").locator("[data-ask-badge]")).to_have_count(0, timeout=5000)
+    p.click(".hc-iv-keep")
+    expect(said).to_have_text("Reply about 1B, No")
+    expect(said).not_to_have_class(re.compile("hc-ask-unseen"))
+
+    # the same for a pick-several's, whose fold ticks nothing
+    p.fill(".hc-iv-field", "5")
+    p.click(".hc-iv-next")
+    card(p, "Who cared for you?")
+    eq(toggles(), ["More about 3A, your mother", "More about 3B, your father", "More about 3C, someone else"],
+       "the folds of a pick-several's options")
+    choice("cared=other").locator(".hc-ask-toggle").click()
+    choice("cared=other").locator(".hc-ask-more").click()
+    expect(p.locator(".hc-iv-choice input:checked")).to_have_count(0)
+    ask = ps.wait(name)()["asks"][0]
+    eq([ask["anchor"], ask["kind"]], ["cared=other", "more"], "More detail on an option")
+    answer(ask, "<p id='about-other'>A grandparent, say.</p>")
+    expect(choice("cared=other").locator("#about-other")).to_be_visible(timeout=5000)
+    if p.evaluate("document.documentElement.scrollWidth > innerWidth"):
+        fail("wider than %d px with a fold open" % width)
+    p.click("[data-question=cared] > .hc-ask-bar .hc-ask-toggle")
+    p.click("[data-question=cared] > .hc-ask .hc-ask-more")
+    answer(ps.wait(name)()["asks"][0], "<p id='about-cared'>Day to day.</p>")
+    expect(p.locator("#about-cared")).to_be_visible(timeout=5000)
+    tick(p, "mother")
+    card(p, "Were you close to your mother?")
+
+    # after a reload every thread is where it was, those of closed questions too
+    p.reload()
+    card(p, "Were you close to your mother?")
+    expect(said).to_have_text("Reply about 1B, No", timeout=5000)
+    expect(p.locator("[data-question=cared] .hc-iv-replies")).to_have_text("Reply about 3C, someone else")
+    expect(p.locator("[data-question=cared] > .hc-ask #about-cared")).to_have_count(1)
+    expect(p.locator("#hc-ask-earlier")).to_have_count(0)
+    change(p, "adopted")
+    expect(choice("adopted=no").locator(".hc-ask-toggle")).to_have_text("more… (1)")
+    choice("adopted=no").locator(".hc-ask-toggle").click()
+    expect(choice("adopted=no").locator("#about-no")).to_be_visible()
+    eq(ps.errors(name), [], "page errors")
+    print("ok: %d px: asks about options: picks nothing, late replies, Change, reload" % width)
+
+
 def without_the_server(ps, new_page, server):
     """3.1: the next question needs no server; the answers arrive once it is back."""
     ps.send("ten", '{:title "Ten" :questions [%s]}' % " ".join(free("q%d" % i) for i in range(10)))
@@ -375,6 +469,8 @@ def main():
                 return p
             answering(ps, new_page, 1000)
             answering(ps, new_page, 390)
+            asking_about_options(ps, new_page, 1000)
+            asking_about_options(ps, new_page, 390)
             growing(ps, new_page)
             outcomes(ps, new_page)
             evidence(ps, new_page)

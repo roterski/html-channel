@@ -7,8 +7,8 @@ import * as input from './input.mjs';
 import * as path_dependent_DOT_input from './input.mjs';
 import * as types from './types.mjs';
 import * as path_dependent_DOT_types from './types.mjs';
-var shown_question = function (p__260) {
-const map___1_3 = p__260;
+var shown_question = function (p__263) {
+const map___1_3 = p__263;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const structure_5 = squint_core.get(map___1_4, "structure");
 const shown_6 = squint_core.get(map___1_4, "shown");
@@ -24,8 +24,8 @@ var shown_input = function (visit) {
 return squint_core.get(squint_core.get(visit, "inputs"), squint_core.get(shown_question(visit), "type"));
 
 };
-var standing_answers = function (p__261) {
-const map___1_3 = p__261;
+var standing_answers = function (p__264) {
+const map___1_3 = p__264;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const registry_5 = squint_core.get(map___1_4, "registry");
 const structure_6 = squint_core.get(map___1_4, "structure");
@@ -34,8 +34,8 @@ const wordings_8 = squint_core.get(map___1_4, "wordings");
 return engine.standing_answers(registry_5, structure_6, answers_7, wordings_8);
 
 };
-var shown_wording = function (p__262) {
-const map___1_3 = p__262;
+var shown_wording = function (p__265) {
+const map___1_3 = p__265;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const visit_5 = map___1_4;
 const registry_6 = squint_core.get(map___1_4, "registry");
@@ -60,8 +60,8 @@ const shown_1 = squint_core.assoc(visit, "shown", id);
 return squint_core.assoc(shown_1, "entry", ((("end" === id)) ? (null) : (squint_core.get(shown_input(shown_1), "entry")(shown_question(shown_1), squint_core.get(standing_answers(visit), id)))));
 
 };
-var settled_QMARK_ = function (p__263) {
-const map___1_3 = p__263;
+var settled_QMARK_ = function (p__266) {
+const map___1_3 = p__266;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const visit_5 = map___1_4;
 const registry_6 = squint_core.get(map___1_4, "registry");
@@ -78,8 +78,8 @@ return false}};
 };
 
 };
-var applicable = function (p__264) {
-const map___1_3 = p__264;
+var applicable = function (p__267) {
+const map___1_3 = p__267;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const visit_5 = map___1_4;
 const structure_6 = squint_core.get(map___1_4, "structure");
@@ -94,13 +94,13 @@ return "end"};
 
 };
 var start = /* @__PURE__ */ (() => {
-let f265_1 = null;
-const impl268_2 = (function (structure) {
+let f268_1 = null;
+const impl271_2 = (function (structure) {
 return start(structure, ({}));
 
 });
-const impl269_3 = (function (structure, p__271) {
-const map___4_6 = p__271;
+const impl272_3 = (function (structure, p__274) {
+const map___4_6 = p__274;
 const map___4_7 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___4_6))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___4_6))) ? (map___4_6) : (squint_core.seq_to_map_for_destructuring(map___4_6)))) : (map___4_6));
 const registry_8 = squint_core.get(map___4_7, "registry", types.default_registry);
 const inputs_9 = squint_core.get(map___4_7, "inputs", input.default_inputs);
@@ -108,32 +108,32 @@ const visit_10 = ({"structure": structure, "registry": registry_8, "inputs": inp
 return show(visit_10, next_shown(visit_10));
 
 });
-f265_1 = (function (...args266) {
-const self270_11 = this;
-const G__272_12 = args266.length;
-switch (G__272_12) {case 1:
-return impl268_2.call(self270_11, args266[0]);
+f268_1 = (function (...args269) {
+const self273_11 = this;
+const G__275_12 = args269.length;
+switch (G__275_12) {case 1:
+return impl271_2.call(self273_11, args269[0]);
 
 break;
 case 2:
-return impl269_3.call(self270_11, args266[0], args266[1]);
+return impl272_3.call(self273_11, args269[0], args269[1]);
 
 break;
 default:
-throw (new Error(`${"Invalid arity: "}${args266.length??''}`))};
+throw (new Error(`${"Invalid arity: "}${args269.length??''}`))};
 
 });
-return f265_1;
+return f268_1;
 
 })();
 var resume = /* @__PURE__ */ (() => {
-let f273_1 = null;
-const impl276_2 = (function (structure, saved) {
+let f276_1 = null;
+const impl279_2 = (function (structure, saved) {
 return resume(structure, saved, ({}));
 
 });
-const impl277_3 = (function (structure, p__279, types) {
-const map___4_6 = p__279;
+const impl280_3 = (function (structure, p__282, types) {
+const map___4_6 = p__282;
 const map___4_7 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___4_6))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___4_6))) ? (map___4_6) : (squint_core.seq_to_map_for_destructuring(map___4_6)))) : (map___4_6));
 const answers_8 = squint_core.get(map___4_7, "answers");
 const wordings_9 = squint_core.get(map___4_7, "wordings");
@@ -146,30 +146,30 @@ return squint_core._EQ_(shown_11, _PERCENT_1);
 }), applicable(visit_12)))) ? (shown_11) : (next_shown(visit_12))));
 
 });
-f273_1 = (function (...args274) {
-const self278_13 = this;
-const G__280_14 = args274.length;
-switch (G__280_14) {case 2:
-return impl276_2.call(self278_13, args274[0], args274[1]);
+f276_1 = (function (...args277) {
+const self281_13 = this;
+const G__283_14 = args277.length;
+switch (G__283_14) {case 2:
+return impl279_2.call(self281_13, args277[0], args277[1]);
 
 break;
 case 3:
-return impl277_3.call(self278_13, args274[0], args274[1], args274[2]);
+return impl280_3.call(self281_13, args277[0], args277[1], args277[2]);
 
 break;
 default:
-throw (new Error(`${"Invalid arity: "}${args274.length??''}`))};
+throw (new Error(`${"Invalid arity: "}${args277.length??''}`))};
 
 });
-return f273_1;
+return f276_1;
 
 })();
 var enter = function (visit, entry) {
 return squint_core.assoc(visit, "entry", entry);
 
 };
-var entered_answer = function (p__281) {
-const map___1_3 = p__281;
+var entered_answer = function (p__284) {
+const map___1_3 = p__284;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const visit_5 = map___1_4;
 const entry_6 = squint_core.get(map___1_4, "entry");
@@ -180,8 +180,8 @@ return squint_core.get(shown_input(visit_5), "answer")(question_8, entry_6);
 };
 
 };
-var move_on = function (p__282) {
-const map___1_3 = p__282;
+var move_on = function (p__285) {
+const map___1_3 = p__285;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const visit_5 = map___1_4;
 const shown_6 = squint_core.get(map___1_4, "shown");
@@ -193,8 +193,8 @@ return show(answered_8, next_shown(answered_8));
 };
 
 };
-var skip = function (p__283) {
-const map___1_3 = p__283;
+var skip = function (p__286) {
+const map___1_3 = p__286;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const visit_5 = map___1_4;
 const shown_6 = squint_core.get(map___1_4, "shown");
@@ -214,8 +214,8 @@ return show(visit, id)} else {
 return visit};
 
 };
-var previous = function (p__284) {
-const map___1_3 = p__284;
+var previous = function (p__287) {
+const map___1_3 = p__287;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const visit_5 = map___1_4;
 const shown_6 = squint_core.get(map___1_4, "shown");
@@ -232,8 +232,8 @@ return visit} else {
 return show(visit, id_1)};
 
 };
-var add = function (p__285, addition) {
-const map___1_3 = p__285;
+var add = function (p__288, addition) {
+const map___1_3 = p__288;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const visit_5 = map___1_4;
 const structure_6 = squint_core.get(map___1_4, "structure");

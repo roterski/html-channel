@@ -200,7 +200,7 @@ input[data-hc-place]::before { content: attr(data-hc-place); }
   color: var(--hc-accent); cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px;
 }
 .hc-ask-toggle[aria-expanded="true"] { text-decoration-style: solid; }
-.hc-ask-toggle.hc-ask-unseen::after {
+.hc-ask-unseen::after {
   content: "new"; margin-left: .35rem; padding: 0 .35rem; border-radius: 999px; font-size: .8em;
   background: var(--hc-accent); color: var(--hc-on-accent); text-decoration: none; display: inline-block;
 }
@@ -417,7 +417,7 @@ a[data-set] { color: var(--hc-accent); text-decoration: underline dotted; cursor
 .hc-iv-card > h2 { margin: 0 0 .8rem; font-size: 1.25rem; line-height: 1.35; outline: none; }
 .hc-iv-number { color: var(--hc-muted); font-weight: 600; }
 .hc-iv-options { display: grid; gap: .5rem; margin: .8rem 0; }
-.hc-iv-choice > label { display: block; padding: .35rem 0; }
+.hc-iv-choice > label { display: inline-block; padding: .35rem 0; }
 .hc-iv-detail { margin: .2rem 0 .4rem 1rem; color: var(--hc-muted); }
 .hc-iv-detail > :first-child { margin-top: 0; }
 .hc-iv-detail > :last-child { margin-bottom: 0; }
@@ -444,14 +444,19 @@ input.hc-iv-field { width: 12rem; }
 .hc-iv-confidence { color: var(--hc-muted); font-size: .9em; }
 .hc-iv-confidence button { padding: .1rem .5rem; margin-left: .2rem; }
 .hc-iv-pending .hc-iv-answer { outline: 2px dashed #d97706; outline-offset: 2px; }
-/* a closed question's "more…" shows only once something was asked there */
-.hc-iv-question:has(> .hc-iv-body > .hc-iv-line):not(:has(.hc-ask-item, .hc-ask-answer)) > .hc-ask-bar,
-.hc-iv-question:has(> .hc-iv-body > .hc-iv-line):not(:has(.hc-ask-item, .hc-ask-answer)) > .hc-ask { display: none; }
+.hc-iv-replies { color: var(--hc-muted); font-size: .9em; }
+.hc-iv-replies:empty { display: none; }
+/* a closed question's "more…" shows only once something was asked there; what was asked about an option is said on its line */
+.hc-iv-question:has(> .hc-iv-body > .hc-iv-line):not(:has(> .hc-ask .hc-ask-item, > .hc-ask .hc-ask-answer)) > .hc-ask-bar,
+.hc-iv-question:has(> .hc-iv-body > .hc-iv-line):not(:has(> .hc-ask .hc-ask-item, > .hc-ask .hc-ask-answer)) > .hc-ask { display: none; }
 .hc-iv-status { color: var(--hc-muted); margin: 1.2rem 0; }
 .hc-iv-status-time { font-variant-numeric: tabular-nums; }
 @media (max-width: 40rem) {
   .hc-iv-card { padding: .8rem; }
   .hc-iv-option, .hc-iv-actions button { min-height: 2.75rem; }
   .hc-iv-option { width: 100%; }
+  .hc-iv-choice > label { display: block; }
+  /* next to an option that answers at one tap */
+  .hc-iv-choice > .hc-ask-toggle { min-height: 2.2rem; margin-top: .2rem; }
   .hc-iv-change, .hc-iv-confidence button { min-height: 2.2rem; }
 }

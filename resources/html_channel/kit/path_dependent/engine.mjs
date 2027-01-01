@@ -6,8 +6,8 @@ import * as path_dependent_DOT_template from './template.mjs';
 import * as types from './types.mjs';
 import * as path_dependent_DOT_types from './types.mjs';
 var arg_reader = function (compile_expr, kind, a) {
-const G__186_1 = kind;
-switch (G__186_1) {case "question":
+const G__189_1 = kind;
+switch (G__189_1) {case "question":
 return function (effective, _) {
 return squint_core.get(effective, a);
 
@@ -54,8 +54,8 @@ return arg_reader(compile_expr, ops.arg_kind_at(row_15, i), a);
 
 }), args_12));
 const propagate_QMARK__19 = ("propagate" === missing_16);
-const G__187_20 = squint_core.count(readers_18);
-switch (G__187_20) {case 1:
+const G__190_20 = squint_core.count(readers_18);
+switch (G__190_20) {case 1:
 const vec___22_25 = readers_18;
 const r0_26 = squint_core.nth(vec___22_25, 0, null);
 return function (e, d) {
@@ -124,8 +124,8 @@ return ({"name": name, "expr": expr_1, "read": compile_expr(expr_1), "literals":
 
 };
 var compile_text = function (structure, text) {
-return squint_core.mapv((function (p__188) {
-const vec___1_4 = p__188;
+return squint_core.mapv((function (p__191) {
+const vec___1_4 = p__191;
 const test_5 = squint_core.nth(vec___1_4, 0, null);
 const s_6 = squint_core.nth(vec___1_4, 1, null);
 return compile_variant(structure, test_5, s_6);
@@ -133,8 +133,8 @@ return compile_variant(structure, test_5, s_6);
 }), template.variants(text));
 
 };
-var changing_labels = function (structure, p__189) {
-const map___1_3 = p__189;
+var changing_labels = function (structure, p__192) {
+const map___1_3 = p__192;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const id_5 = squint_core.get(map___1_4, "id");
 const options_6 = squint_core.get(map___1_4, "options");
@@ -149,18 +149,18 @@ return null;
 })));
 
 };
-var compile_question = function (structure, p__190) {
-const map___1_3 = p__190;
+var compile_question = function (structure, p__193) {
+const map___1_3 = p__193;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const question_5 = map___1_4;
 const guard_6 = squint_core.get(map___1_4, "when");
 const text_7 = squint_core.get(map___1_4, "text");
 const labels_8 = squint_core.vec(squint_core.keys(changing_labels(structure, question_5)));
 return ({"question": question_5, "guard": (() => {
-const G__191_9 = guard_6;
-if ((G__191_9 == null)) {
+const G__194_9 = guard_6;
+if ((G__194_9 == null)) {
 return null} else {
-return compile_expr(G__191_9)};
+return compile_expr(G__194_9)};
 
 })(), "variants": compile_text(structure, text_7), "labels": labels_8, "changing?": (() => {
 const or_10_11 = template.changing_QMARK_(text_7);
@@ -224,8 +224,8 @@ return false};
 
 };
 var complete_variant = function (labels, variants, effective, derived_value) {
-const temp__23314__auto___1 = squint_core.some((function (p__192) {
-const map___2_4 = p__192;
+const temp__23314__auto___1 = squint_core.some((function (p__195) {
+const map___2_4 = p__195;
 const map___2_5 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___2_4))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___2_4))) ? (map___2_4) : (squint_core.seq_to_map_for_destructuring(map___2_4)))) : (map___2_4));
 const v_6 = map___2_5;
 const test_7 = squint_core.get(map___2_5, "test");
@@ -236,16 +236,16 @@ return v_6;
 }), variants);
 if (squint_core.truth_(temp__23314__auto___1)) {
 const v_8 = temp__23314__auto___1;
-if (squint_core.every_QMARK_((function (p__193) {
-const map___9_11 = p__193;
+if (squint_core.every_QMARK_((function (p__196) {
+const map___9_11 = p__196;
 const map___9_12 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___9_11))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___9_11))) ? (map___9_11) : (squint_core.seq_to_map_for_destructuring(map___9_11)))) : (map___9_11));
 const read_13 = squint_core.get(map___9_12, "read");
 const literals_14 = squint_core.get(map___9_12, "literals");
 const value_15 = read_13(effective, derived_value);
 const and_16_17 = present_QMARK_(value_15);
 if (squint_core.truth_(and_16_17)) {
-return squint_core.every_QMARK_((function (p__194) {
-const vec___18_21 = p__194;
+return squint_core.every_QMARK_((function (p__197) {
+const vec___18_21 = p__197;
 const __22 = squint_core.nth(vec___18_21, 0, null);
 const option_23 = squint_core.nth(vec___18_21, 1, null);
 const literal_24 = vec___18_21;
@@ -264,8 +264,8 @@ return v_8;
 };
 
 };
-var shown_variant = function (all_labels, p__195, effective, derived_value) {
-const map___1_3 = p__195;
+var shown_variant = function (all_labels, p__198, effective, derived_value) {
+const map___1_3 = p__198;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const guard_5 = squint_core.get(map___1_4, "guard");
 const variants_6 = squint_core.get(map___1_4, "variants");
@@ -284,14 +284,14 @@ return v_9;
 };
 
 };
-var walk = function (p__196, answers, stop_id, stands_QMARK_) {
-const map___1_3 = p__196;
+var walk = function (p__199, answers, stop_id, stands_QMARK_) {
+const map___1_3 = p__199;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const derive_5 = squint_core.get(map___1_4, "derive");
 const questions_6 = squint_core.get(map___1_4, "questions");
 const labels_7 = squint_core.get(map___1_4, "labels");
-return squint_core.reduce((function (acc, p__197) {
-const map___8_10 = p__197;
+return squint_core.reduce((function (acc, p__200) {
+const map___8_10 = p__200;
 const map___8_11 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___8_10))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___8_10))) ? (map___8_10) : (squint_core.seq_to_map_for_destructuring(map___8_10)))) : (map___8_10));
 const cq_12 = map___8_11;
 const question_13 = squint_core.get(map___8_11, "question");
@@ -303,11 +303,11 @@ if ((shown_variant(labels_7, cq_12, effective_15, derived_reader(derive_5, effec
 return acc} else {
 if ("else") {
 const answered_QMARK__16 = ((squint_core.contains_QMARK_(answers, id_14)) && (stands_QMARK_(cq_12, effective_15)));
-const G__198_17 = squint_core.update(acc, "applicable", squint_core.conj, id_14);
-const G__198_18 = ((squint_core.truth_(answered_QMARK__16)) ? (squint_core.assoc_in(G__198_17, ["effective", id_14], squint_core.get(answers, id_14))) : (G__198_17));
+const G__201_17 = squint_core.update(acc, "applicable", squint_core.conj, id_14);
+const G__201_18 = ((squint_core.truth_(answered_QMARK__16)) ? (squint_core.assoc_in(G__201_17, ["effective", id_14], squint_core.get(answers, id_14))) : (G__201_17));
 if (((("end" === squint_core.get(acc, "next"))) && (squint_core.not(answered_QMARK__16)))) {
-return squint_core.assoc(G__198_18, "next", id_14)} else {
-return G__198_18};
+return squint_core.assoc(G__201_18, "next", id_14)} else {
+return G__201_18};
 } else {
 return null}}};
 
@@ -338,8 +338,8 @@ return _PERCENT_1;
 }), squint_core.get(structure, "questions"))};
 
 };
-var wording_reader = function (registry, structure, p__199) {
-const map___1_3 = p__199;
+var wording_reader = function (registry, structure, p__202) {
+const map___1_3 = p__202;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const derive_5 = squint_core.get(map___1_4, "derive");
 const labels_6 = squint_core.get(map___1_4, "labels");
@@ -348,14 +348,14 @@ const type_of_8 = ops.typer((function (_PERCENT_1) {
 return types.value_type(registry, squint_core.get(question_by_id_7, _PERCENT_1));
 
 }), structure);
-return function (p__200, effective) {
-const map___9_11 = p__200;
+return function (p__203, effective) {
+const map___9_11 = p__203;
 const map___9_12 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___9_11))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___9_11))) ? (map___9_11) : (squint_core.seq_to_map_for_destructuring(map___9_11)))) : (map___9_11));
 const cq_13 = map___9_12;
 const question_14 = squint_core.get(map___9_12, "question");
 const derived_value_15 = derived_reader(derive_5, effective);
-const fill_16 = (function (p__201) {
-const map___19_21 = p__201;
+const fill_16 = (function (p__204) {
+const map___19_21 = p__204;
 const map___19_22 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___19_21))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___19_21))) ? (map___19_21) : (squint_core.seq_to_map_for_destructuring(map___19_21)))) : (map___19_21));
 const text_23 = squint_core.get(map___19_22, "text");
 const placeholders_24 = squint_core.get(map___19_22, "placeholders");
@@ -386,13 +386,13 @@ const show_18 = (function (t, value) {
 const quoted_QMARK__34 = ((squint_core.truth_(((squint_core.vector_QMARK_(t)) && (squint_core.get((new Set (["option", "options"])), squint_core.first(t)))))) ? (squint_core.comp(squint_core.set(((squint_core.coll_QMARK_(value)) ? (value) : ([value]))), "id")) : (squint_core.constantly(true)));
 return types.render(registry, (function (q) {
 const question_35 = squint_core.get(question_by_id_7, q);
-const G__202_36 = question_35;
+const G__205_36 = question_35;
 if (squint_core.truth_(squint_core.get(question_35, "options"))) {
-return squint_core.update(G__202_36, "options", (function (_PERCENT_1) {
+return squint_core.update(G__205_36, "options", (function (_PERCENT_1) {
 return squint_core.into([], squint_core.comp(squint_core.filter(quoted_QMARK__34), squint_core.map(squint_core.partial(complete_option_17, q))), _PERCENT_1);
 
 }))} else {
-return G__202_36};
+return G__205_36};
 
 }), t, value);
 
@@ -407,12 +407,12 @@ return ({"text": fill_16(variant_38), "options": squint_core.mapv(squint_core.pa
 
 };
 var wording = /* @__PURE__ */ (() => {
-let f203_1 = null;
-const impl206_2 = (function (structure, answers, id) {
+let f206_1 = null;
+const impl209_2 = (function (structure, answers, id) {
 return wording(types.default_registry, structure, answers, id);
 
 });
-const impl207_3 = (function (registry, structure, answers, id) {
+const impl210_3 = (function (registry, structure, answers, id) {
 const map___4_6 = compiled(structure);
 const map___4_7 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___4_6))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___4_6))) ? (map___4_6) : (squint_core.seq_to_map_for_destructuring(map___4_6)))) : (map___4_6));
 const c_8 = map___4_7;
@@ -429,29 +429,29 @@ return wording_reader(registry, structure, c_8)(cq_11, squint_core.get(walk(c_8,
 };
 
 });
-f203_1 = (function (...args204) {
-const self208_12 = this;
-const G__209_13 = args204.length;
-switch (G__209_13) {case 3:
-return impl206_2.call(self208_12, args204[0], args204[1], args204[2]);
+f206_1 = (function (...args207) {
+const self211_12 = this;
+const G__212_13 = args207.length;
+switch (G__212_13) {case 3:
+return impl209_2.call(self211_12, args207[0], args207[1], args207[2]);
 
 break;
 case 4:
-return impl207_3.call(self208_12, args204[0], args204[1], args204[2], args204[3]);
+return impl210_3.call(self211_12, args207[0], args207[1], args207[2], args207[3]);
 
 break;
 default:
-throw (new Error(`${"Invalid arity: "}${args204.length??''}`))};
+throw (new Error(`${"Invalid arity: "}${args207.length??''}`))};
 
 });
-return f203_1;
+return f206_1;
 
 })();
 var standing_answers = function (registry, structure, answers, wordings) {
 const c_3 = compiled(structure);
 const wording_of_4 = wording_reader(registry, structure, c_3);
-const stands_QMARK__5 = (function (p__210, effective) {
-const map___6_8 = p__210;
+const stands_QMARK__5 = (function (p__213, effective) {
+const map___6_8 = p__213;
 const map___6_9 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___6_8))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___6_8))) ? (map___6_8) : (squint_core.seq_to_map_for_destructuring(map___6_8)))) : (map___6_8));
 const cq_10 = map___6_9;
 const question_11 = squint_core.get(map___6_9, "question");
@@ -474,59 +474,59 @@ return squint_core.dissoc(standing, id)};
 
 };
 var question_text = /* @__PURE__ */ (() => {
-let f211_1 = null;
-const impl214_2 = (function (structure, answers, id) {
+let f214_1 = null;
+const impl217_2 = (function (structure, answers, id) {
 return question_text(types.default_registry, structure, answers, id);
 
 });
-const impl215_3 = (function (registry, structure, answers, id) {
+const impl218_3 = (function (registry, structure, answers, id) {
 return squint_core.get(wording(registry, structure, answers, id), "text");
 
 });
-f211_1 = (function (...args212) {
-const self216_4 = this;
-const G__217_5 = args212.length;
-switch (G__217_5) {case 3:
-return impl214_2.call(self216_4, args212[0], args212[1], args212[2]);
+f214_1 = (function (...args215) {
+const self219_4 = this;
+const G__220_5 = args215.length;
+switch (G__220_5) {case 3:
+return impl217_2.call(self219_4, args215[0], args215[1], args215[2]);
 
 break;
 case 4:
-return impl215_3.call(self216_4, args212[0], args212[1], args212[2], args212[3]);
+return impl218_3.call(self219_4, args215[0], args215[1], args215[2], args215[3]);
 
 break;
 default:
-throw (new Error(`${"Invalid arity: "}${args212.length??''}`))};
+throw (new Error(`${"Invalid arity: "}${args215.length??''}`))};
 
 });
-return f211_1;
+return f214_1;
 
 })();
 var options = /* @__PURE__ */ (() => {
-let f218_1 = null;
-const impl221_2 = (function (structure, answers, id) {
+let f221_1 = null;
+const impl224_2 = (function (structure, answers, id) {
 return options(types.default_registry, structure, answers, id);
 
 });
-const impl222_3 = (function (registry, structure, answers, id) {
+const impl225_3 = (function (registry, structure, answers, id) {
 return squint_core.get(wording(registry, structure, answers, id), "options");
 
 });
-f218_1 = (function (...args219) {
-const self223_4 = this;
-const G__224_5 = args219.length;
-switch (G__224_5) {case 3:
-return impl221_2.call(self223_4, args219[0], args219[1], args219[2]);
+f221_1 = (function (...args222) {
+const self226_4 = this;
+const G__227_5 = args222.length;
+switch (G__227_5) {case 3:
+return impl224_2.call(self226_4, args222[0], args222[1], args222[2]);
 
 break;
 case 4:
-return impl222_3.call(self223_4, args219[0], args219[1], args219[2], args219[3]);
+return impl225_3.call(self226_4, args222[0], args222[1], args222[2], args222[3]);
 
 break;
 default:
-throw (new Error(`${"Invalid arity: "}${args219.length??''}`))};
+throw (new Error(`${"Invalid arity: "}${args222.length??''}`))};
 
 });
-return f218_1;
+return f221_1;
 
 })();
 

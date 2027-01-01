@@ -65,7 +65,10 @@ A question:
 | `:options` | `{:id :label :detail :recommended}` each: `:label` is text, `:detail` HTML, `:recommended true` marks yours |
 | `:min`, `:max`, `:step` | the bounds of a number; for a multi-choice, how many to pick (`:min` is 1 unless you say 0) |
 
-Every question also gets Skip, Clear, a note and "more…" from the kit. Don't write options such as "Other" or "Skip".
+Every question also gets Skip, Clear, a note and "more…" from the kit, and every option its own "more…". Don't write options such as "Other" or "Skip".
+
+An ask about an option has the anchor `ID=OPTION`, such as `store=redis`: answer it there (CONVENTION.md, Asking in place).
+The reader may have answered the question meanwhile: its line then names the option that has a reply, and Change opens the question with the reply at the option.
 
 ## Conditions
 
