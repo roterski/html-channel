@@ -12,6 +12,10 @@
                                          file is named <page>; agents sometimes drop the .html
     GET  /<mount>/<session>/_rev?page=   {rev asks}: the page's revision and its answers
                                          file's version; the runtime's health poll
+    GET  /<mount>/<session>/_questions?page=   a questions page's questions
+                                         (questions/browser-questions); its _rev also carries
+                                         {questions attendance}: their version, and whether the
+                                         agent attends (html-channel.attendance)
     GET  /<mount>/<session>/_events?page=&rev= the page's newer revisions as server-sent
                                          events (html-channel.events)
     GET  /<mount>/<session>/_decisions?page=   effective answers
@@ -30,8 +34,10 @@
             [cheshire.core :as json]
             [clojure.java.io :as io]
             [clojure.string :as str]
+            [html-channel.attendance :as attendance]
             [html-channel.compose :as compose]
             [html-channel.events :as events]
+            [html-channel.questions :as questions]
             [html-channel.registry :as registry]
             [html-channel.version :as version]
             [html-channel.store :as store]
@@ -163,8 +169,16 @@
   (let [page (query-param query-string "page")]
     (cond
       (and (= rest "_rev") (= request-method :get))
-      (json-resp {:rev (store/current-rev! root session page)
-                  :asks (:version (store/answers-or-empty root session page))})
+      (json-resp (cond-> {:rev (store/current-rev! root session page)
+                          :asks (:version (store/answers-or-empty root session page))}
+                   (questions/questions-page? root session page)
+                   (assoc :questions (questions/version (questions/read-questions root session page))
+                          :attendance (attendance/attendance root session page))))
+
+      (and (= rest "_questions") (= request-method :get))
+      (if (questions/questions-page? root session page)
+        (json-resp (questions/browser-questions root session page))
+        (not-found))
 
       (and (= rest "_events") (= request-method :get))
       (events/stream req root session (do (store/page-file root session page) page) ; a bad page name: 400

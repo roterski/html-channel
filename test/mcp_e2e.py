@@ -27,7 +27,8 @@ def main():
         if init["result"]["serverInfo"]["name"] != "html-channel":
             fail(init)
         names = sorted(t["name"] for t in mcp.request("tools/list")["result"]["tools"])
-        if names != ["answer_asks", "ask_human", "channel_setup", "check_page", "export_page", "get_decisions"]:
+        if names != ["answer_asks", "ask_human", "channel_setup", "check_page", "export_page", "get_decisions",
+                     "send_questions"]:
             fail(names)
 
         setup = mcp.call("channel_setup")
@@ -92,6 +93,19 @@ def main():
         if w["status"] != "waiting" or w["rev"] != 2 or w["done"]:
             fail("expected waiting at rev 2, got %s" % w)
         print("waiting ok: rev-1 done ignored at rev 2, returned after %.1f s" % (time.time() - t0))
+
+        # a questions page: started, added to, refused
+        sent = mcp.call("send_questions", page="next", edn='{:title "Next" :questions [{:id :a :type :free-text :text "A?"}]}')
+        if (sent["version"], sent["url"]) != (1, setup["url_base"] + "next.html"):
+            fail("send_questions, started: %s" % sent)
+        more = '{:questions [{:id :b :type :free-text :when [:answered? :a] :text "B?"}]}'
+        sent = mcp.call("send_questions", page="next", edn=more)
+        if (sent["version"], sent["added"]["b"]["number"]) != (2, 2):
+            fail("send_questions, added: %s" % sent)
+        refused = mcp.request("tools/call", {"name": "send_questions", "arguments": {"page": "next", "edn": more}})
+        if not refused["result"].get("isError") or "already in use" not in refused["result"]["content"][0]["text"]:
+            fail("send_questions took a name in use: %s" % refused)
+        print("questions ok: send_questions starts a page, adds to it and names what it refuses")
 
         # the root can be moved: HTML_CHANNEL_ROOT, relative to the project; --root wins over it
         moved = Mcp(sb, project, env={"HTML_CHANNEL_ROOT": "custom"})

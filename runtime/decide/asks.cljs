@@ -199,14 +199,16 @@
 (defn set-open! [anchor open?]
   (when-let [{:keys [panel toggle]} (.get folds anchor)]
     (set! (.-hidden panel) (not open?))
-    (when toggle (.setAttribute toggle "aria-expanded" (str open?)))
-    (when open? (some-> (.querySelector panel ".hc-ask-text") .focus))))
+    (when toggle (.setAttribute toggle "aria-expanded" (str open?)))))
 
 (defn new-toggle [anchor panel]
   (let [b (el! "button" {"type" "button" "class" "hc-ask-toggle" "aria-expanded" "false"
                          "aria-label" (str "More about " (label-of anchor))}
                "more…")]
-    (.addEventListener b "click" (fn [_] (set-open! anchor (.-hidden panel))))
+    (.addEventListener b "click" (fn [_]
+                                   (let [open? (.-hidden panel)]
+                                     (set-open! anchor open?)
+                                     (when open? (some-> (.querySelector panel ".hc-ask-text") .focus)))))
     b))
 
 (defn after-option-line
@@ -229,6 +231,34 @@
         (table-like? p) (.append p node)
         :else (.after p node)))))
 
+(defn new-fold!
+  "Makes the fold for `anchor`, closed, and not on the page yet: {:panel :thread :toggle}.
+  Pre: `anchor` has none."
+  [anchor]
+  (.set labels anchor (label-of anchor))
+  (let [share? (:share? @state)
+        thread (el! "div" {"class" "hc-ask-thread"})
+        panel (el! "div" {"class" "hc-ask" "data-ask-panel" anchor} thread)
+        toggle (when-not share? (new-toggle anchor panel))]
+    (when-not share?
+      (.append panel (ask-form anchor)
+               (el! "div" {"class" "hc-ask-closed-note"} "Done was clicked, so the agent isn't waiting: ask in chat.")))
+    (set! (.-hidden panel) true)                ; in share mode, shown once it holds an answer
+    (.set folds anchor {:panel panel :thread thread :toggle toggle})
+    (.get folds anchor)))
+
+(defn named-fold!
+  "The fold of `anchor`, made when missing, reading `label` from now on. For a module that draws an
+  anchor's control itself (decide.interview), which then puts the fold's :toggle and :panel on the page."
+  [anchor label]
+  (.set labels anchor label)
+  (let [{:keys [panel toggle] :as fold} (or (.get folds anchor) (new-fold! anchor))]
+    (some-> toggle (.setAttribute "aria-label" (str "More about " label)))
+    (when-let [text (.querySelector panel ".hc-ask-text")]
+      (.setAttribute text "placeholder" (str "Ask about " label "…"))
+      (.setAttribute text "aria-label" (str "Your question about " label)))
+    fold))
+
 (defn add-fold!
   "Adds the fold for `anchor`. A question's (`option` nil) goes at the end of
   its `container`; an option's toggle right after it (after its label for a
@@ -236,17 +266,8 @@
   In share mode: the panel alone, visible, without a form."
   [anchor container option]
   (when-not (.has folds anchor)
-    (.set labels anchor (label-of anchor))
-    (let [share? (:share? @state)
-          thread (el! "div" {"class" "hc-ask-thread"})
-          panel (el! "div" {"class" "hc-ask" "data-ask-panel" anchor} thread)
-          toggle (when-not share? (new-toggle anchor panel))
+    (let [{:keys [panel toggle]} (new-fold! anchor)
           slot (js/document.querySelector (str "[data-ask-slot=\"" (js/CSS.escape anchor) "\"]"))]
-      (if share?
-        (set! (.-hidden panel) true)            ; shown once it holds an answer
-        (do (.append panel (ask-form anchor)
-                     (el! "div" {"class" "hc-ask-closed-note"} "Done was clicked, so the agent isn't waiting: ask in chat."))
-            (set! (.-hidden panel) true)))
       (if-not option
         (do (when toggle (.append container (el! "div" {"class" "hc-ask-bar"} toggle)))
             (.append container panel))
@@ -256,7 +277,6 @@
           (if slot
             (.append slot panel)
             (after-option-line panel host (or container js/document.body)))))
-      (.set folds anchor {:panel panel :thread thread :toggle toggle})
       (.get folds anchor))))
 
 (defn add-folds-within!
@@ -373,15 +393,28 @@
     (.setAttribute region "data-ask-badge" kind)
     (some-> seen-observer (.observe (box-of region)))))
 
+(defn answers-in
+  "What `anchor`'s fold holds: {:answers how many, :unseen? whether any is new to the reader}."
+  [anchor]
+  (let [thread (:thread (.get folds anchor))]
+    {:answers (if thread (.-length (.querySelectorAll thread ".hc-ask-answer")) 0)
+     :unseen? (some? (some-> thread (.querySelector "[data-ask-badge]")))}))
+
+(def answers-listeners (atom []))
+
+(defn on-answers-changed!
+  "Calls `(f anchor)` when an answer arrives in `anchor`'s fold, or the reader has seen one there."
+  [f]
+  (swap! answers-listeners conj f))
+
 (defn update-toggle!
   "The toggle says how many answers its fold holds, and whether any is unseen."
   [anchor]
-  (when-let [{:keys [thread toggle]} (.get folds anchor)]
-    (when toggle
-      (let [n (.-length (.querySelectorAll thread ".hc-ask-answer"))
-            unseen (some? (.querySelector thread "[data-ask-badge]"))]
-        (set! (.-textContent toggle) (str "more…" (when (pos? n) (str " (" n ")"))))
-        (.toggle (.-classList toggle) "hc-ask-unseen" unseen)))))
+  (when-let [toggle (:toggle (.get folds anchor))]
+    (let [{:keys [answers unseen?]} (answers-in anchor)]
+      (set! (.-textContent toggle) (str "more…" (when (pos? answers) (str " (" answers ")"))))
+      (.toggle (.-classList toggle) "hc-ask-unseen" unseen?)))
+  (doseq [f @answers-listeners] (f anchor)))
 
 ;; ---- applying ops -------------------------------------------------------------------------
 

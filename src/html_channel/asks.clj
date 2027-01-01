@@ -28,8 +28,9 @@
             [cheshire.core :as json]
             [clojure.string :as str]
             [html-channel.compose :as compose]
-            [html-channel.store :as store])
-  (:import [java.nio.file FileAlreadyExistsException]))
+            [html-channel.lock :as lock]
+            [html-channel.questions :as questions]
+            [html-channel.store :as store]))
 
 ;; ---- the page's markup, read as tags ------------------------------------------
 
@@ -48,15 +49,16 @@
 
 (defn- question-container?
   "True when a container on the page holds question `id`: its own data-question,
-  or a rating of which it is an item."
-  [html id]
-  (or (some #(has-attr? % "data-question" id) (tags html))
+  or a rating of which it is an item. `sent`: a questions page's questions, by id."
+  [html sent id]
+  (or (contains? sent id)
+      (some #(has-attr? % "data-question" id) (tags html))
       (contains? (compose/rating-items html) id)))
 
 (defn- option-values
-  "The values of question `id`'s button, radio and multi-choice options in `html`."
-  [html id]
-  (into (set (get (compose/multi-choice-values html) id))
+  "The values of question `id`'s options: buttons, radios and multi-choice boxes in `html`, or what `sent` gives it."
+  [html sent id]
+  (into (into (set (get (compose/multi-choice-values html) id)) (get sent id))
        (for [t (tags html)
              :when (has-attr? t "data-decision" id)
              :let [v (or (attr t "data-choice")
@@ -76,19 +78,19 @@
 
 (defn- anchor-problem
   "Why `anchor` can't hold an answer on a page whose markup is `html`, or nil."
-  [html anchor]
+  [html sent anchor]
   (if-let [[id value] (store/anchor-parts anchor)]
     (if value
-      (when-not (contains? (option-values html id) value)
+      (when-not (contains? (option-values html sent id) value)
         (str "anchor " anchor ": question " id " has no "
              (if (contains? (compose/multi-choice-values html) id) "box" "button or radio option") " " value))
-      (when-not (question-container? html id)
+      (when-not (question-container? html sent id)
         (str "anchor " anchor ": no data-question=\"" id "\" container holds that question")))
     (str "anchor " (pr-str anchor) " is not ID or ID=VALUE")))
 
 (defn- op-problem
   "Why op `o` can't apply to markup `html`, or nil. Ask references are checked apart (ask-problems)."
-  [html {:keys [op anchor body ask by note] :as o}]
+  [html sent {:keys [op anchor body ask by note] :as o}]
   (cond
     (not (map? o)) "must be an object"
     (removed-ops op) (str op " was removed in 1.0: change the page by rewriting it, which an open tab takes without a reload")
@@ -97,7 +99,7 @@
 
     (= "answer" op)
     (cond (blank-body? body) "needs a body"
-          :else (anchor-problem html anchor))
+          :else (anchor-problem html sent anchor))
 
     (= "resolve" op)
     (cond (not (string? ask)) "needs the ask it resolves"
@@ -129,13 +131,14 @@
 (defn problems
   "Every problem of `patch` against the page markup `page-html`, the answers
   file `answers` and the page's decisions entries `es`, as strings naming the
-  op's 1-based position."
-  [patch page-html answers es page]
+  op's 1-based position. `sent`: {question-id #{option-id}} on a questions page, whose
+  questions aren't in its markup."
+  [patch page-html sent answers es page]
   (if-not (and (sequential? patch) (seq patch))
     ["a patch is a non-empty JSON list of operations"]
     (let [known (set (map :ask (store/asks-in es page)))
           open (set (map :ask (store/open-asks es page answers)))
-          shape (keep-indexed (fn [i o] (some->> (op-problem page-html o) (vector i))) patch)
+          shape (keep-indexed (fn [i o] (some->> (op-problem page-html sent o) (vector i))) patch)
           refs (ask-problems patch known open)]
       (->> (concat shape refs)
            (sort-by first)
@@ -144,33 +147,13 @@
 
 ;; ---- writing ----------------------------------------------------------------------
 
-(def ^:private in-process-lock (Object.))
-
-(def lock-stale-ms
-  "A lock file older than this was left by a writer that died: no patch takes this long."
-  30000)
-
-(defn- with-file-lock
-  "Runs `f` holding `lock-path`, a lock file other processes honour: creating a
-  file fails when it exists, so one writer at a time holds it."
-  [lock-path f]
-  (locking in-process-lock
-    (loop []
-      (if (try (fs/create-file lock-path) true (catch FileAlreadyExistsException _ false))
-        (try (f) (finally (fs/delete-if-exists lock-path)))
-        (do (when (some-> (try (fs/last-modified-time lock-path) (catch Exception _ nil))
-                          fs/file-time->millis
-                          (< (- (System/currentTimeMillis) lock-stale-ms)))
-              (fs/delete-if-exists lock-path))
-            (Thread/sleep 10)
-            (recur))))))
-
-(defn- write-atomically! [path text]
-  (let [tmp (fs/create-temp-file {:dir (fs/parent path) :prefix ".asks-"})]
-    (try
-      (spit (fs/file tmp) text)
-      (fs/move tmp path {:replace-existing true :atomic-move true})
-      (finally (fs/delete-if-exists tmp)))))
+(defn- sent-questions
+  "{question-id #{option-id}}, as strings, of a questions page; {} of any other."
+  [root session page]
+  (if (questions/questions-page? root session page)
+    (into {} (for [{:keys [id options]} (questions/all-questions root session page)]
+               [(name id) (set (map (comp name :id) options))]))
+    {}))
 
 (defn answer!
   "Applies `patch` (a parsed list of ops, keyword keys) to the answers file of
@@ -181,11 +164,11 @@
     (when-not (fs/regular-file? f)
       (throw (ex-info (str "no page at " f "; write it first") {})))
     (let [lock (fs/path (store/session-dir root session) (str "." page ".asks.lock"))]
-      (with-file-lock lock
+      (lock/with-file-lock lock
         (fn []
           (let [answers (store/read-answers root session page)
                 es (filterv #(= page (:page %)) (store/entries root session))
-                ps (problems patch (slurp (fs/file f)) answers es page)]
+                ps (problems patch (slurp (fs/file f)) (sent-questions root session page) answers es page)]
             (when (seq ps)
               (throw (ex-info (str "the patch was refused, nothing changed:\n" (str/join "\n" ps)) {:problems ps})))
             (let [rev (store/current-rev! root session page)
@@ -202,7 +185,7 @@
                                                                         note (assoc :note note)
                                                                         ;; what was asked, so the page shows it after a reload
                                                                         true (merge (select-keys (asked ask) [:anchor :kind :text])))])))]
-              (write-atomically! (store/asks-file root session page) (json/generate-string written {:pretty true}))
+              (lock/write-atomically! (store/asks-file root session page) (json/generate-string written {:pretty true}))
               {:version version
                :applied (count patch)
                :resolved (mapv :ask resolves)

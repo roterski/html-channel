@@ -1,7 +1,7 @@
 (ns html-channel.mcp
   "MCP server over stdio: newline-delimited JSON-RPC 2.0.
 
-  Tools: channel_setup, ask_human, get_decisions, check_page, export_page, answer_asks.
+  Tools: channel_setup, ask_human, get_decisions, check_page, export_page, answer_asks, send_questions.
   The channel root is --root,
   else $HTML_CHANNEL_ROOT, else <project>/ai/html-channel (`store/root-from`).
   The process stands by for the HTTP port for as long as it runs, so pages stay
@@ -92,6 +92,13 @@
 (defn answer-asks [ctx {:keys [page session patch]}]
   (let [{:keys [root session]} (channel ctx session)]
     (asks/answer! root session page patch)))
+
+(defn send-questions [ctx {:keys [page session edn]}]
+  (let [{:keys [root session url-base remote-url-base]} (channel ctx session)
+        sent ((requiring-resolve 'html-channel.send-questions/read-sent) edn "edn")]
+    (merge (cond-> {:page page :url (str url-base page ".html")}
+             remote-url-base (assoc :remote_url (str remote-url-base page ".html")))
+           ((requiring-resolve 'html-channel.send-questions/send!) root session page sent))))
 
 (def asks-hint
   (str "The reader asked about the page in place: `asks` lists each open ask with its anchor and context. "
@@ -204,7 +211,19 @@
                   :properties {:page page-arg :session session-arg
                                :patch {:type "array" :items {:type "object"}
                                        :description "The operations, in order."}}
-                  :required ["page" "patch"]}}])
+                  :required ["page" "patch"]}}
+   {:name "send_questions"
+    :description (str "Start a page of questions that depend on each other, or add questions to it while the reader "
+                      "answers: each answer decides which question comes next. Read QUESTIONS.md first "
+                      "(/_kit/QUESTIONS.md on the server). The first call, on a new page name, takes "
+                      "{:title :intro :questions [...]}; later calls take {:questions [...]}. The questions are checked "
+                      "together with those already sent, and applied all or none; a refusal names each problem. "
+                      "Returns {url, version, added}: each new question's number and option labels, as the reader sees "
+                      "them. Then check_page and `html-channel wait`, which also wakes you with status answer.")
+    :inputSchema {:type "object"
+                  :properties {:page page-arg :session session-arg
+                               :edn {:type "string" :description "The questions, as EDN text (QUESTIONS.md)."}}
+                  :required ["page" "edn"]}}])
 
 ;; ---- JSON-RPC --------------------------------------------------------------
 
@@ -227,6 +246,7 @@
          "check_page" (check-page ctx arguments)
          "export_page" (export-page ctx arguments)
          "answer_asks" (answer-asks ctx arguments)
+         "send_questions" (send-questions ctx arguments)
          (throw (ex-info (str "unknown tool " name) {}))))
       (catch InterruptedException e (throw e))
       (catch Exception e

@@ -7,6 +7,7 @@
             [html-channel.events-test]
             [html-channel.export-test]
             [html-channel.mcp-test]
+            [html-channel.questions-test]
             [html-channel.registry-test]
             [html-channel.server-test]
             [html-channel.store-test]
@@ -22,6 +23,7 @@
                                           'html-channel.events-test
                                           'html-channel.export-test
                                           'html-channel.mcp-test
+                                          'html-channel.questions-test
                                           'html-channel.store-test
                                           'html-channel.registry-test
                                           'html-channel.server-test

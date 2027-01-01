@@ -50,10 +50,10 @@ return `${u_2??''}${"/"}`};
 
 };
 var remote_of = function (web) {
-const G__26_1 = web;
-if ((G__26_1 == null)) {
+const G__28_1 = web;
+if ((G__28_1 == null)) {
 return null} else {
-return G__26_1.replace(/\/blob\/[^/]+\/?$/, "")};
+return G__28_1.replace(/\/blob\/[^/]+\/?$/, "")};
 
 };
 var meta_fields = function (content) {
@@ -126,16 +126,16 @@ const m_2 = temp__23314__auto___1;
 const path_3 = decoded(m_2[2]);
 if (squint_core.truth_(((squint_core.truth_(path_3)) ? (squint_core.not(path_3.startsWith("/"))) : (path_3)))) {
 return ({"repo": m_2[1], "path": path_3, "start": (() => {
-const G__27_4 = m_2[3];
-if ((G__27_4 == null)) {
+const G__29_4 = m_2[3];
+if ((G__29_4 == null)) {
 return null} else {
-return parseInt(G__27_4, 10)};
+return parseInt(G__29_4, 10)};
 
 })(), "end": (() => {
-const G__28_5 = m_2[4];
-if ((G__28_5 == null)) {
+const G__30_5 = m_2[4];
+if ((G__30_5 == null)) {
 return null} else {
-return parseInt(G__28_5, 10)};
+return parseInt(G__30_5, 10)};
 
 })()});
 };
@@ -158,10 +158,10 @@ return ref_2;
 };
 var read_json = function (k) {
 try{
-const G__29_1 = localStorage.getItem(k);
-if ((G__29_1 == null)) {
+const G__31_1 = localStorage.getItem(k);
+if ((G__31_1 == null)) {
 return null} else {
-return JSON.parse(G__29_1)};
+return JSON.parse(G__31_1)};
 }
 catch(__2){
 return null;
@@ -340,11 +340,11 @@ return squint_core.conj(squint_core.vec(squint_core.remove((function (_PERCENT_1
 return same_repo_QMARK_(_PERCENT_1, repo);
 
 }), records)), (() => {
-const G__30_9 = ({"name": squint_core.get(repo, "name"), "root": squint_core.get(repo, "root"), "savedRoot": squint_core.get(squint_core.get(s_1, "roots"), squint_core.get(repo, "name"))});
-const G__30_10 = ((squint_core.truth_(squint_core.get(repo, "remote"))) ? (({...G__30_9,["remote"]:squint_core.get(repo, "remote")})) : (G__30_9));
+const G__32_9 = ({"name": squint_core.get(repo, "name"), "root": squint_core.get(repo, "root"), "savedRoot": squint_core.get(squint_core.get(s_1, "roots"), squint_core.get(repo, "name"))});
+const G__32_10 = ((squint_core.truth_(squint_core.get(repo, "remote"))) ? (({...G__32_9,["remote"]:squint_core.get(repo, "remote")})) : (G__32_9));
 if (squint_core.truth_(web_6)) {
-return squint_core.assoc(G__30_10, "savedWeb", web_6)} else {
-return G__30_10};
+return squint_core.assoc(G__32_10, "savedWeb", web_6)} else {
+return G__32_10};
 
 })());
 
@@ -367,8 +367,8 @@ return encodeURIComponent(seg)};
 })).join("/");
 
 };
-var vscode_url = function (root, p__31) {
-const map___1_3 = p__31;
+var vscode_url = function (root, p__33) {
+const map___1_3 = p__33;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const path_5 = squint_core.get(map___1_4, "path");
 const start_6 = squint_core.get(map___1_4, "start");
@@ -376,8 +376,8 @@ const abs_7 = `${root??''}${"/"}${path_5??''}`;
 return `${"vscode://file"}${((squint_core.truth_(abs_7.startsWith("/"))) ? (null) : ("/"))??''}${encode_path(abs_7)??''}${((squint_core.truth_(start_6)) ? (`${":"}${start_6??''}${":1"}`) : (null))??''}`;
 
 };
-var github_url = function (web, p__32) {
-const map___1_3 = p__32;
+var github_url = function (web, p__34) {
+const map___1_3 = p__34;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const path_5 = squint_core.get(map___1_4, "path");
 const start_6 = squint_core.get(map___1_4, "start");
@@ -392,8 +392,8 @@ return github_url(web_1, ref)} else {
 return vscode_url(squint_core.get(squint_core.get(s, "roots"), squint_core.get(ref, "repo")), ref)};
 
 };
-var copy_text = function (s, p__33) {
-const map___1_3 = p__33;
+var copy_text = function (s, p__35) {
+const map___1_3 = p__35;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const repo_5 = squint_core.get(map___1_4, "repo");
 const path_6 = squint_core.get(map___1_4, "path");
@@ -401,8 +401,8 @@ const start_7 = squint_core.get(map___1_4, "start");
 return `${squint_core.get(squint_core.get(s, "roots"), repo_5)??''}${"/"}${path_6??''}${((squint_core.truth_(start_7)) ? (`${":"}${start_7??''}`) : (null))??''}`;
 
 };
-var label = function (p__34) {
-const map___1_3 = p__34;
+var label = function (p__36) {
+const map___1_3 = p__36;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const repo_5 = squint_core.get(map___1_4, "repo");
 const path_6 = squint_core.get(map___1_4, "path");
@@ -427,7 +427,7 @@ return null;
 
 };
 var el_BANG_ = /* @__PURE__ */ (() => {
-const impl39_1 = (function (tag, attrs, children) {
+const impl41_1 = (function (tag, attrs, children) {
 const e_2 = document.createElement(tag);
 for (let G__3 of squint_core.iterable(Object.entries(attrs))) {
 const vec___4_7 = G__3;
@@ -442,13 +442,13 @@ e_2.append(c_11)
 return e_2;
 
 });
-const f35 = (function (arg36, arg37, ...rest38) {
+const f37 = (function (arg38, arg39, ...rest40) {
 const self__23546__auto___12 = this;
-return impl39_1.call(self__23546__auto___12, arg36, arg37, (((rest38.length === 0)) ? (null) : (rest38)));
+return impl41_1.call(self__23546__auto___12, arg38, arg39, (((rest40.length === 0)) ? (null) : (rest40)));
 
 });
-(f35["squint$lang$variadic"] = impl39_1);
-return f35;
+(f37["squint$lang$variadic"] = impl41_1);
+return f37;
 
 })();
 var format_name = function (f) {
@@ -580,8 +580,8 @@ return el_BANG_("a", ({"class": "hc-src-link", "data-src": src, "data-src-linked
 };
 var last_decoration_id = squint_core.atom(0);
 var block_of = function (el) {
-const G__40_1 = el.localName;
-switch (G__40_1) {case "pre":
+const G__42_1 = el.localName;
+switch (G__42_1) {case "pre":
 return el;
 
 break;
@@ -604,10 +604,10 @@ return n;
 });
 const block_3 = block_of(el);
 const page_link_4 = (() => {
-const G__41_5 = el.parentElement;
-if ((G__41_5 == null)) {
+const G__43_5 = el.parentElement;
+if ((G__43_5 == null)) {
 return null} else {
-return G__41_5.closest("a")};
+return G__43_5.closest("a")};
 
 })();
 el.setAttribute("data-src-id", id_1);
@@ -681,10 +681,10 @@ return false;
 var link_within_BANG_ = function (root) {
 const sel_1 = "[data-src]:not([data-src-linked])";
 const els_2 = (() => {
-const G__42_3 = Array.from(root.querySelectorAll(sel_1));
+const G__44_3 = Array.from(root.querySelectorAll(sel_1));
 if (squint_core.truth_(root.matches(sel_1))) {
-return G__42_3.concat([root])} else {
-return G__42_3};
+return G__44_3.concat([root])} else {
+return G__44_3};
 
 })();
 return (squint_core.count(squint_core.filter(squint_core.identity, squint_core.mapv(link_BANG_, els_2))) > 0);
@@ -759,10 +759,10 @@ return sources();
 var after_morph_BANG_ = function () {
 const repos_1 = read_repos(squint_core.get(squint_core.deref(state), "report!"));
 if (!squint_core._EQ_(JSON.stringify(repos_1), JSON.stringify(squint_core.get(squint_core.deref(state), "repos")))) {
-const G__43_2 = squint_core.get(squint_core.deref(state), "bar");
-if ((G__43_2 == null)) {
+const G__45_2 = squint_core.get(squint_core.deref(state), "bar");
+if ((G__45_2 == null)) {
 } else {
-G__43_2.remove()};
+G__45_2.remove()};
 squint_core.swap_BANG_(state, squint_core.assoc, "repos", repos_1, "bar", null)};
 link_within_BANG_(document.body);
 return refresh_hrefs_BANG_();

@@ -11,6 +11,7 @@ Its "Choosing a representation" and "Choosing a control" tables say which form f
 [example.html](example.html) is a worked page that uses every form and control. Read it before writing your first page.
 Your page may use JavaScript to render things, but answers go only through its `data-decision` controls.
 To draw a statechart (modes and the events between them, which the reader drives), also read [STATECHART.md](STATECHART.md).
+To ask questions where an answer decides which one comes next, read [QUESTIONS.md](QUESTIONS.md): you send them as data (`send_questions`, or `html-channel questions`) instead of writing the page.
 To explain a topic in depth with instruments the reader drives, also read [EXPLORABLE.md](EXPLORABLE.md)
 and the [patterns](patterns/) it points to; [example-explorable.html](example-explorable.html) is one long worked page.
 

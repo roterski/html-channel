@@ -39,6 +39,19 @@ import * as tiers from './decide/tiers.mjs';
 import * as decide_DOT_tiers from './decide/tiers.mjs';
 import * as viz from './decide/viz.mjs';
 import * as decide_DOT_viz from './decide/viz.mjs';
+var rescan_BANG_ = async function (root) {
+(await viz.render_within_BANG_(core.report_error_BANG_, root));
+(await diff.render_within_BANG_(core.report_error_BANG_, root));
+return (await highlight.highlight_within_BANG_(core.report_error_BANG_, root));
+
+};
+var draw_questions_BANG_ = async function (eff) {
+const interview_1 = (await import("./decide/interview.mjs"));
+return (await interview_1.start_BANG_(({"rescan!": rescan_BANG_, "decisions": squint_core.get(eff, "decisions")})));
+
+};
+if (squint_core.truth_(document.querySelector("[data-interview]"))) {
+core.fill_page_with_BANG_(draw_questions_BANG_)};
 core.start_BANG_((() => {
 const temp__23255__auto___1 = offline.share_meta();
 if (squint_core.truth_(temp__23255__auto___1)) {
@@ -63,12 +76,6 @@ explore.start_BANG_(core.report_error_BANG_);
 code_links.start_BANG_(core.report_error_BANG_);
 diff.start_BANG_(core.report_error_BANG_);
 highlight.start_BANG_(core.report_error_BANG_);
-var rescan_BANG_ = async function (root) {
-(await viz.render_within_BANG_(core.report_error_BANG_, root));
-(await diff.render_within_BANG_(core.report_error_BANG_, root));
-return (await highlight.highlight_within_BANG_(core.report_error_BANG_, root));
-
-};
 asks.start_BANG_(({"report!": core.report_error_BANG_, "rescan!": rescan_BANG_}));
 reserved.start_BANG_(core.report_error_BANG_);
 var after_morph_BANG_ = async function () {
@@ -102,4 +109,4 @@ return and_31};
 })())) {
 probe.start_BANG_(core.report_error_BANG_)};
 
-export { rescan_BANG_, after_morph_BANG_ }
+export { rescan_BANG_, draw_questions_BANG_, after_morph_BANG_ }

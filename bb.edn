@@ -1,5 +1,7 @@
 {:paths ["src" "resources"]
  :min-bb-version "1.13.220"
+ ;; as in deps.edn, which bbin reads; `bb build` compiles the kit's part from the same commit
+ :deps {path-dependent/path-dependent {:local/root "../path-dependent"}}
  :bbin/bin {html-channel {:main-opts ["-m" "html-channel.cli"]}}
 
  :tasks
@@ -26,13 +28,21 @@
 
   build {:doc "Compile runtime/ -> resources/html_channel/kit/; copy CONVENTION.md and the skill (needs `npm i` once)"
          :requires ([babashka.fs :as fs]
+                    [clojure.java.io :as io]
                     [clojure.string :as str])
-         :task (let [kit "resources/html_channel/kit"]
+         :task (let [kit "resources/html_channel/kit"
+                     ;; what runs in a page of path-dependent, from the version in :deps
+                     lib "build/lib"]
                  (fs/delete-tree "build")
+                 (fs/create-dirs (fs/path lib "path_dependent"))
+                 (doseq [ns ["engine" "growth" "input" "ops" "template" "types" "visit"]
+                         :let [file (str "path_dependent/" ns ".cljc")]]
+                   (spit (fs/file lib file) (slurp (io/resource file))))
                  ;; sorted: squint's gensym counter runs across files, so compile order shows in the output,
                  ;; and glob order differs by filesystem (CI diffs the committed build)
-                 (apply shell "npx squint compile --paths runtime --output-dir build"
-                        (sort (map str (fs/glob "runtime" "**.cljs"))))
+                 (apply shell "npx squint compile --paths runtime build/lib --output-dir build"
+                        (concat (sort (map str (fs/glob "runtime" "**.cljs")))
+                                (sort (map str (fs/glob lib "**.cljc")))))
                  (fs/delete-tree kit)
                  ;; make modules self-contained: point each at the local copy of squint core
                  (doseq [f (fs/glob "build" "**.mjs")
@@ -41,21 +51,31 @@
                                core (str (if (zero? depth) "./" (apply str (repeat depth "../"))) "squint-core.js")
                                out (fs/path kit rel)]]
                    (fs/create-dirs (fs/parent out))
-                   (spit (fs/file out) (str/replace (slurp (fs/file f)) "'squint-cljs/core.js'" (str "'" core "'"))))
+                   (spit (fs/file out) (-> (slurp (fs/file f))
+                                           (str/replace "'squint-cljs/core.js'" (str "'" core "'"))
+                                           ;; the namespaces besides core that path-dependent uses
+                                           (str/replace "'squint-cljs/src/squint/"
+                                                        (str "'" (str/replace core "squint-core.js" "squint-"))))))
                  (fs/copy "node_modules/squint-cljs/src/squint/core.js" (fs/path kit "squint-core.js"))
+                 (doseq [ns ["set" "string" "walk"]]
+                   (spit (fs/file kit (str "squint-" ns ".js"))
+                         (-> (slurp (str "node_modules/squint-cljs/src/squint/" ns ".js"))
+                             (str/replace "'./core.js'" "'./squint-core.js'")
+                             (str/replace "'squint-cljs/core.js'" "'./squint-core.js'"))))
                  (fs/copy "runtime/decide.css" (fs/path kit "decide.css"))
                  (fs/copy "runtime/boot.js" (fs/path kit "boot.js"))
                  (fs/copy "runtime/frame.js" (fs/path kit "frame.js"))
                  ;; libraries the kit serves itself, so pages with code render without network access:
                  ;; jsdiff as jsdelivr serves it (html-channel export inlines it), Shiki as `bb vendor` builds it
                  (fs/copy-tree "runtime/vendor" (fs/path kit "vendor"))
-                 (doseq [doc ["CONVENTION.md" "EXPLORABLE.md" "STATECHART.md"]
+                 (doseq [doc ["CONVENTION.md" "EXPLORABLE.md" "STATECHART.md" "QUESTIONS.md"]
                          dest ["resources/html_channel" "skill/html-channel"]]
                    (fs/create-dirs dest)
                    (fs/copy doc (fs/path dest doc) {:replace-existing true}))
                  ;; agents fetch EXPLORABLE.md from the server, like example.html
                  (fs/copy "EXPLORABLE.md" (fs/path kit "EXPLORABLE.md"))
                  (fs/copy "STATECHART.md" (fs/path kit "STATECHART.md"))
+                 (fs/copy "QUESTIONS.md" (fs/path kit "QUESTIONS.md"))
                  ;; the demo doubles as the worked example agents read: served at /_kit/example.html, shipped in the skill
                  (doseq [dest [(fs/path kit "example.html") "skill/html-channel/example.html"]]
                    (fs/copy "examples/demo/cache-layer-review.html" dest {:replace-existing true}))
@@ -77,10 +97,14 @@
                  (fs/copy-tree "skill" "plugin/skills")
                  (println "built" kit))}
 
-  test {:doc "Unit tests, then browser and MCP end-to-end tests (needs .venv with playwright)"
-        :requires ([babashka.fs :as fs])
+  unit {:doc "Unit tests"
+        :requires ([babashka.classpath :as cp]
+                   [babashka.fs :as fs])
         ;; HTML_CHANNEL_HOME: a registry of the run's own, so no unit test registers a root in yours
-        :task (do (shell {:extra-env {"HTML_CHANNEL_HOME" (str (fs/create-temp-dir {:prefix "html-channel-unit-"}))}}
-                         "bb -cp src:resources:test -m html-channel.test-runner")
-                  (doseq [t ["test/e2e.py" "test/takeover.py" "test/mcp_e2e.py" "test/revisions.py" "test/rich.py" "test/explorable.py" "test/frame.py" "test/frame_state.py" "test/code_links.py" "test/statechart.py" "test/highlight.py" "test/diff.py" "test/answer_state.py" "test/moot.py" "test/offline.py" "test/asks.py" "test/morph.py" "test/live.py" "test/choices.py"]]
+        :task (shell {:extra-env {"HTML_CHANNEL_HOME" (str (fs/create-temp-dir {:prefix "html-channel-unit-"}))}}
+                     "bb -cp" (str (cp/get-classpath) ":test") "-m" "html-channel.test-runner")}
+
+  test {:doc "Unit tests, then browser and MCP end-to-end tests (needs .venv with playwright)"
+        :depends [unit]
+        :task (do (doseq [t ["test/e2e.py" "test/takeover.py" "test/mcp_e2e.py" "test/revisions.py" "test/rich.py" "test/explorable.py" "test/frame.py" "test/frame_state.py" "test/code_links.py" "test/statechart.py" "test/highlight.py" "test/diff.py" "test/answer_state.py" "test/moot.py" "test/offline.py" "test/asks.py" "test/morph.py" "test/live.py" "test/choices.py" "test/questions.py"]]
                     (shell ".venv/bin/python" t)))}}}

@@ -1,1 +1,4 @@
-{:paths ["src" "resources"]}
+{:paths ["src" "resources"]
+ ;; path-dependent isn't on GitHub yet: the checkout next to this one. Once it is:
+ ;; {:git/url "https://github.com/roterski/path-dependent" :git/sha "<commit>"}, here and in bb.edn
+ :deps {path-dependent/path-dependent {:local/root "../path-dependent"}}}

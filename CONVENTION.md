@@ -15,6 +15,9 @@ Writing a page that explains a topic in depth, with instruments the reader drive
 Drawing a statechart, a chart of modes and the events between them that the reader drives? Also read `/_kit/STATECHART.md`
 (`STATECHART.md` next to this file in the skill).
 
+Asking questions where an answer decides which question comes next? Read `/_kit/QUESTIONS.md`
+(`QUESTIONS.md` next to this file in the skill): you send such questions as data, and the kit draws the page.
+
 ## Where pages live
 
 ```
@@ -569,6 +572,8 @@ A decision page may offer **Deeper** buttons, `<button data-deeper="TARGET">`, w
 A click ends the wait with `status: "deeper"` and the requested targets in `deeper`.
 Rewrite the page with those targets expanded, start a new wait, and give the user the URL again in the final message.
 
+**Questions pages** ask questions that depend on each other, one after another. A command writes them, and `wait` also exits on the answers you marked; see QUESTIONS.md.
+
 **Report-only pages** just present output. They have no Done button, and the agent doesn't wait on them.
 
 ## Checking a page
@@ -652,6 +657,7 @@ Answers a reader downloaded instead come as a file (see Answering without the se
 
 In this example, `notes` has `rev` 1, which is lower than the page's `rev` 2. That means the answer was carried over and not re-confirmed: its question changed after it was given, or it sits in no `data-question` container.
 Error kinds are `load` (a script, stylesheet or image failed to load), `js` (an uncaught error), `viz` (a block didn't render), `undeclared`, `code-link` (a malformed repo meta or code reference), `statechart` (a statechart definition problem, see STATECHART.md), `highlight` (code with no or an unknown language, or the highlighter didn't load), `diff` (a diff that didn't render, or hunk choices without a unique ID), `moot` (a problem in the link list, see Moot), `ask` (a question without a container, an answer whose anchor isn't on the page, see Asking in place), `reserved-id` (a control using a reserved id, see Controls), `attr` (a malformed kit attribute, or one naming an ID no control answers, see Kit attributes), `live` (a live region naming an ID no control answers, see Live regions), `choice` (a mistake in a multi-choice, a ranking or a rating, see Several answers) and `morph` (a revision taken in place left a control showing the wrong answer, or didn't apply, see Revising a page).
+Questions pages add `questions` (an addition or a question's evidence didn't draw).
 Explorable pages add `explorable`; explorable pages and pages with a statechart add `inert`, `unprobed` and `probe-cut-off` (see EXPLORABLE.md).
 During `check_page`, `dialog` means the page called `alert()`, `confirm()` or `prompt()`, which would interrupt the reader.
 `check_page` adds `no-reporter` when the page never loaded `/_kit/boot.js`: then no other error could have been seen.

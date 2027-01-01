@@ -3,6 +3,8 @@ import * as picks from './picks.mjs';
 import * as decide_DOT_picks from './picks.mjs';
 var transport = squint_core.atom(null);
 var state = squint_core.atom(({"online": null, "queue": [], "flushing": null, "rev": null, "carried": []}));
+var answer_context_keys = ["wording", "place", "skipped", "outcomes"];
+var kept_keys = squint_core.into(["value", "rev", "at"], answer_context_keys);
 var answers = squint_core.atom(({}));
 var request_ids = (new Set (["deeper", "ask"]));
 var els_for = function (id) {
@@ -95,11 +97,11 @@ return [];
 };
 var report_error_BANG_ = function (kind, message, source) {
 const temp__23255__auto___1 = (() => {
-const G__44_2 = window;
-const G__44_3 = (((G__44_2 == null)) ? (null) : (G__44_2.htmlChannel));
-if ((G__44_3 == null)) {
+const G__46_2 = window;
+const G__46_3 = (((G__46_2 == null)) ? (null) : (G__46_2.htmlChannel));
+if ((G__46_3 == null)) {
 return null} else {
-return G__44_3.reportError};
+return G__46_3.reportError};
 
 })();
 if (squint_core.truth_(temp__23255__auto___1)) {
@@ -134,8 +136,8 @@ return mark_BANG_(id_9, s);
 };
 
 });
-const G__45_11 = outcome_7;
-switch (G__45_11) {case "saved":
+const G__47_11 = outcome_7;
+switch (G__47_11) {case "saved":
 settled_BANG__10("saved");
 continue;
 
@@ -167,10 +169,10 @@ return p_3;
 
 };
 var remove_clear_button_BANG_ = function () {
-const G__46_1 = document.getElementById("decide-clear-carried");
-if ((G__46_1 == null)) {
+const G__48_1 = document.getElementById("decide-clear-carried");
+if ((G__48_1 == null)) {
 return null} else {
-return G__46_1.remove()};
+return G__48_1.remove()};
 
 };
 var uncarry_BANG_ = function (id) {
@@ -192,7 +194,7 @@ return squint_core.swap_BANG_(answer_listeners, squint_core.conj, f);
 
 };
 var call_listener_BANG_ = /* @__PURE__ */ (() => {
-const impl50_1 = (function (f, args) {
+const impl52_1 = (function (f, args) {
 try{
 return squint_core.apply(f, args);
 }
@@ -208,13 +210,13 @@ return e_2};
 ;
 
 });
-const f47 = (function (arg48, ...rest49) {
+const f49 = (function (arg50, ...rest51) {
 const self__23546__auto___5 = this;
-return impl50_1.call(self__23546__auto___5, arg48, (((rest49.length === 0)) ? (null) : (rest49)));
+return impl52_1.call(self__23546__auto___5, arg50, (((rest51.length === 0)) ? (null) : (rest51)));
 
 });
-(f47["squint$lang$variadic"] = impl50_1);
-return f47;
+(f49["squint$lang$variadic"] = impl52_1);
+return f49;
 
 })();
 var answers_shown_BANG_ = function () {
@@ -230,13 +232,13 @@ var on_record_BANG_ = function (f) {
 return squint_core.swap_BANG_(record_listeners, squint_core.conj, f);
 
 };
-var record_BANG_ = function (id, value) {
+var record_BANG_ = function (id, value, context) {
 uncarry_BANG_(id);
-const entry_1 = ({"page": squint_core.get(squint_core.deref(transport), "page"), "id": id, "value": value, "rev": squint_core.get(squint_core.deref(state), "rev"), "at": (new Date()).toISOString()});
+const entry_1 = squint_core.merge(({"page": squint_core.get(squint_core.deref(transport), "page"), "id": id, "value": value, "rev": squint_core.get(squint_core.deref(state), "rev"), "at": (new Date()).toISOString()}), context);
 squint_core.swap_BANG_(state, squint_core.update, "queue", squint_core.conj, entry_1);
 if (squint_core.truth_(request_ids.has(id))) {
 } else {
-squint_core.swap_BANG_(answers, squint_core.assoc, id, ({"value": value, "rev": entry_1["rev"], "at": entry_1["at"]}))};
+squint_core.swap_BANG_(answers, squint_core.assoc, id, squint_core.select_keys(entry_1, kept_keys))};
 mirror_queue_BANG_();
 mark_BANG_(id, "pending");
 for (let G__2 of squint_core.iterable(squint_core.deref(record_listeners))) {
@@ -253,8 +255,8 @@ return squint_core.swap_BANG_(done_report_reads, squint_core.conj, [id, read]);
 
 };
 var done_reports = function () {
-return squint_core.reduce((function (m, p__51) {
-const vec___1_4 = p__51;
+return squint_core.reduce((function (m, p__53) {
+const vec___1_4 = p__53;
 const id_5 = squint_core.nth(vec___1_4, 0, null);
 const read_6 = squint_core.nth(vec___1_4, 1, null);
 const v_7 = read_6();
@@ -273,6 +275,11 @@ const v_7 = squint_core.nth(vec___2_5, 1, null);
 record_BANG_(id_6, v_7)
 }
 return null;
+
+};
+var done_context = squint_core.atom(null);
+var add_to_done_BANG_ = function (context_of) {
+return squint_core.reset_BANG_(done_context, context_of);
 
 };
 var el_value = function (el) {
@@ -366,7 +373,7 @@ for (let G__1 of squint_core.iterable(Object.entries(decisions))) {
 const vec___2_5 = G__1;
 const id_6 = squint_core.nth(vec___2_5, 0, null);
 const entry_7 = squint_core.nth(vec___2_5, 1, null);
-squint_core.swap_BANG_(answers, squint_core.assoc, id_6, squint_core.select_keys(entry_7, ["value", "rev", "at"]))
+squint_core.swap_BANG_(answers, squint_core.assoc, id_6, squint_core.select_keys(entry_7, kept_keys))
 };
 const carried_8 = squint_core.atom([]);
 for (let G__9 of squint_core.iterable(Object.entries(decisions))) {
@@ -489,7 +496,7 @@ b_8.classList.remove("chosen")
 btn_3.classList.add("chosen");
 if (((("status" === id_4)) && (("done" === btn_3.dataset.choice)))) {
 record_done_reports_BANG_()};
-return record_BANG_(id_4, btn_3.dataset.choice);
+return record_BANG_(id_4, btn_3.dataset.choice, ((squint_core.truth_(((("status" === id_4)) && (squint_core.deref(done_context))))) ? (squint_core.deref(done_context)()) : (null)));
 };
 } else {
 const temp__23255__auto___9 = t_1.closest("button[data-clear]");
@@ -549,7 +556,7 @@ show_value_BANG_(el_7, squint_core.get(entry_4, "value"))
 squint_core.swap_BANG_(state, squint_core.update, "queue", squint_core.conj, entry_4);
 if (squint_core.truth_(request_ids.has(id_5))) {
 } else {
-squint_core.swap_BANG_(answers, squint_core.assoc, id_5, squint_core.select_keys(entry_4, ["value", "rev", "at"]))};
+squint_core.swap_BANG_(answers, squint_core.assoc, id_5, squint_core.select_keys(entry_4, kept_keys))};
 mark_BANG_(id_5, "pending")
 };
 mirror_queue_BANG_();
@@ -560,10 +567,10 @@ return answers_shown_BANG_();
 var claim_lock_hold_ms = 250;
 var claim_orphaned_queues_once_BANG_ = async function () {
 const temp__23255__auto___1 = (await (async () => {
-const G__52_2 = navigator;
-if ((G__52_2 == null)) {
+const G__54_2 = navigator;
+if ((G__54_2 == null)) {
 return null} else {
-return G__52_2.locks};
+return G__54_2.locks};
 
 })());
 if (squint_core.truth_(temp__23255__auto___1)) {
@@ -593,10 +600,29 @@ var on_loaded_BANG_ = function (f) {
 return squint_core.swap_BANG_(loaded_listeners, squint_core.conj, f);
 
 };
+var page_filler = squint_core.atom(null);
+var fill_page_with_BANG_ = function (fill) {
+return squint_core.reset_BANG_(page_filler, fill);
+
+};
+var filled_QMARK_ = async function (eff) {
+if ((squint_core.deref(page_filler) == null)) {
+return true} else {
+if (squint_core.truth_(squint_core.get(squint_core.deref(state), "filling"))) {
+return false} else {
+if ("else") {
+squint_core.swap_BANG_(state, squint_core.assoc, "filling", true);
+(await squint_core.deref(page_filler)(eff));
+return true;
+} else {
+return null}}};
+
+};
 var load_BANG_ = async function () {
 const temp__23314__auto___1 = (await squint_core.get(squint_core.deref(transport), "load")());
 if (squint_core.truth_(temp__23314__auto___1)) {
 const eff_2 = temp__23314__auto___1;
+if (squint_core.truth_((await filled_QMARK_(eff_2)))) {
 const rev_3 = (await (async () => {
 const or_4_5 = squint_core.get(squint_core.deref(transport), "page-rev");
 if (squint_core.truth_(or_4_5)) {
@@ -618,6 +644,7 @@ const f_9 = G__8;
 call_listener_BANG_(f_9)
 }
 return null;
+};
 };
 
 };
@@ -717,4 +744,4 @@ return setInterval(check_BANG_, poll_ms);
 
 };
 
-export { restore_BANG_, orphaned_entries_BANG_, restore_within_BANG_, transport, check_BANG_, done_reports, call_listener_BANG_, poll_ms, tab_id, show_value_BANG_, record_control_BANG_, els_for, claim_lock_hold_ms, answers_shown_BANG_, uncarry_BANG_, mark_BANG_, clear_BANG_, save_early_answers_BANG_, report_on_done_BANG_, on_click, record_done_reports_BANG_, el_value, being_typed_in_QMARK_, insert_clear_button_BANG_, record_listeners, on_record_BANG_, report_error_BANG_, answers, poll_listeners, orphan_after_ms, start_BANG_, queue_key_prefix, report_only_ids, done_report_reads, reload_answers_BANG_, set_revision_BANG_, show_online_BANG_, on_poll_BANG_, set_online_BANG_, claim_orphaned_queues_BANG_, request_ids, record_BANG_, state, loaded_listeners, on_loaded_BANG_, on_change, remove_clear_button_BANG_, queue_key, flush_BANG_, typed_input_types, clear_carried_BANG_, mirror_queue_BANG_, checked_by_QMARK_, show_answers_BANG_, show_entry_BANG_, answer_listeners, on_answers_shown_BANG_, shown_mismatches, record_from_page_BANG_, load_BANG_, claim_orphaned_queues_once_BANG_, show_deeper_BANG_, send_queue_BANG_ }
+export { restore_BANG_, orphaned_entries_BANG_, restore_within_BANG_, transport, check_BANG_, done_reports, call_listener_BANG_, poll_ms, tab_id, show_value_BANG_, record_control_BANG_, els_for, claim_lock_hold_ms, fill_page_with_BANG_, filled_QMARK_, add_to_done_BANG_, answers_shown_BANG_, uncarry_BANG_, mark_BANG_, clear_BANG_, save_early_answers_BANG_, report_on_done_BANG_, on_click, record_done_reports_BANG_, el_value, being_typed_in_QMARK_, insert_clear_button_BANG_, record_listeners, answer_context_keys, on_record_BANG_, report_error_BANG_, answers, poll_listeners, orphan_after_ms, start_BANG_, queue_key_prefix, report_only_ids, done_report_reads, reload_answers_BANG_, set_revision_BANG_, page_filler, show_online_BANG_, on_poll_BANG_, set_online_BANG_, claim_orphaned_queues_BANG_, request_ids, record_BANG_, state, loaded_listeners, on_loaded_BANG_, on_change, remove_clear_button_BANG_, queue_key, flush_BANG_, typed_input_types, clear_carried_BANG_, mirror_queue_BANG_, checked_by_QMARK_, show_answers_BANG_, kept_keys, show_entry_BANG_, answer_listeners, on_answers_shown_BANG_, shown_mismatches, record_from_page_BANG_, load_BANG_, claim_orphaned_queues_once_BANG_, show_deeper_BANG_, send_queue_BANG_, done_context }

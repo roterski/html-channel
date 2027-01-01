@@ -275,12 +275,7 @@ const panel_6 = squint_core.get(map___2_5, "panel");
 const toggle_7 = squint_core.get(map___2_5, "toggle");
 panel_6.hidden = squint_core.not(open_QMARK_);
 if (squint_core.truth_(toggle_7)) {
-toggle_7.setAttribute("aria-expanded", `${open_QMARK_??''}`)};
-if (squint_core.truth_(open_QMARK_)) {
-const G__14_8 = panel_6.querySelector(".hc-ask-text");
-if ((G__14_8 == null)) {
-return null} else {
-return G__14_8.focus()};
+return toggle_7.setAttribute("aria-expanded", `${open_QMARK_??''}`);
 };
 };
 
@@ -288,7 +283,14 @@ return G__14_8.focus()};
 var new_toggle = function (anchor, panel) {
 const b_1 = el_BANG_("button", ({"type": "button", "class": "hc-ask-toggle", "aria-expanded": "false", "aria-label": `${"More about "}${label_of(anchor)??''}`}), "more…");
 b_1.addEventListener("click", (function (_) {
-return set_open_BANG_(anchor, panel.hidden);
+const open_QMARK__2 = panel.hidden;
+set_open_BANG_(anchor, open_QMARK__2);
+if (squint_core.truth_(open_QMARK__2)) {
+const G__14_3 = panel.querySelector(".hc-ask-text");
+if ((G__14_3 == null)) {
+return null} else {
+return G__14_3.focus()};
+};
 
 }));
 return b_1;
@@ -336,37 +338,70 @@ return null}}}};
 ;
 
 };
-var add_fold_BANG_ = function (anchor, container, option) {
-if (squint_core.truth_(folds.has(anchor))) {
-return null} else {
+var new_fold_BANG_ = function (anchor) {
 labels.set(anchor, label_of(anchor));
 const share_QMARK__1 = squint_core.get(squint_core.deref(state), "share?");
 const thread_2 = el_BANG_("div", ({"class": "hc-ask-thread"}));
 const panel_3 = el_BANG_("div", ({"class": "hc-ask", "data-ask-panel": anchor}), thread_2);
 const toggle_4 = ((squint_core.truth_(share_QMARK__1)) ? (null) : (new_toggle(anchor, panel_3)));
-const slot_5 = document.querySelector(`${"[data-ask-slot=\""}${CSS.escape(anchor)??''}${"\"]"}`);
 if (squint_core.truth_(share_QMARK__1)) {
-panel_3.hidden = true} else {
-panel_3.append(ask_form(anchor), el_BANG_("div", ({"class": "hc-ask-closed-note"}), "Done was clicked, so the agent isn't waiting: ask in chat."));
-panel_3.hidden = true};
-if (squint_core.not(option)) {
-if (squint_core.truth_(toggle_4)) {
-container.append(el_BANG_("div", ({"class": "hc-ask-bar"}), toggle_4))};
-container.append(panel_3)} else {
-const host_6 = ((("BUTTON" === option.tagName)) ? (option) : (radio_label(option)));
-if (squint_core.truth_(toggle_4)) {
-host_6.after(toggle_4)};
-if (squint_core.truth_(slot_5)) {
-slot_5.append(panel_3)} else {
-after_option_line(panel_3, host_6, ((squint_core.truth_(container)) ? (container) : (document.body)))}};
+} else {
+panel_3.append(ask_form(anchor), el_BANG_("div", ({"class": "hc-ask-closed-note"}), "Done was clicked, so the agent isn't waiting: ask in chat."))};
+panel_3.hidden = true;
 folds.set(anchor, ({"panel": panel_3, "thread": thread_2, "toggle": toggle_4}));
+return folds.get(anchor);
+
+};
+var named_fold_BANG_ = function (anchor, label) {
+labels.set(anchor, label);
+const map___1_3 = (() => {
+const or_4_5 = folds.get(anchor);
+if (squint_core.truth_(or_4_5)) {
+return or_4_5} else {
+return new_fold_BANG_(anchor)};
+
+})();
+const map___1_6 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
+const fold_7 = map___1_6;
+const panel_8 = squint_core.get(map___1_6, "panel");
+const toggle_9 = squint_core.get(map___1_6, "toggle");
+const G__15_10 = toggle_9;
+if ((G__15_10 == null)) {
+} else {
+G__15_10.setAttribute("aria-label", `${"More about "}${label??''}`)};
+const temp__23314__auto___11 = panel_8.querySelector(".hc-ask-text");
+if (squint_core.truth_(temp__23314__auto___11)) {
+const text_12 = temp__23314__auto___11;
+text_12.setAttribute("placeholder", `${"Ask about "}${label??''}${"…"}`);
+text_12.setAttribute("aria-label", `${"Your question about "}${label??''}`)};
+return fold_7;
+
+};
+var add_fold_BANG_ = function (anchor, container, option) {
+if (squint_core.truth_(folds.has(anchor))) {
+return null} else {
+const map___1_3 = new_fold_BANG_(anchor);
+const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
+const panel_5 = squint_core.get(map___1_4, "panel");
+const toggle_6 = squint_core.get(map___1_4, "toggle");
+const slot_7 = document.querySelector(`${"[data-ask-slot=\""}${CSS.escape(anchor)??''}${"\"]"}`);
+if (squint_core.not(option)) {
+if (squint_core.truth_(toggle_6)) {
+container.append(el_BANG_("div", ({"class": "hc-ask-bar"}), toggle_6))};
+container.append(panel_5)} else {
+const host_8 = ((("BUTTON" === option.tagName)) ? (option) : (radio_label(option)));
+if (squint_core.truth_(toggle_6)) {
+host_8.after(toggle_6)};
+if (squint_core.truth_(slot_7)) {
+slot_7.append(panel_5)} else {
+after_option_line(panel_5, host_8, ((squint_core.truth_(container)) ? (container) : (document.body)))}};
 return folds.get(anchor);
 };
 
 };
 var add_folds_within_BANG_ = function (root) {
 const containers_1 = (() => {
-const G__15_2 = Array.from(root.querySelectorAll("[data-question]"));
+const G__16_2 = Array.from(root.querySelectorAll("[data-question]"));
 if (squint_core.truth_((() => {
 const and_3_4 = root.matches;
 if (squint_core.truth_(and_3_4)) {
@@ -374,8 +409,8 @@ return root.matches("[data-question]")} else {
 return and_3_4};
 
 })())) {
-return G__15_2.concat([root])} else {
-return G__15_2};
+return G__16_2.concat([root])} else {
+return G__16_2};
 
 })();
 for (let G__5 of squint_core.iterable(containers_1)) {
@@ -421,11 +456,11 @@ return add_fold_BANG_(anchor, c_12, null);
 
 };
 var resolved_of = function (id) {
-const G__16_1 = squint_core.get(squint_core.deref(state), "file");
-const G__16_2 = (((G__16_1 == null)) ? (null) : (G__16_1.resolved));
-if ((G__16_2 == null)) {
+const G__17_1 = squint_core.get(squint_core.deref(state), "file");
+const G__17_2 = (((G__17_1 == null)) ? (null) : (G__17_1.resolved));
+if ((G__17_2 == null)) {
 return null} else {
-return G__16_2[id]};
+return G__17_2[id]};
 
 };
 var queued_QMARK_ = function (id) {
@@ -538,10 +573,10 @@ seen_observer.unobserve(box_3);
 return mark_seen_BANG_(region_4);
 
 }), seen_ms))} else {
-const G__17_7 = visible_since.get(box_3);
-if ((G__17_7 == null)) {
+const G__18_7 = visible_since.get(box_3);
+if ((G__18_7 == null)) {
 } else {
-clearTimeout(G__17_7)};
+clearTimeout(G__18_7)};
 visible_since.delete(box_3)}
 }
 return null;
@@ -558,27 +593,44 @@ return stored_set("seen").has(k)};
 })())) {
 return null} else {
 region.setAttribute("data-ask-badge", kind);
-const G__18_3 = seen_observer;
-if ((G__18_3 == null)) {
+const G__19_3 = seen_observer;
+if ((G__19_3 == null)) {
 return null} else {
-return G__18_3.observe(box_of(region))};
+return G__19_3.observe(box_of(region))};
 };
 
 };
+var answers_in = function (anchor) {
+const thread_1 = squint_core.get(folds.get(anchor), "thread");
+return ({"answers": ((squint_core.truth_(thread_1)) ? (thread_1.querySelectorAll(".hc-ask-answer").length) : (0)), "unseen?": !((() => {
+const G__20_2 = thread_1;
+if ((G__20_2 == null)) {
+return null} else {
+return G__20_2.querySelector("[data-ask-badge]")};
+
+})() == null)});
+
+};
+var answers_listeners = squint_core.atom([]);
+var on_answers_changed_BANG_ = function (f) {
+return squint_core.swap_BANG_(answers_listeners, squint_core.conj, f);
+
+};
 var update_toggle_BANG_ = function (anchor) {
-const temp__23314__auto___1 = folds.get(anchor);
+const temp__23314__auto___1 = squint_core.get(folds.get(anchor), "toggle");
 if (squint_core.truth_(temp__23314__auto___1)) {
-const map___2_4 = temp__23314__auto___1;
-const map___2_5 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___2_4))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___2_4))) ? (map___2_4) : (squint_core.seq_to_map_for_destructuring(map___2_4)))) : (map___2_4));
-const thread_6 = squint_core.get(map___2_5, "thread");
-const toggle_7 = squint_core.get(map___2_5, "toggle");
-if (squint_core.truth_(toggle_7)) {
-const n_8 = thread_6.querySelectorAll(".hc-ask-answer").length;
-const unseen_9 = !(thread_6.querySelector("[data-ask-badge]") == null);
-toggle_7.textContent = `${"more…"}${(((n_8 > 0)) ? (`${" ("}${n_8??''}${")"}`) : (null))??''}`;
-return toggle_7.classList.toggle("hc-ask-unseen", unseen_9);
-};
-};
+const toggle_2 = temp__23314__auto___1;
+const map___3_5 = answers_in(anchor);
+const map___3_6 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___3_5))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___3_5))) ? (map___3_5) : (squint_core.seq_to_map_for_destructuring(map___3_5)))) : (map___3_5));
+const answers_7 = squint_core.get(map___3_6, "answers");
+const unseen_QMARK__8 = squint_core.get(map___3_6, "unseen?");
+toggle_2.textContent = `${"more…"}${(((answers_7 > 0)) ? (`${" ("}${answers_7??''}${")"}`) : (null))??''}`;
+toggle_2.classList.toggle("hc-ask-unseen", unseen_QMARK__8)};
+for (let G__9 of squint_core.iterable(squint_core.deref(answers_listeners))) {
+const f_10 = G__9;
+f_10(anchor)
+}
+return null;
 
 };
 var earlier_list = function () {
@@ -611,20 +663,20 @@ return a_1;
 };
 var apply_answer_BANG_ = function (op, k, earlier_QMARK_, inserted) {
 const ask_1 = (() => {
-const G__19_2 = squint_core.get(op, "ask");
-if ((G__19_2 == null)) {
+const G__21_2 = squint_core.get(op, "ask");
+if ((G__21_2 == null)) {
 return null} else {
-return asks.get(G__19_2)};
+return asks.get(G__21_2)};
 
 })();
 const fold_3 = fold_for(squint_core.get(op, "anchor"));
 const a_4 = answer_el(op, k, earlier_QMARK_);
 if (squint_core.truth_(fold_3)) {
 const temp__23255__auto___5 = (() => {
-const G__20_6 = ask_1;
-if ((G__20_6 == null)) {
+const G__22_6 = ask_1;
+if ((G__22_6 == null)) {
 return null} else {
-return ask_item(G__20_6)};
+return ask_item(G__22_6)};
 
 })();
 if (squint_core.truth_(temp__23255__auto___5)) {
@@ -817,10 +869,10 @@ const map___5_9 = squint_core.nth(vec___2_7, 1, null);
 const map___5_10 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___5_9))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___5_9))) ? (map___5_9) : (squint_core.seq_to_map_for_destructuring(map___5_9)))) : (map___5_9));
 const panel_11 = squint_core.get(map___5_10, "panel");
 const text_12 = (yield* (function* () {
-const G__21_13 = panel_11.querySelector(".hc-ask-text");
-if ((G__21_13 == null)) {
+const G__23_13 = panel_11.querySelector(".hc-ask-text");
+if ((G__23_13 == null)) {
 return null} else {
-return G__21_13.value};
+return G__23_13.value};
 
 })());
 yield [anchor_8, ({"text": text_12, "open": squint_core.not(panel_11.hidden)})];
@@ -852,10 +904,10 @@ const t_15 = temp__23314__auto___14;
 t_15.value = ((squint_core.truth_(text_11)) ? (text_11) : (""))};
 if (squint_core.truth_(open_12)) {
 squint_core.get(fold_13, "panel").hidden = false;
-const G__22_16 = squint_core.get(fold_13, "toggle");
-if ((G__22_16 == null)) {
+const G__24_16 = squint_core.get(fold_13, "toggle");
+if ((G__24_16 == null)) {
 } else {
-G__22_16.setAttribute("aria-expanded", "true")}}}
+G__24_16.setAttribute("aria-expanded", "true")}}}
 };
 squint_core.reset_BANG_(kept_folds, ({}));
 const temp__23314__auto___17 = squint_core.get(squint_core.deref(state), "file");
@@ -867,8 +919,8 @@ return refresh_statuses_BANG_();
 };
 
 };
-var start_BANG_ = function (p__23) {
-const map___1_3 = p__23;
+var start_BANG_ = function (p__25) {
+const map___1_3 = p__25;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const report_BANG__5 = squint_core.get(map___1_4, "report!");
 const rescan_BANG__6 = squint_core.get(map___1_4, "rescan!");
@@ -894,4 +946,4 @@ return core.on_poll_BANG_(sync_BANG_);
 
 };
 
-export { context_of, container_for, set_open_BANG_, seen_observer, parse_html, close_asking_BANG_, answers_file_QMARK_, store_key, off_QMARK_, ask_item, kept_folds, sync_BANG_, ask_form, apply_op_BANG_, report_bare_questions_BANG_, radio_label, answer_el, after_morph_BANG_, asks, table_like_QMARK_, apply_answer_BANG_, first_heading, option_for, visible_since, never_asked_sel, add_stored_BANG_, refresh_statuses_BANG_, split_anchor, option_anchor, add_fold_BANG_, badge_BANG_, apply_file_BANG_, text_of, queued_QMARK_, folds, fold_for, labels, start_BANG_, update_toggle_BANG_, mark_seen_BANG_, settle_ms, earlier_list, option_QMARK_, open_asks, report_BANG_, before_morph_BANG_, note_id_re, inline_QMARK_, state, seen_ms, el_BANG_, resolved_of, add_folds_within_BANG_, new_toggle, send_ask_BANG_, option_sel, status_text, stored_set, after_option_line, label_of, new_ask_id, box_of }
+export { answers_listeners, context_of, container_for, set_open_BANG_, seen_observer, parse_html, close_asking_BANG_, answers_file_QMARK_, on_answers_changed_BANG_, store_key, off_QMARK_, ask_item, kept_folds, sync_BANG_, ask_form, apply_op_BANG_, report_bare_questions_BANG_, new_fold_BANG_, radio_label, answer_el, after_morph_BANG_, asks, table_like_QMARK_, apply_answer_BANG_, first_heading, option_for, visible_since, never_asked_sel, add_stored_BANG_, refresh_statuses_BANG_, split_anchor, option_anchor, add_fold_BANG_, badge_BANG_, apply_file_BANG_, text_of, queued_QMARK_, folds, fold_for, labels, answers_in, start_BANG_, update_toggle_BANG_, mark_seen_BANG_, settle_ms, earlier_list, option_QMARK_, open_asks, report_BANG_, before_morph_BANG_, note_id_re, inline_QMARK_, state, seen_ms, el_BANG_, resolved_of, add_folds_within_BANG_, new_toggle, send_ask_BANG_, option_sel, status_text, stored_set, after_option_line, label_of, new_ask_id, named_fold_BANG_, box_of }

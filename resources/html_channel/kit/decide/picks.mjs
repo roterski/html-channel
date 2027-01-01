@@ -58,10 +58,10 @@ return Number(s_3);
 };
 var ranking_QMARK_ = function (id) {
 return squint_core.boolean$((() => {
-const G__111_1 = container(id);
-if ((G__111_1 == null)) {
+const G__131_1 = container(id);
+if ((G__131_1 == null)) {
 return null} else {
-return G__111_1.hasAttribute("data-rank")};
+return G__131_1.hasAttribute("data-rank")};
 
 })());
 
@@ -291,11 +291,11 @@ return ("checkbox" === _PERCENT_1.type);
 
 }), Array.from(document.querySelectorAll(`${"[data-decision=\""}${CSS.escape(id)??''}${"\"]"}`)));
 const c_8 = container(id);
-const G__112_9 = [];
-const G__112_10 = (((valueless_3 > 0)) ? (squint_core.conj(G__112_9, `${q_2}${": "}${valueless_3??''}${" of its boxes have no value, so they're disabled: give every checkbox that shares an ID its own value"}`)) : (G__112_9));
-const G__112_11 = ((squint_core.truth_(squint_core.seq(repeated_4))) ? (squint_core.conj(G__112_10, `${q_2}${": more than one box has the value \""}${squint_core.into_array(repeated_4).join("\", \"")??''}${"\", so they're disabled"}`)) : (G__112_10));
-const G__112_12 = ((squint_core.truth_(squint_core.seq(others_7))) ? (squint_core.conj(G__112_11, `${q_2}${": another kind of control uses its ID too; give it an ID of its own"}`)) : (G__112_11));
-const G__112_13 = (((squint_core.count(squint_core.filter(none_box_QMARK_, bs_1)) > 1)) ? (squint_core.conj(G__112_12, `${q_2}${": more than one box is marked data-none"}`)) : (G__112_12));
+const G__132_9 = [];
+const G__132_10 = (((valueless_3 > 0)) ? (squint_core.conj(G__132_9, `${q_2}${": "}${valueless_3??''}${" of its boxes have no value, so they're disabled: give every checkbox that shares an ID its own value"}`)) : (G__132_9));
+const G__132_11 = ((squint_core.truth_(squint_core.seq(repeated_4))) ? (squint_core.conj(G__132_10, `${q_2}${": more than one box has the value \""}${squint_core.into_array(repeated_4).join("\", \"")??''}${"\", so they're disabled"}`)) : (G__132_10));
+const G__132_12 = ((squint_core.truth_(squint_core.seq(others_7))) ? (squint_core.conj(G__132_11, `${q_2}${": another kind of control uses its ID too; give it an ID of its own"}`)) : (G__132_11));
+const G__132_13 = (((squint_core.count(squint_core.filter(none_box_QMARK_, bs_1)) > 1)) ? (squint_core.conj(G__132_12, `${q_2}${": more than one box is marked data-none"}`)) : (G__132_12));
 if (squint_core.truth_(((squint_core.truth_(c_8)) ? ((() => {
 const and_14_15 = c_8.hasAttribute("data-max");
 if (squint_core.truth_(and_14_15)) {
@@ -303,8 +303,8 @@ return (max_picks(id) == null)} else {
 return and_14_15};
 
 })()) : (c_8)))) {
-return squint_core.conj(G__112_13, `${q_2}${": data-max=\""}${c_8.getAttribute("data-max")??''}${"\" isn't a whole number above 0, so there's no limit"}`)} else {
-return G__112_13};
+return squint_core.conj(G__132_13, `${q_2}${": data-max=\""}${c_8.getAttribute("data-max")??''}${"\" isn't a whole number above 0, so there's no limit"}`)} else {
+return G__132_13};
 
 };
 var stray_problems = function () {
@@ -359,8 +359,8 @@ return later_1()} else {
 return window.addEventListener("load", later_1, ({"once": true}))};
 
 };
-var start_BANG_ = function (p__113) {
-const map___1_3 = p__113;
+var start_BANG_ = function (p__133) {
+const map___1_3 = p__133;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const answer_of_5 = squint_core.get(map___1_4, "answer-of");
 const option_name_6 = squint_core.get(map___1_4, "option-name");

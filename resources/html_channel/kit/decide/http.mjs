@@ -61,8 +61,8 @@ return null;
 ;
 
 };
-var events = function (url, rev, p__84) {
-const map___1_3 = p__84;
+var events = function (url, rev, p__86) {
+const map___1_3 = p__86;
 const map___1_4 = ((squint_core.truth_(squint_core.sequential_QMARK_(map___1_3))) ? (((squint_core.truth_(squint_core.vector_QMARK_(map___1_3))) ? (map___1_3) : (squint_core.seq_to_map_for_destructuring(map___1_3)))) : (map___1_3));
 const page_5 = squint_core.get(map___1_4, "page");
 const open_6 = squint_core.get(map___1_4, "open");
@@ -87,11 +87,11 @@ return es_8.close();
 
 };
 var page_rev = function () {
-const G__85_1 = document.querySelector("meta[name=hc-rev]");
-const G__85_2 = (((G__85_1 == null)) ? (null) : (G__85_1.getAttribute("content")));
-if ((G__85_2 == null)) {
+const G__87_1 = document.querySelector("meta[name=hc-rev]");
+const G__87_2 = (((G__87_1 == null)) ? (null) : (G__87_1.getAttribute("content")));
+if ((G__87_2 == null)) {
 return null} else {
-return parseInt(G__85_2, 10)};
+return parseInt(G__87_2, 10)};
 
 };
 var transport = function () {
@@ -106,6 +106,9 @@ return get_json(`${base_5??''}${"/_decisions"}${q_8}`);
 
 }), "send!": (function (entry) {
 return post_entry(`${base_5??''}${"/_decisions"}`, entry);
+
+}), "questions": (function () {
+return get_json(`${base_5??''}${"/_questions"}${q_8}`);
 
 }), "events": (function (rev, handlers) {
 return events(`${base_5??''}${"/_events"}${q_8}`, rev, handlers);
